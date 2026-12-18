@@ -138,3 +138,52 @@ def test_resources_and_weather():
         assert client.get("weather", headers=admin).status_code == 503
     assert client.post("logout", headers=citizen).status_code == 200
     assert client.get("complaints", headers=citizen).status_code == 401
+
+
+def test_supabase_preview_isolated(monkeypatch):
+    monkeypatch.setattr(main, "has_auth", True)
+    monkeypatch.setattr(main, "project", "https://example.supabase.co")
+    token = main.cloud_identity.set(True)
+    try:
+        main.init()
+    finally:
+        main.cloud_identity.reset(token)
+    headers = {"Authorization": "Bearer mock.auth.token"}
+    local = auth("admin")
+    with patch.object(main.httpx, "get") as remote:
+        remote.return_value.json.return_value = {
+            "id": "4660367e-7095-46d7-b491-e449884def1a",
+            "user_metadata": {"role": "admin"},
+        }
+        profile = client.get("complaints", headers=headers).json()
+        assert profile["user"]["role"] == "citizen"
+        assert not profile["cases"]
+        assert (
+            client.post(
+                "auth/login",
+                headers=headers,
+                json={"name": "admin", "password": "Kanpur!2026"},
+            ).status_code
+            == 403
+        )
+        report = client.post(
+            "complaints",
+            headers=headers,
+            json=dict(
+                x=80.32,
+                y=26.48,
+                description="Preview only",
+                category="Road litter",
+                request="cloud-check",
+            ),
+        ).json()
+        assert (
+            client.get("complaints", headers=headers).json()["cases"][0]["id"]
+            == report["id"]
+        )
+        assert all(
+            c["id"] != report["id"]
+            for c in client.get("complaints", headers=local).json()["cases"]
+        )
+        remote.return_value.raise_for_status.side_effect = ValueError()
+        assert client.get("complaints", headers=headers).status_code == 401

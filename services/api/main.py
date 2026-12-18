@@ -1,6 +1,9 @@
 import os, sqlite3, time, secrets, hashlib, json, math, difflib, threading
 from pathlib import Path
 from contextlib import contextmanager
+from contextvars import ContextVar
+from uuid import UUID
+import re
 from collections import Counter
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Depends, Header, APIRouter, Request
@@ -15,6 +18,15 @@ from vision import analyze, photo
 root = Path(__file__).resolve().parent
 load_dotenv(root.parents[1] / ".env")
 demo = os.getenv("APP_ENV", "demo") == "demo"
+project = (os.getenv("SUPABASE_URL") or "").rstrip("/")
+publishable = os.getenv("SUPABASE_PUBLISHABLE_KEY") or ""
+has_auth = bool(
+    re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", project)
+    and publishable.startswith("sb_publishable_")
+)
+cloud_identity = ContextVar("cloud_identity", default=False)
+if not demo and not has_auth:
+    raise RuntimeError("Check Supabase Auth settings")
 if not demo:
     import psycopg
     from psycopg.rows import dict_row
@@ -40,7 +52,10 @@ lock = threading.RLock()
 def db():
     with lock:
         if demo:
-            c = sqlite3.connect(os.getenv("NAGAR_DB", str(root / "demo.db")))
+            path = os.getenv("NAGAR_DB", str(root / "demo.db"))
+            if cloud_identity.get():
+                path += "." + hashlib.sha256(project.encode()).hexdigest()[:16] + ".db"
+            c = sqlite3.connect(path)
             c.row_factory = sqlite3.Row
             c.execute("pragma foreign_keys=on")
             c.execute("begin immediate")
@@ -110,6 +125,14 @@ def init():
         for sql in (root / "schema.sql").read_text().split(";"):
             if sql.strip():
                 q(sql)
+        if cloud_identity.get():
+            for i, w in enumerate(wards):
+                q(
+                    "insert or ignore into collection_schedules values(?,?)",
+                    w,
+                    f"Demo · {7 + i:02}:00 IST",
+                )
+            return
         if q("select id from profiles"):
             return
         for name in roles + ["worker2", "worker3"]:
@@ -166,6 +189,12 @@ def init():
 
 
 init()
+if demo and has_auth:
+    context = cloud_identity.set(True)
+    try:
+        init()
+    finally:
+        cloud_identity.reset(context)
 app = FastAPI(title="Nagar Nexus")
 api = APIRouter(prefix="/api/v1")
 sessions = {}
@@ -186,7 +215,14 @@ async def guard(req: Request, call):
             or int(req.headers.get("content-length", "0")) > 4700000
         ):
             return JSONResponse({"detail": "Upload limit 3 MB"}, 413)
-    res = await call(req)
+    # JWT shape selects an isolated data store. Supabase authenticates every such request.
+    context = cloud_identity.set(
+        not demo or req.headers.get("authorization", "").count(".") == 2
+    )
+    try:
+        res = await call(req)
+    finally:
+        cloud_identity.reset(context)
     res.headers.update(
         {
             "Cache-Control": "no-store",
@@ -226,7 +262,7 @@ class Login(BaseModel, extra="forbid"):
 
 @api.post("/auth/{mode}")
 def login(mode: str, b: Login):
-    check(demo and mode in ["login", "register"])
+    check(demo and not cloud_identity.get() and mode in ["login", "register"])
     h = digest(b.name, b.password)
     with db() as q:
         if mode == "register":
@@ -249,25 +285,26 @@ def login(mode: str, b: Login):
 def identity(authorization: str = Header("")):
     check(authorization.startswith("Bearer "), "Sign in required", 401)
     token = authorization[7:]
-    if demo:
+    if not cloud_identity.get() and demo:
         name, end = sessions.get(token, ("", 0))
         check(end > time.time(), "Session expired", 401)
     else:
+        check(has_auth, "Supabase sign-in unavailable", 401)
         try:
             r = httpx.get(
-                os.environ["SUPABASE_URL"] + "/auth/v1/user",
+                project + "/auth/v1/user",
                 headers={
-                    "apikey": os.environ["SUPABASE_PUBLISHABLE_KEY"],
+                    "apikey": publishable,
                     "Authorization": authorization,
                 },
                 timeout=6,
             )
             r.raise_for_status()
-            name = r.json()["id"]
+            name = str(UUID(r.json()["id"]))
         except Exception:
             raise HTTPException(401, "Cannot verify session")
     with db() as q:
-        if not demo:
+        if not demo or cloud_identity.get():
             q(
                 "insert into profiles(id,role) values(?,'citizen') on conflict do nothing",
                 name,
@@ -320,7 +357,12 @@ def scores(rows):
 
 @api.get("/health")
 def health():
-    return dict(demo=demo, vision=bool(os.getenv("GEMINI_API_KEY")), categories=cats)
+    return dict(
+        demo=demo,
+        supabase=has_auth,
+        vision=bool(os.getenv("GEMINI_API_KEY")),
+        categories=cats,
+    )
 
 
 @api.get("/complaints")
@@ -596,17 +638,33 @@ def weather(u=User):
                 latitude=26.48,
                 longitude=80.33,
                 daily="precipitation_sum",
+                hourly="temperature_2m",
+                current="temperature_2m",
                 timezone="Asia/Kolkata",
                 forecast_days=1,
             ),
             timeout=6,
         )
         r.raise_for_status()
-        day = r.json()["daily"]
+        payload = r.json()
+        day = payload["daily"]
+        temperatures = [float(x) for x in payload["hourly"]["temperature_2m"]]
+        current = float(payload["current"]["temperature_2m"])
+        if len(temperatures) != 24 or not all(
+            math.isfinite(x) for x in [current, *temperatures]
+        ):
+            raise ValueError()
         rain = float(day["precipitation_sum"][0])
         if not 0 <= rain <= 300:
             raise ValueError()
-        weather_cache.update(at=now(), date=day["time"][0], rain=rain)
+        weather_cache.update(
+            at=now(),
+            date=day["time"][0],
+            rain=rain,
+            temperature=current,
+            low=min(temperatures),
+            high=max(temperatures),
+        )
         return weather_cache.copy()
     except Exception:
         raise HTTPException(503, "Weather unavailable. Use manual rainfall.")

@@ -6,29 +6,30 @@
 body {
   margin: 0;
   font:
-    15px/1.5 Arial,
+    15px/1.5 "Segoe UI",
+    Arial,
     sans-serif;
-  background: #08131d;
+  background: #11121f;
 }
 main {
-  --bg: #08131d;
-  --panel: #101f2c;
-  --line: #243747;
-  --muted: #9cafc1;
-  --text: #f2f7fb;
-  --accent: #54f2bb;
+  --bg: #11121f;
+  --panel: #1c1e31;
+  --line: #33354c;
+  --muted: #b6b5cc;
+  --text: #fff7f0;
+  --accent: #ffb894;
   background: var(--bg);
   color: var(--text);
   min-height: 100dvh;
   color-scheme: dark;
 }
 .light {
-  --bg: #f4faf9;
+  --bg: #fff8f2;
   --panel: white;
-  --text: #122336;
-  --muted: #496174;
-  --line: #cbdeda;
-  --accent: #037557;
+  --text: #2a2038;
+  --muted: #675c71;
+  --line: #eadad1;
+  --accent: #a04021;
   color-scheme: light;
 }
 button,
@@ -108,13 +109,13 @@ em,
   background: var(--panel);
 }
 .primary {
-  color: #06281e;
-  background: #54f2bb;
+  color: #351e22;
+  background: #ffb894;
   border-color: transparent;
 }
 .primary:hover {
-  background: #94ffdb;
-  color: #08131d;
+  background: #ffd3b7;
+  color: #11121f;
 }
 .hero {
   position: relative;
@@ -141,13 +142,13 @@ i {
   display: block;
   width: 8px;
   height: 8px;
-  background: #48efbb;
+  background: #8de9d1;
   border-radius: 50%;
   box-shadow: 0 0 12px #47efbc88;
   flex-shrink: 0;
 }
 .amber {
-  background: #ffb45f;
+  background: #ff9e82;
   box-shadow: none;
 }
 h1 {
@@ -182,7 +183,7 @@ h1 {
   inset: 0;
   background:
     linear-gradient(90deg, var(--bg), transparent 38%),
-    linear-gradient(0deg, #07121d99, transparent 22%);
+    linear-gradient(0deg, #11121f99, transparent 22%);
   pointer-events: none;
 }
 .tools,
@@ -199,9 +200,9 @@ h1 {
 }
 .tools button,
 .maptag {
-  background: #091722e8;
+  background: #16192ceb;
   color: #e3edf5;
-  border: 1px solid #345064;
+  border: 1px solid #484863;
 }
 .maptag {
   bottom: 18px;
@@ -499,5 +500,72 @@ aside {
 @media (prefers-reduced-motion: reduce) {
   g:has(animateMotion) {
     display: none;
+  }
+}
+
+.geoLabel {
+  position: absolute;
+  bottom: 42px;
+  right: 12px;
+  max-width: 80%;
+  font: 12px/1.4 monospace;
+  color: #fff5ee;
+  background: #18192cec;
+  padding: 6px 10px;
+  border-radius: 5px;
+  pointer-events: none;
+}
+.mapboxgl-marker {
+  cursor: pointer;
+}
+.mapboxgl-ctrl-group button {
+  padding: 0;
+}
+.twin .mapboxgl-map {
+  position: absolute;
+  inset: 0;
+}
+main:not(.light) .features button:nth-child(2) svg:first-child {
+  color: #c8baff;
+}
+main:not(.light) .features button:nth-child(3) svg:first-child {
+  color: #8de9d1;
+}
+main:not(.light) .metrics > div:nth-child(2) {
+  color: #ffb894;
+}
+main:not(.light) .metrics > div:nth-child(3) {
+  color: #8de9d1;
+}
+main:not(.light) .eyebrow {
+  color: #c8baff;
+}
+main:not(.light) em {
+  background: linear-gradient(100deg, #ffcdab, #ffa283);
+  background-clip: text;
+  color: transparent;
+}
+.primary {
+  box-shadow: 0 5px 18px #fdab8314;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.weather {
+  border-left: 3px solid var(--accent);
+  padding: 10px 14px;
+  background: var(--panel);
+  border-radius: 4px;
+}
+.weather a {
+  text-decoration: underline;
+}
+@media (forced-colors: active) {
+  main:not(.light) em {
+    color: CanvasText;
   }
 }

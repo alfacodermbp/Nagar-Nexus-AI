@@ -87,10 +87,28 @@ npm.cmd run build
 npm.cmd test
 ~~~
 
-Chrome tests launch isolated servers on 3021 and 8021, disable Gemini, save a separate ignored database and regenerate screenshots using staged UI captures as test photos. Keep the default API base for this run. Seven backend tests and one full browser scenario passed locally. One Chrome navigation took 191 ms on loopback. This single observation is not a Lighthouse score. See [status](IMPLEMENTATION_STATUS.md) for unverified paths and remaining work.
+Chrome tests launch isolated servers on 3021 and 8021, disable Gemini, save a separate ignored database and regenerate screenshots using staged UI captures as test photos. Keep the default API base for this run. Eight backend tests and one full browser scenario passed locally. One Chrome navigation took 242 ms on loopback. This single observation is not a Lighthouse score. See [status](IMPLEMENTATION_STATUS.md) for unverified paths and remaining work.
 
 [Mobile](docs/mobile.png) · [Command](docs/command.png) · [Simulation](docs/scenario.png) · [Worker](docs/worker.png) · [Evidence](docs/resolved.png) · [Insights](docs/insights.png) · [Admin](docs/admin.png)
 
 ## Sources and next steps
 
 Original fictional seed network and schedules. Optional [Open-Meteo](https://open-meteo.com/) daily precipitation in Kanpur local time, cached for 15 minutes, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mapbox attribution stays in its renderer. No official municipal data, affiliations or historical training labels are claimed. Next priorities are validating hosted role isolation, importing authorized street and ward geometry, collecting consented historical labels and validating the risk model against field observations.
+
+## Integration checks
+
+In the repository root run the following commands with the virtual environment installed.
+
+~~~powershell
+.venv/Scripts/python scripts/verify.py
+.venv/Scripts/python scripts/verify.py --live
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+$env:NAGAR_LIVE_TESTS="1"
+npm.cmd --prefix apps/web test
+~~~
+
+The first command scans tracked files, reachable Git diffs, top-level application logs and the built client. The second calls provider APIs, including one Gemini request with a generated blank image, and reports missing settings by name. It exits nonzero if any integration is blocked. The last command requires Chrome, a built client, valid Mapbox and Supabase public settings and network access. It checks Mapbox rendering, simulated route overlays, weather, the Supabase login switch, offline fallback and the citizen lifecycle.
+
+Under APP_ENV=demo the email option uses Supabase Auth. Verified accounts get a citizen-only local preview in a separate SQLite file derived from the project URL. This database contains no demo staff. Demo dispatch and preview reports are isolated. Use only test data. The demo reset script leaves the isolated email database untouched. Use the normal production configuration and schema for hosted municipal work. Keep DATABASE_URL in the root .env only and use the dashboard connection details with the actual URL-encoded password. Never use a database password placeholder.
+
+See [Mapbox with simulated tours](docs/geography.png). Open-Meteo supplies current temperature, daily min/max from hourly temperatures and daily precipitation. The simulation rounds daily precipitation to whole millimetres. Local fallback geometry and routes are synthetic.

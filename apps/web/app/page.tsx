@@ -116,6 +116,7 @@ export default function Page() {
   const [light, theme] = useState(false),
     [health, config] = useState<{
       demo: boolean;
+      supabase: boolean;
       categories: string[];
       vision: boolean;
     }>(),
@@ -182,7 +183,10 @@ export default function Page() {
       .then(config)
       .catch(() => E("API offline · start FastAPI and reload"));
   }, []);
+  const [useHosted, hosted] = useState(false);
+  const local = health?.demo && !useHosted;
   function portalFor(r: string) {
+    hosted(false);
     P(r);
     N(health?.demo ? r : "");
     W(health?.demo ? "Kanpur!2026" : "");
@@ -199,6 +203,9 @@ export default function Page() {
     H(true);
   }
   const [forecast, setForecast] = useState<{
+    temperature: number;
+    low: number;
+    high: number;
     at: number;
     rain: number;
     date: string;
@@ -409,7 +416,7 @@ export default function Page() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   act(async () => {
-                    if (health?.demo)
+                    if (local)
                       token.current = (
                         await api<{ token: string }>(
                           "/auth/" + (register ? "register" : "login"),
@@ -426,6 +433,7 @@ export default function Page() {
                           auth: {
                             persistSession: false,
                             autoRefreshToken: false,
+                            detectSessionInUrl: false,
                           },
                         },
                       ).auth;
@@ -446,7 +454,7 @@ export default function Page() {
                 }}
               >
                 <div className="between">
-                  <b>{health?.demo ? "SEED · Local demo" : "Supabase"}</b>
+                  <b>{local ? "SEED · Local demo" : "Supabase"}</b>
                   <button
                     type="button"
                     aria-label="Close"
@@ -456,7 +464,37 @@ export default function Page() {
                   </button>
                 </div>
                 <h2>{register ? "Citizen registration" : "Sign in"}</h2>
-                {health?.demo && !register && (
+                {health?.demo &&
+                  health.supabase &&
+                  process.env.NEXT_PUBLIC_SUPABASE_URL &&
+                  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY && (
+                    <>
+                      <button
+                        type="button"
+                        className="outline"
+                        disabled={busy}
+                        onClick={() => {
+                          if (useHosted) portalFor(portal);
+                          else {
+                            hosted(true);
+                            N("");
+                            W("");
+                            Reg(false);
+                            E("");
+                          }
+                        }}
+                      >
+                        {useHosted ? "Return to demo" : "Use Supabase email"}
+                      </button>
+                      {useHosted && (
+                        <small>
+                          Citizen preview · Supabase identity, separate local
+                          database. No municipal dispatch. Use test data only.
+                        </small>
+                      )}
+                    </>
+                  )}
+                {local && !register && (
                   <>
                     <small>
                       Choose a seeded account · password Kanpur!2026
@@ -476,8 +514,9 @@ export default function Page() {
                   </>
                 )}
                 <label>
-                  {health?.demo ? "Username" : "Email"}
+                  {local ? "Username" : "Email"}
                   <input
+                    type={local ? "text" : "email"}
                     required
                     value={name}
                     onChange={(e) => N(e.target.value)}
@@ -547,8 +586,12 @@ export default function Page() {
               <RefreshCw />
             </button>
             <small>
-              {health?.demo ? "SEED" : "LIVE DB"} · {role}{" "}
-              {busy ? "· Working…" : ""}
+              {health?.demo
+                ? useHosted
+                  ? "SUPABASE · LOCAL DATA"
+                  : "SEED"
+                : "LIVE DB"}{" "}
+              · {role} {busy ? "· Working…" : ""}
             </small>
           </nav>
           <section className="workspace">
@@ -959,6 +1002,9 @@ export default function Page() {
                           onClick={() =>
                             act(async () => {
                               const f = await api<{
+                                temperature: number;
+                                low: number;
+                                high: number;
                                 rain: number;
                                 date: string;
                                 at: number;
@@ -972,18 +1018,25 @@ export default function Page() {
                           Use today’s forecast
                         </button>
                         {forecast && (
-                          <small>
-                            LIVE ·{" "}
-                            <a
-                              href="https://open-meteo.com/"
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              Open-Meteo
-                            </a>{" "}
-                            · {forecast.date} · {forecast.rain} mm · fetched{" "}
-                            {stamp(forecast.at)} IST
-                          </small>
+                          <div className="weather">
+                            <b>Kanpur · {forecast.temperature}°C</b>
+                            <small>
+                              Low {forecast.low}° · High {forecast.high}° ·{" "}
+                              {forecast.rain} mm precipitation
+                            </small>
+                            <small>
+                              LIVE ·{" "}
+                              <a
+                                href="https://open-meteo.com/"
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                Open-Meteo
+                              </a>{" "}
+                              · {forecast.date} · fetched {stamp(forecast.at)}{" "}
+                              IST
+                            </small>
+                          </div>
                         )}
                       </>
                     )}

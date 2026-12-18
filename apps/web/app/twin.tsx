@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react";
+import Geography from "./geography";
+import { useState } from "react";
 import { Layers, Plus, Minus, LocateFixed } from "lucide-react";
 export type Point = number[];
 export type Pin = {
@@ -98,41 +99,22 @@ export default function Twin({
     [layers, A] = useState(false),
     [hidden, H] = useState<string[]>([]),
     [real, R] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const [failed, failedMap] = useState(false);
   const show = (s: string) => !hidden.includes(s);
-  useEffect(() => {
-    if (!real) return;
-    let cleanup = () => {},
-      alive = true;
-    import("mapbox-gl")
-      .then(({ default: m }) => {
-        if (!alive || !ref.current) return;
-        const map = new m.Map({
-          container: ref.current,
-          accessToken: process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN,
-          style: "mapbox://styles/mapbox/dark-v11",
-          center: [80.33, 26.48],
-          zoom: 12,
-          pitch: 45,
-        });
-        map.on("click", (e) => pick?.([e.lngLat.lng, e.lngLat.lat]));
-        map.on("error", () => R(false));
-        pins.forEach((p) => {
-          const pin = new m.Marker().setLngLat([p.x, p.y]).addTo(map);
-          pin.getElement().onclick = () => open?.(p.id);
-        });
-        cleanup = () => map.remove();
-      })
-      .catch(() => R(false));
-    return () => {
-      alive = false;
-      cleanup();
-    };
-  }, [real, pins, open, pick]);
   return (
     <div className={"twin " + (hero ? "heroMap" : "")}>
       {real ? (
-        <div ref={ref} className="absolute inset-0" />
+        <Geography
+          pins={pins}
+          pick={pick}
+          open={open}
+          marker={marker}
+          plan={plan}
+          fail={() => {
+            R(false);
+            failedMap(true);
+          }}
+        />
       ) : (
         <svg
           aria-label="Kanpur demonstration map"
@@ -163,12 +145,12 @@ export default function Twin({
               patternUnits="userSpaceOnUse"
             >
               <path
-                fill="#172e40"
+                fill="#282d44"
                 d="M1 1h14v8H1zM18 1h13v16H18zM1 12h14v10H1z"
               />
             </pattern>
           </defs>
-          <rect x="-500" y="-500" width="2000" height="1800" fill="#101f2e" />
+          <rect x="-500" y="-500" width="2000" height="1800" fill="#181d33" />
           {[0, 1, 2, 3].map((i) => (
             <g key={i}>
               <clipPath id={"q" + i}>
@@ -190,7 +172,7 @@ export default function Twin({
                   />
                   <path
                     d={streets}
-                    stroke="#30495c"
+                    stroke="#494e6a"
                     opacity=".65"
                     fill="none"
                     strokeWidth=".85"
@@ -204,7 +186,7 @@ export default function Twin({
               key={d}
               d={d}
               fill="none"
-              stroke="#527185"
+              stroke="#777a9a"
               strokeWidth="2"
               opacity=".8"
             />
@@ -215,7 +197,7 @@ export default function Twin({
           />
           <path
             d="M-60 16Q197 110 325 59T560 127T761 196T993 425"
-            stroke="#12557a"
+            stroke="#27557d"
             strokeWidth="35"
             fill="none"
           />
@@ -231,7 +213,7 @@ export default function Twin({
           </text>
           {show("Wards") && (
             <path
-              stroke="#63eccc"
+              stroke="#cdb7fa"
               opacity=".45"
               strokeDasharray="7 6"
               d="M420 80V700M-20 330H900"
@@ -279,7 +261,7 @@ export default function Twin({
           {hero && (
             <path
               d="M192 312L350 302 398 257 522 270 620 308 600 414 471 390 324 456"
-              stroke="#49fac1"
+              stroke="#ffc39f"
               strokeDasharray="7 5"
               fill="none"
               strokeWidth="3"
@@ -338,10 +320,10 @@ export default function Twin({
                 transform={"translate(" + px(p.x) + " " + py(p.y) + ")"}
                 fill={
                   p.priority === "High"
-                    ? "#ffb45f"
+                    ? "#ffad89"
                     : i % 2
-                      ? "#45f6b8"
-                      : "#5ddaff"
+                      ? "#7debd6"
+                      : "#c3b1ff"
                 }
                 style={{ cursor: "pointer" }}
               >
@@ -397,7 +379,15 @@ export default function Twin({
           </>
         )}
         {!hero && process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN && (
-          <button onClick={() => R(!real)}>{real ? "2D" : "3D"}</button>
+          <button
+            onClick={() => {
+              A(false);
+              failedMap(false);
+              R(!real);
+            }}
+          >
+            {real ? "2D" : "3D"}
+          </button>
         )}
       </div>
       {layers && (
@@ -418,7 +408,8 @@ export default function Twin({
           )}
         </div>
       )}
-      <span className="maptag">
+      <span className="maptag" hidden={real}>
+        {failed && "Mapbox unavailable · "}
         {real
           ? "Mapbox · report pins"
           : hero

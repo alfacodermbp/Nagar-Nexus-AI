@@ -29,6 +29,14 @@ test("Kanpur response loop", async ({ page }) => {
     await click("Continue");
     await page.getByText("Cases", { exact: true }).waitFor();
   };
+  if (process.env.NAGAR_LIVE_TESTS === "1") {
+    await click("Citizen portal");
+    await click("Use Supabase email");
+    await expect(page.getByLabel("Email", {exact:true})).toHaveValue("");
+    await expect(page.getByLabel("Password", {exact:true})).toHaveValue("");
+    await click("Return to demo");
+    await click("Close");
+  }
   await login("Citizen portal");
   await click("Report");
   await page
@@ -52,6 +60,26 @@ test("Kanpur response loop", async ({ page }) => {
   await click("Run simulation");
   await page.getByText("Closed roads").waitFor();
   await shot("scenario");
+  if (process.env.NAGAR_LIVE_TESTS === "1") {
+    await click("Use today’s forecast");
+    await expect(page.locator(".weather")).toContainText("°C", {
+      timeout: 12000,
+    });
+    await click("Run simulation");
+    await page.getByText("Closed roads").waitFor();
+    await click("3D");
+    await expect(page.locator(".geoLabel")).toContainText("Mapbox · Kanpur", {
+      timeout: 25000,
+    });
+    await expect(page.locator(".mapboxgl-marker").first()).toBeVisible();
+    await shot("geography");
+    await click("2D");
+    await page.route("https://api.mapbox.com/styles/**", (r) => r.abort());
+    await click("3D");
+    await expect(page.locator(".maptag")).toContainText("Mapbox unavailable", {
+      timeout: 25000,
+    });
+  }
   await click("Cases");
   await open();
   await click("Assigned");
@@ -95,5 +123,10 @@ test("Kanpur response loop", async ({ page }) => {
   await click("Admin");
   await page.getByText("Audit log").waitFor();
   await shot("admin");
-  console.log("Navigation ms",await page.evaluate(()=>performance.getEntriesByType("navigation")[0].duration));
+  console.log(
+    "Navigation ms",
+    await page.evaluate(
+      () => performance.getEntriesByType("navigation")[0].duration,
+    ),
+  );
 });
