@@ -1,0 +1,13 @@
+import "./style.css";
+export const metadata = {
+  title: "Nagar Nexus AI · Kanpur",
+  description: "Civic intelligence for Kanpur",
+  manifest: "/manifest.webmanifest",
+};
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}

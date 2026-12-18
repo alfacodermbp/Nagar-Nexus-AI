@@ -1,0 +1,1059 @@
+"use client";
+import { useState, useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
+import {
+  ArrowUpRight,
+  ArrowRight,
+  MapPin,
+  Sun,
+  Moon,
+  Building2,
+  ScanLine,
+  Route,
+  CloudRain,
+  LogOut,
+  RefreshCw,
+  LocateFixed,
+  ChevronRight,
+  PanelLeft,
+  Download,
+  Printer,
+} from "lucide-react";
+import { motion } from "motion/react";
+import type { Pin, Point, Plan } from "./twin";
+const Twin = dynamic(() => import("./twin"), {
+  ssr: false,
+  loading: () => <div className="animate-pulse">Loading Kanpur…</div>,
+});
+const Trends = dynamic(() => import("./trend"), { ssr: false });
+const base =
+  (process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000") + "/api/v1";
+type Case = Pin & {
+  ward: string;
+  status: string;
+  created: number;
+  description: string;
+  history: { status: string; note: string; at: number }[];
+  photos: string[];
+  assessment: string;
+  duplicate?: string;
+  worker: string;
+  vehicle: number;
+};
+type Person = { id: string; role: string };
+type Data = {
+  user: Person;
+  cases: Case[];
+  schedules: { ward: string; slot: string }[];
+  workers: Person[];
+  vehicles: { id: number; available: number }[];
+  scores: { ward: string; score: number | null; metrics: number[] }[];
+  trend: { ward: string; score: number; at: number }[];
+  audit: { actor: string; event: string; at: number }[];
+  people: Person[];
+};
+const stamp = (n: number) =>
+  new Date(n / 1000).toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+const parameters = {
+  rain: 90,
+  blockage: 55,
+  waste: 60,
+  closures: 0,
+  vehicles: 2,
+  workers: 2,
+  cleanup: 40,
+  drains: 60,
+  capacity: 5,
+  deadline: 120,
+};
+const labels = [
+  "Rainfall (mm)",
+  "Drain blockage %",
+  "Accumulation %",
+  "Forced closures",
+  "Vehicles",
+  "Workers",
+  "Waste removed %",
+  "Drains cleared %",
+  "Stops per truck",
+  "Time limit (min)",
+];
+const steps: Record<string, string[]> = {
+  Submitted: ["Under Review", "Escalated"],
+  "Under Review": ["Verified", "Rejected", "Escalated"],
+  Verified: ["Assigned"],
+  Completed: ["Citizen Verification", "Reopened"],
+  Disputed: ["Reopened"],
+  Reopened: ["Under Review"],
+  Escalated: ["Under Review"],
+};
+const roles = ["citizen", "officer", "worker", "admin"];
+const features = [
+  {
+    icon: ScanLine,
+    title: "Nagar Clean",
+    text: "Report missed pickups and verify cleanups.",
+    role: "citizen",
+  },
+  {
+    icon: CloudRain,
+    title: "Nagar Simulate",
+    text: "Trace how blocked drains affect road access.",
+    role: "officer",
+  },
+  {
+    icon: Route,
+    title: "Nagar Route",
+    text: "Plan collection runs around closed roads.",
+    role: "worker",
+  },
+];
+export default function Page() {
+  const [light, theme] = useState(false),
+    [health, config] = useState<{
+      demo: boolean;
+      categories: string[];
+      vision: boolean;
+    }>(),
+    [portal, P] = useState(""),
+    [name, N] = useState(""),
+    [password, W] = useState(""),
+    [register, Reg] = useState(false),
+    [data, D] = useState<Data>(),
+    [error, E] = useState(""),
+    [busy, B] = useState(false),
+    [tab, T] = useState("Cases"),
+    [id, I] = useState(""),
+    [pos, X] = useState<Point>([80.32, 26.48]),
+    [image, F] = useState(""),
+    [photos, J] = useState<Record<string, string>>({}),
+    [note, O] = useState(""),
+    [filters, Q] = useState<Record<string, string>>({}),
+    [side, H] = useState(true),
+    [params, S] = useState(parameters),
+    [sim, M] = useState<{ before: Plan; after: Plan }>(),
+    [after, A] = useState(true),
+    [worker, U] = useState(""),
+    [vehicle, V] = useState(1),
+    [priority, Y] = useState("Normal"),
+    [description, G] = useState("");
+  const token = useRef(""),
+    request = useRef("");
+  async function api<T>(path: string, body?: unknown): Promise<T> {
+    const r = await fetch(base + path, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token.current,
+      },
+      method: body ? "POST" : "GET",
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (!r.ok) throw Error((await r.json()).detail || "Request failed");
+    return r.json();
+  }
+  async function act(fn: () => Promise<void>) {
+    B(true);
+    E("");
+    try {
+      await fn();
+    } catch (e) {
+      E(e instanceof Error ? e.message : "Try again");
+    } finally {
+      B(false);
+    }
+  }
+  const [asOf,setTime]=useState(0); async function refresh() {setTime(Date.now());
+    D(await api<Data>("/complaints"));
+  }
+  useEffect(() => {
+    fetch(base + "/health")
+      .then((r) => r.json())
+      .then(config)
+      .catch(() => E("API offline · start FastAPI and reload"));
+  }, []);
+  function portalFor(r: string) {
+    P(r);
+    N(health?.demo ? r : "");
+    W(health?.demo ? "Kanpur!2026" : "");
+    Reg(false);
+    E("");
+  }
+  function select(s: string) {
+    I(s);
+    J({});
+    O("");
+    F("");
+    Y(data?.cases.find((c) => c.id === s)?.priority || "Normal");
+    T("Cases");
+    H(true);
+  }
+  function exit() {
+    token.current = "";
+    D(undefined);
+    P("");
+    select("");
+    M(undefined);
+    Q({});
+    G("");
+    E("");
+    U("");
+    request.current = "";
+  }
+  const role = data?.user.role,
+    staff = role === "officer" || role === "admin";
+  const filtered =
+    data?.cases.filter((c) =>
+      Object.entries(filters).every(
+        ([k, v]) =>
+          !v ||
+          (k === "date"
+            ? new Date(c.created / 1000 + 19800000).toISOString().startsWith(v)
+            : k === "search"
+              ? (c.id + c.description + c.ward)
+                  .toLowerCase()
+                  .includes(v.toLowerCase())
+              : c[k as keyof Case] === v),
+      ),
+    ) || [];
+  const c = data?.cases.find((x) => x.id === id);
+  const active = filtered.filter(
+    (x) => !["Resolved", "Rejected"].includes(x.status),
+  );
+  const overdue = (x: Case) =>
+    asOf - x.created / 1000 > 86400000 &&
+    !["Resolved", "Rejected"].includes(x.status);
+  const plan = after ? sim?.after : sim?.before;
+  function file() {
+    return (
+      <label>
+        Photograph · JPEG, PNG, WebP up to 3 MB
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => {
+            F("");
+            const f = e.target.files?.[0];
+            if (!f) return;
+            if (f.size > 3100000) return E("Choose a photo below 3 MB");
+            const r = new FileReader();
+            r.onload = () => F(String(r.result));
+            r.readAsDataURL(f);
+          }}
+        />
+      </label>
+    );
+  }
+  function csv() {
+    const rows = [
+      ["ID", "Ward", "Category", "Priority", "Status", "IST"],
+      ...filtered.map((x) => [
+        x.id,
+        x.ward,
+        x.category,
+        x.priority,
+        x.status,
+        stamp(x.created),
+      ]),
+    ];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob(
+        [
+          rows
+            .map((row) => row.map((v) => JSON.stringify(v)).join(","))
+            .join("\n"),
+        ],
+        { type: "text/csv" },
+      ),
+    );
+    a.download = "kanpur.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+  return (
+    <main className={light ? "light" : ""}>
+      <header>
+        <button className="brand" onClick={exit}>
+          <img alt="" src="/mark.svg" />
+          NAGAR NEXUS <b>AI</b>
+        </button>
+        <div className="row">
+          <span className="city">
+            <MapPin size={16} /> Kanpur, UP
+          </span>
+          <button aria-label="Toggle theme" onClick={() => theme(!light)}>
+            {light ? <Moon /> : <Sun />}
+          </button>
+          {data ? (
+            <>
+              <span>{data.user.id}</span>
+              <button aria-label="Sign out" onClick={exit}>
+                <LogOut />
+              </button>
+            </>
+          ) : (
+            <button className="outline" onClick={() => portalFor("worker")}>
+              Staff sign in <ArrowUpRight />
+            </button>
+          )}
+        </div>
+      </header>
+      {error && (
+        <button role="alert" className="error" onClick={() => E("")}>
+          {error} ×
+        </button>
+      )}
+      {!data ? (
+        <>
+          <section className="hero">
+            <Twin hero />
+            <motion.div
+              className="intro"
+              initial={{ opacity: 0.6 }}
+              animate={{ opacity: 1 }}
+            >
+              <div className="eyebrow">
+                <i /> KANPUR &nbsp; / &nbsp; CIVIC INTELLIGENCE
+              </div>
+              <h1>
+                Predict.
+                <br />
+                Protect.
+                <br />
+                <em>Transform.</em>
+              </h1>
+              <p>
+                One digital twin for cleaner streets, smarter collection routes
+                and safer roads across Kanpur.
+              </p>
+              <div className="row">
+                <button
+                  className="primary"
+                  onClick={() => portalFor("citizen")}
+                >
+                  Citizen portal <ArrowRight />
+                </button>
+                <button
+                  className="outline"
+                  onClick={() => portalFor("officer")}
+                >
+                  <Building2 /> Command center
+                </button>
+              </div>
+            </motion.div>
+          </section>
+          <section className="features">
+            {features.map((f) => (
+              <button key={f.title} onClick={() => portalFor(f.role)}>
+                <f.icon />
+                <span>
+                  {f.title}
+                  <small>{f.text}</small>
+                </span>
+                <ChevronRight />
+              </button>
+            ))}
+          </section>
+          {portal && (
+            <div className="veil">
+              <form
+                className="panel login stack"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  act(async () => {
+                    if (health?.demo)
+                      token.current = (
+                        await api<{ token: string }>(
+                          "/auth/" + (register ? "register" : "login"),
+                          { name, password },
+                        )
+                      ).token;
+                    else {
+                      const { createClient } =
+                        await import("@supabase/supabase-js");
+                      const auth = createClient(
+                        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+                        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+                        {
+                          auth: {
+                            persistSession: false,
+                            autoRefreshToken: false,
+                          },
+                        },
+                      ).auth;
+                      const res = register
+                        ? await auth.signUp({ email: name, password })
+                        : await auth.signInWithPassword({
+                            email: name,
+                            password,
+                          });
+                      if (res.error) throw res.error;
+                      if (!res.data.session)
+                        throw Error("Confirm your email then sign in");
+                      token.current = res.data.session.access_token;
+                    }
+                    await refresh();
+                    select("");
+                  });
+                }}
+              >
+                <div className="between">
+                  <b>{health?.demo ? "SEED · Local demo" : "Supabase"}</b>
+                  <button
+                    type="button"
+                    aria-label="Close"
+                    onClick={() => P("")}
+                  >
+                    ×
+                  </button>
+                </div>
+                <h2>{register ? "Citizen registration" : "Sign in"}</h2>
+                {health?.demo && !register && (
+                  <>
+                    <small>
+                      Choose a seeded account · password Kanpur!2026
+                    </small>
+                    <div className="row">
+                      {roles.map((r) => (
+                        <button
+                          className={name === r ? "on" : ""}
+                          type="button"
+                          key={r}
+                          onClick={() => portalFor(r)}
+                        >
+                          {r}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                <label>
+                  {health?.demo ? "Username" : "Email"}
+                  <input
+                    required
+                    value={name}
+                    onChange={(e) => N(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Password
+                  <input
+                    required
+                    minLength={8}
+                    type="password"
+                    value={password}
+                    onChange={(e) => W(e.target.value)}
+                  />
+                </label>
+                <button className="primary" disabled={busy || !health}>
+                  {register ? "Register" : "Continue"} <ArrowRight />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    Reg(!register);
+                    N("");
+                    W("");
+                  }}
+                >
+                  {register ? "Back to login" : "Register as a citizen"}
+                </button>
+              </form>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <nav className="row">
+            <button aria-label="Toggle panel" onClick={() => H(!side)}>
+              <PanelLeft />
+            </button>
+            {[
+              "Cases",
+              ...(role === "citizen" ? ["Report"] : []),
+              ...(staff
+                ? ["Simulate", "Insights"]
+                : role === "worker"
+                  ? ["Route"]
+                  : []),
+              "Schedule",
+              ...(role === "admin" ? ["Admin"] : []),
+            ].map((t) => (
+              <button
+                className={t === tab ? "on" : ""}
+                key={t}
+                onClick={() => {
+                  select("");
+                  T(t);
+                }}
+              >
+                {t}
+              </button>
+            ))}
+            <button
+              aria-label="Refresh"
+              disabled={busy}
+              onClick={() => act(refresh)}
+            >
+              <RefreshCw />
+            </button>
+            <small>
+              {health?.demo ? "SEED" : "LIVE DB"} · {role}{" "}
+              {busy ? "· Working…" : ""}
+            </small>
+          </nav>
+          <section className="workspace">
+            <Twin
+              pins={tab === "Report" ? [] : active}
+              open={select}
+              marker={tab === "Report" ? pos : c ? [c.x, c.y] : undefined}
+              pick={tab === "Report" ? X : undefined}
+              plan={["Simulate", "Route"].includes(tab) ? plan : undefined}
+            />
+            {side && (
+              <aside className="stack">
+                {tab === "Report" && (
+                  <form
+                    className="stack"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const fd = new FormData(e.currentTarget);
+                      act(async () => {
+                        request.current ||= crypto.randomUUID();
+                        const res = await api<{ id: string }>("/complaints", {
+                          x: pos[0],
+                          y: pos[1],
+                          category: fd.get("category"),
+                          description,
+                          image,
+                          request: request.current,
+                          consent: fd.has("consent"),
+                        });
+                        request.current = "";
+                        G("");
+                        await refresh();
+                        select(res.id);
+                      });
+                    }}
+                  >
+                    <h2>Report an issue</h2>
+                    <label>
+                      Category
+                      <select name="category">
+                        {health?.categories.map((s) => (
+                          <option key={s}>{s}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Description
+                      <textarea
+                        required
+                        minLength={4}
+                        maxLength={1000}
+                        value={description}
+                        onChange={(e) => G(e.target.value)}
+                        placeholder="What needs attention?"
+                      />
+                    </label>
+                    {file()}
+                    <label>
+                      <input type="checkbox" name="consent" /> Allow Gemini to
+                      inspect this photo. Avoid faces and addresses.
+                    </label>
+                    <small>Optional · manual review if unavailable</small>
+                    <p>Tap the map to place the white pin or use GPS.</p>
+                    <div className="row">
+                      {["Longitude", "Latitude"].map((s, i) => (
+                        <label key={s}>
+                          {s}
+                          <input
+                            type="number"
+                            step="any"
+                            required
+                            value={+pos[i].toFixed(6)}
+                            onChange={(e) =>
+                              X(
+                                pos.map((v, j) =>
+                                  i === j ? +e.target.value : v,
+                                ),
+                              )
+                            }
+                          />
+                        </label>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      className="outline"
+                      onClick={() =>
+                        navigator.geolocation.getCurrentPosition(
+                          (p) => X([p.coords.longitude, p.coords.latitude]),
+                          () => E("Location unavailable · select on map"),
+                        )
+                      }
+                    >
+                      <LocateFixed />
+                      Use GPS
+                    </button>
+                    <button className="primary" disabled={busy}>
+                      Submit report
+                    </button>
+                  </form>
+                )}
+                {tab === "Cases" &&
+                  (c ? (
+                    <>
+                      <button onClick={() => select("")}>← All cases</button>
+                      <b>
+                        {c.id} · {c.status}
+                      </b>
+                      <h2>{c.category}</h2>
+                      <small>
+                        {c.ward} · {c.priority} priority{" "}
+                        {c.worker && " · " + c.worker + " / V" + c.vehicle}
+                      </small>
+                      <p>{c.description}</p>
+                      {c.duplicate && (
+                        <strong>
+                          Possible duplicate of {c.duplicate} · review together
+                        </strong>
+                      )}
+                      {c.assessment ? (
+                        <div className="panel">
+                          <b>Gemini · advisory</b>
+                          {Object.entries(JSON.parse(c.assessment)).map(
+                            ([k, v]) => (
+                              <p key={k}>
+                                {k} · {String(v)}
+                              </p>
+                            ),
+                          )}
+                        </div>
+                      ) : (
+                        <small>Manual classification · no AI assessment</small>
+                      )}
+                      {c.photos.length > 0 && (
+                        <button
+                          className="outline"
+                          onClick={() =>
+                            act(async () => {
+                              const imgs: Record<string, string> = {};
+                              for (const k of c.photos)
+                                imgs[k] = (
+                                  await api<{ body: string }[]>(
+                                    "/media/" + id + "/" + k,
+                                  )
+                                )[0].body;
+                              J(imgs);
+                            })
+                          }
+                        >
+                          Review photographs
+                        </button>
+                      )}
+                      {Object.entries(photos).map(([k, v]) => (
+                        <div key={k}>
+                          {k}
+                          <img alt={k} src={"data:image/jpeg;base64," + v} />
+                        </div>
+                      ))}
+                      {c.history.map((h) => (
+                        <div className="event" key={h.at}>
+                          {h.status}
+                          <small>
+                            {stamp(h.at)} IST · {h.note}
+                          </small>
+                        </div>
+                      ))}
+                      {staff && c.status === "Verified" && (
+                        <>
+                          <label>
+                            Worker
+                            <select
+                              value={worker || data.workers[0]?.id}
+                              onChange={(e) => U(e.target.value)}
+                            >
+                              {data.workers.map((w) => (
+                                <option key={w.id}>{w.id}</option>
+                              ))}
+                            </select>
+                          </label>
+                          <label>
+                            Vehicle
+                            <select
+                              value={vehicle}
+                              onChange={(e) => V(+e.target.value)}
+                            >
+                              {data.vehicles
+                                .filter((v) => v.available)
+                                .map((v) => (
+                                  <option key={v.id}>{v.id}</option>
+                                ))}
+                            </select>
+                          </label>
+                        </>
+                      )}
+                      {staff && c.status === "Under Review" && (
+                        <label>
+                          Inspection priority
+                          <select
+                            value={priority}
+                            onChange={(e) => Y(e.target.value)}
+                          >
+                            <option>Normal</option>
+                            <option>High</option>
+                          </select>
+                        </label>
+                      )}
+                      {role === "worker" &&
+                        c.status === "In Progress" &&
+                        file()}
+                      {(staff
+                        ? steps[c.status]
+                        : role === "worker"
+                          ? (
+                              {
+                                Assigned: ["In Progress"],
+                                "In Progress": ["Completed"],
+                              } as Record<string, string[]>
+                            )[c.status]
+                          : c.status === "Citizen Verification"
+                            ? ["Resolved", "Disputed"]
+                            : undefined
+                      )?.map((status, i) => (
+                        <div key={status}>
+                          {!i && (
+                            <textarea
+                              placeholder="Review note or reason"
+                              value={note}
+                              onChange={(e) => O(e.target.value)}
+                            />
+                          )}
+                          <button
+                            className={i ? "outline" : "primary"}
+                            disabled={busy}
+                            onClick={() =>
+                              act(async () => {
+                                await api("/complaints/" + id + "/status", {
+                                  status,
+                                  note,
+                                  worker: worker || data.workers[0]?.id || "",
+                                  vehicle,
+                                  image,
+                                  priority,
+                                });
+                                await refresh();
+                                select(id);
+                                M(undefined);
+                              })
+                            }
+                          >
+                            {status}
+                          </button>
+                        </div>
+                      ))}
+                      <button onClick={() => window.print()}>
+                        <Printer />
+                        Print case / PDF
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <h2>
+                        {staff
+                          ? "Command center"
+                          : role === "worker"
+                            ? "My tasks"
+                            : "My reports"}
+                      </h2>
+                      <div className="metrics">
+                        {[
+                          [active.length, "Open"],
+                          [filtered.filter(overdue).length, "Over 24h"],
+                          [
+                            filtered.filter((x) => x.status === "Resolved")
+                              .length,
+                            "Resolved",
+                          ],
+                        ].map(([n, l]) => (
+                          <div key={l}>
+                            {n}
+                            <small>{l}</small>
+                          </div>
+                        ))}
+                      </div>
+                      <input
+                        placeholder="Find ward, text or ID"
+                        value={filters.search || ""}
+                        onChange={(e) =>
+                          Q({ ...filters, search: e.target.value })
+                        }
+                      />
+                      <div className="filters">
+                        {(
+                          ["ward", "category", "priority", "status"] as const
+                        ).map((k) => (
+                          <select
+                            aria-label={k}
+                            key={k}
+                            value={filters[k] || ""}
+                            onChange={(e) =>
+                              Q({ ...filters, [k]: e.target.value })
+                            }
+                          >
+                            <option value="">All · {k}</option>
+                            {Array.from(
+                              new Set(data.cases.map((x) => x[k])),
+                            ).map((s) => (
+                              <option key={s}>{s}</option>
+                            ))}
+                          </select>
+                        ))}
+                      </div>
+                      <div className="row">
+                        <input
+                          type="date"
+                          aria-label="Date"
+                          value={filters.date || ""}
+                          onChange={(e) =>
+                            Q({ ...filters, date: e.target.value })
+                          }
+                        />
+                        <button onClick={() => Q({})}>Reset</button>
+                        <button onClick={csv}>
+                          <Download />
+                          CSV
+                        </button>
+                      </div>
+                      {!filtered.length && (
+                        <p>No matching cases. Refresh for updates.</p>
+                      )}
+                      {filtered.map((x) => (
+                        <button
+                          className="case"
+                          key={x.id}
+                          onClick={() => select(x.id)}
+                        >
+                          <i className={x.priority === "High" ? "amber" : ""} />
+                          <span>
+                            {x.category}
+                            <small>
+                              {x.ward} · {x.id} · {stamp(x.created)}
+                            </small>
+                          </span>
+                          <b>{x.status}</b>
+                        </button>
+                      ))}
+                    </>
+                  ))}
+                {["Simulate", "Route"].includes(tab) && (
+                  <>
+                    <b>
+                      SIMULATED · All active {staff ? "cases" : "assignments"}
+                    </b>
+                    <h2>{staff ? "Cascading risk" : "Collection route"}</h2>
+                    {staff && (
+                      <div className="filters">
+                        {(Object.keys(params) as (keyof typeof params)[]).map(
+                          (k, i) => (
+                            <label key={k}>
+                              {labels[i]}
+                              <input
+                                type="number"
+                                value={params[k]}
+                                onChange={(e) => {
+                                  S({ ...params, [k]: +e.target.value });
+                                  M(undefined);
+                                }}
+                              />
+                            </label>
+                          ),
+                        )}
+                      </div>
+                    )}
+                    <button
+                      disabled={busy}
+                      className="primary"
+                      onClick={() =>
+                        act(async () => {
+                          M(
+                            await api(
+                              "/simulation/run",
+                              staff ? params : { rain: 0, closures: 0 },
+                            ),
+                          );
+                          A(true);
+                        })
+                      }
+                    >
+                      {staff ? "Run simulation" : "Optimize route"}
+                    </button>
+                    {sim && plan && (
+                      <>
+                        {staff && (
+                          <>
+                            <div className="row">
+                              {["Before", "After"].map((s, i) => (
+                                <button
+                                  key={s}
+                                  className={after === !!i ? "on" : ""}
+                                  onClick={() => A(!!i)}
+                                >
+                                  {s}
+                                </button>
+                              ))}
+                            </div>
+                            {[
+                              ...Object.keys(plan.risk),
+                              "Closed roads",
+                              "Hospitals reachable / 2",
+                              "Exposure km²",
+                              "Travel km",
+                            ].map((k, i) => (
+                              <div className="between" key={k}>
+                                {k}
+                                <b>
+                                  {[sim.before, sim.after]
+                                    .map(
+                                      (p) =>
+                                        [
+                                          ...Object.values(p.risk),
+                                          p.closed.length,
+                                          p.hospitals,
+                                          p.area,
+                                          p.km,
+                                        ][i],
+                                    )
+                                    .join(" → ")}
+                                </b>
+                              </div>
+                            ))}
+                            <p>{plan.action} · officer review required</p>
+                          </>
+                        )}
+                        <p>
+                          Baseline {plan.baseline ?? "unreachable"} km · Plan{" "}
+                          {plan.km} km · {plan.minutes} vehicle-min ·{" "}
+                          {(plan.km / 6).toFixed(1)} L at 6 km/L
+                        </p>
+                        {plan.routes.map((r) => (
+                          <div key={r.vehicle} className="panel">
+                            V{r.vehicle} · {r.minutes} min
+                            {r.stops.map((s) => (
+                              <button
+                                onClick={() => {
+                                  V(r.vehicle);
+                                  select(s);
+                                }}
+                                key={s}
+                              >
+                                {s} <ChevronRight />
+                              </button>
+                            ))}
+                          </div>
+                        ))}
+                        <p>Unserved · {plan.unserved.join(", ") || "None"}</p>
+                      </>
+                    )}
+                    <small>
+                      Heuristic scores /100 · synthetic roads and hospital
+                      nodes. No emergency guidance. Baseline visits all stops in
+                      submission order without constraints.
+                    </small>
+                  </>
+                )}
+                {tab === "Schedule" && (
+                  <>
+                    <h2>Collection schedule</h2>
+                    {data.schedules.map((s) => (
+                      <div key={s.ward} className="between">
+                        {s.ward}
+                        <b>{s.slot}</b>
+                      </div>
+                    ))}
+                    <small>
+                      Fleet · {data.vehicles.filter((v) => v.available).length}{" "}
+                      vehicles available
+                    </small>
+                  </>
+                )}
+                {tab === "Insights" && (
+                  <>
+                    <h2>Ward cleanliness</h2>
+                    <small>
+                      NAGAR prototype · task completion 30%, resolution 25%,
+                      clear of waste 20%, unique 15%, free of dumping 10%. Case
+                      proxies only.
+                    </small>
+                    {[...data.scores]
+                      .sort((a, b) => (b.score ?? -1) - (a.score ?? -1))
+                      .map((s) => (
+                        <div className="panel" key={s.ward}>
+                          <div className="between">
+                            {s.ward}
+                            <b>{s.score ?? "Insufficient data"}</b>
+                          </div>
+                          <small>
+                            {s.metrics
+                              .map((x) => Math.round(x * 100) + "%")
+                              .join(" / ")}
+                          </small>
+                          <Trends
+                            rows={data.trend
+                              .filter((t) => t.ward === s.ward)
+                              .reverse()}
+                          />
+                        </div>
+                      ))}
+                    <button onClick={() => window.print()}>
+                      <Printer />
+                      Print PDF
+                    </button>
+                  </>
+                )}
+                {tab === "Admin" && (
+                  <>
+                    <h2>Access control</h2>
+                    {data.people.map((p) => (
+                      <label key={p.id}>
+                        {p.id}
+                        <select
+                          disabled={p.id === data.user.id}
+                          value={p.role}
+                          onChange={(e) => {
+                            const r = e.target.value;
+                            if (confirm("Change access for " + p.id + "?"))
+                              act(async () => {
+                                await api("/roles/" + p.id + "/" + r, {});
+                                await refresh();
+                              });
+                          }}
+                        >
+                          {roles.map((r) => (
+                            <option key={r}>{r}</option>
+                          ))}
+                        </select>
+                      </label>
+                    ))}
+                    <h2>Audit log</h2>
+                    {data.audit.map((a) => (
+                      <small key={a.at}>
+                        {stamp(a.at)} · {a.actor} · {a.event}
+                      </small>
+                    ))}
+                  </>
+                )}
+              </aside>
+            )}
+          </section>
+        </>
+      )}
+    </main>
+  );
+}
+

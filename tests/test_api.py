@@ -1,0 +1,129 @@
+import os, sys, tempfile, io, base64
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "services/api"))
+temp = tempfile.TemporaryDirectory()
+os.environ.update(APP_ENV="demo", NAGAR_DB=temp.name + "/test.db", GEMINI_API_KEY="")
+import main, vision, engine
+from fastapi.testclient import TestClient
+from PIL import Image
+import networkx as nx
+from unittest.mock import patch
+
+client = TestClient(main.app, base_url="http://testserver/api/v1/")
+
+
+def auth(name, mode="login"):
+    r = client.post("auth/" + mode, json=dict(name=name, password="Kanpur!2026"))
+    return {"Authorization": "Bearer " + r.json()["token"]}
+
+
+def pic():
+    buf = io.BytesIO()
+    Image.new("RGB", (16, 16), "green").save(buf, "PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def test_workflow():
+    a, b, w = map(auth, ["citizen", "officer", "worker"])
+    other = auth("stranger", "register")
+    body = dict(
+        category="Blocked drain",
+        description='<script>alert("street")</script>',
+        x=80.32,
+        y=26.48,
+        image=pic(),
+        request="test-first",
+        consent=True,
+    )
+
+    def send(**kw):
+        return client.post("complaints", headers=a, json={**body, **kw})
+
+    assert send(x=0).status_code == 422
+    assert send(image="data:image/png;base64,AAAA").status_code == 422
+    cid = send().json()["id"]
+    assert send().json()["id"] == cid
+    assert client.get("media/" + cid + "/before", headers=other).status_code == 403
+    assert client.get("complaints", headers=other).json()["cases"] == []
+    assert send(request="duplicate").json()["id"] != cid
+    assert client.get("complaints", headers=b).json()["cases"][0]["duplicate"] == cid
+
+    def move(h, s, expected=200, **kw):
+        r = client.post(
+            "complaints/" + cid + "/status", headers=h, json=dict(status=s, **kw)
+        )
+        assert r.status_code == expected, r.text
+
+    move(a, "Under Review", 403)
+    move(b, "Assigned", 409)
+    move(b, "Under Review")
+    move(b, "Verified")
+    move(b, "Assigned", worker="worker")
+    move(w, "In Progress")
+    move(w, "Completed", 422)
+    move(w, "Completed", image=pic())
+    move(b, "Citizen Verification")
+    move(other, "Resolved", 403)
+    move(a, "Resolved")
+    row = next(
+        c for c in client.get("complaints", headers=a).json()["cases"] if c["id"] == cid
+    )
+    assert len(row["history"]) == 8 and len(row["photos"]) == 2
+    assert any(
+        s["score"] != None for s in client.get("complaints", headers=b).json()["scores"]
+    )
+
+
+def test_identity():
+    assert client.get("complaints").status_code == 401
+    assert (
+        client.post(
+            "auth/register", json=dict(name="evil", password="password1", role="admin")
+        ).status_code
+        == 422
+    )
+    a = auth("citizen")
+    assert client.post("roles/citizen/admin", headers=a).status_code == 403
+    main.sessions[a["Authorization"][7:]] = ("citizen", 0)
+    assert client.get("complaints", headers=a).status_code == 401
+
+
+def test_sim():
+    res = client.post(
+        "simulation/run",
+        headers=auth("officer"),
+        json=dict(rain=90, blockage=70, drains=95),
+    ).json()
+    assert len(res["before"]["closed"]) > len(res["after"]["closed"])
+    assert res["after"]["km"] > 0
+    assert (
+        client.post(
+            "simulation/run", headers=auth("officer"), json=dict(rain=301)
+        ).status_code
+        == 422
+    )
+
+
+def test_route():
+    c = [dict(category="Road litter",id="a", x=80.35, y=26.48, priority="Normal")]
+    s = engine.Scenario(rain=0)
+    g, _ = engine.model(s, c, False)
+    assert engine.solve(g, s, c)["km"] == 3.98
+    assert engine.solve(nx.create_empty_copy(g), s, c)["unserved"] == ["a"]
+    assert engine.solve(g, engine.Scenario(vehicles=0), c)["unserved"] == ["a"]
+
+
+def test_vision():
+    with (
+        patch.dict(os.environ, GEMINI_API_KEY="test"),
+        patch.object(vision.httpx, "post", side_effect=TimeoutError),
+    ):
+        assert vision.analyze("image") is None
+
+
+def test_index():
+    assert engine.index([1, 0, 1, 0, 1]) == 60
+    assert engine.index([1, None, 0, 0, 0]) is None
+    assert engine.index([1, 0, 0, 0, 0], [1] * 5) == 20
+

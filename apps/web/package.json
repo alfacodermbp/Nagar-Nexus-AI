@@ -28,5 +28,10 @@
     "recharts": "^3.11.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "prettier": "^3.10.3"
   }
 }

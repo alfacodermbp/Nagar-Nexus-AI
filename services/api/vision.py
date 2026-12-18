@@ -33,7 +33,7 @@ def photo(data):
             raise ValueError()
         im = ImageOps.exif_transpose(im).convert("RGB")
         im.thumbnail((1280, 1280))
-        thumb = list(im.convert("L").resize((8, 8)).getdata())
+        thumb = list(im.convert("L").resize((8, 8)).get_flattened_data())
         fingerprint = "".join(str(int(v > sum(thumb) / 64)) for v in thumb)
         out = io.BytesIO()
         im.save(out, "JPEG", quality=82)
@@ -74,3 +74,4 @@ def analyze(image):
         ).model_dump()
     except Exception:
         return None
+
