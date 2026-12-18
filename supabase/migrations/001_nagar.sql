@@ -1,0 +1,50 @@
+begin;
+create extension if not exists postgis;
+create schema if not exists nagar;
+revoke all on schema nagar from public, anon, authenticated;
+set local search_path=nagar,extensions,public;
+create table if not exists profiles(id text primary key,role text not null check(role in ('citizen','officer','worker','admin')),password text);
+create table if not exists complaints(id text primary key,owner text references profiles(id),category text not null,description text not null,x real,y real,ward text,priority text,status text,created bigint,worker text references profiles(id),vehicle integer,assessment text,fingerprint text,duplicate text,request text,unique(owner,request));
+create index if not exists case_filter on complaints(ward,status,created);
+create table if not exists complaint_media(id text references complaints(id),kind text,body text not null,primary key(id,kind));
+create table if not exists complaint_status_history(id text references complaints(id),status text,actor text references profiles(id),note text,at bigint,seq text primary key);
+create index if not exists timeline on complaint_status_history(id,at);
+create table if not exists audit_logs(actor text,event text,at bigint);
+create table if not exists cleanliness_scores(ward text,score real,at bigint);
+create table if not exists simulation_runs(actor text,parameters text,result text,at bigint);
+create table if not exists collection_schedules(ward text primary key,slot text);
+create table if not exists vehicles(id integer primary key,available integer);
+
+alter table complaints add column location geometry(Point,4326) generated always as (st_setsrid(st_makepoint(x,y),4326)) stored;
+create index complaint_geo on complaints using gist(location);
+create table cities(id serial primary key,name text unique not null,center geometry(Point,4326));
+create table wards(name text primary key,city integer references cities(id),boundary geometry(Polygon,4326));
+create index ward_geo on wards using gist(boundary);
+create table road_segments(id serial primary key,city integer references cities(id),shape geometry(LineString,4326),cost real check(cost>=0));
+create index road_geo on road_segments using gist(shape);
+create table drainage_assets(id serial primary key,ward text references wards(name),location geometry(Point,4326));
+create table vehicle_locations(vehicle integer references vehicles(id),at timestamptz default now(),location geometry(Point,4326),primary key(vehicle,at));
+create table weather_observations(city integer references cities(id),at timestamptz,rain_mm real,primary key(city,at));
+create table risk_assessments(id serial primary key,ward text references wards(name),factors jsonb,at timestamptz default now());
+create table data_sources(id serial primary key,name text,license text,updated timestamptz);
+create table staff_assignments(staff text references profiles(id),ward text references wards(name),primary key(staff,ward));
+create view collection_tasks with (security_invoker=true) as select id,worker,vehicle,status from complaints where worker is not null;
+create view notifications with (security_invoker=true) as select owner,h.id,h.status,h.at from complaints c join complaint_status_history h using(id);
+create view simulation_results with (security_invoker=true) as select actor,at,result::jsonb as result from simulation_runs;
+create view optimized_routes with (security_invoker=true) as select actor,at,result->'after'->'routes' as routes from simulation_results;
+create role nexus_api nologin;
+grant usage on schema nagar to nexus_api;
+grant select on all tables in schema nagar to nexus_api;
+grant insert on profiles,complaints,complaint_media,complaint_status_history,audit_logs,simulation_runs,cleanliness_scores to nexus_api;
+grant update(role) on profiles to nexus_api;
+grant update(status,priority,vehicle,worker) on complaints to nexus_api;
+grant update(body) on complaint_media to nexus_api;
+do $$
+declare t text;
+begin
+ for t in select tablename from pg_tables where schemaname='nagar' loop
+ execute format('alter table nagar.%I enable row level security',t);
+ execute format('create policy backend on nagar.%I to nexus_api using(true) with check(true)',t);
+ end loop;
+end $$;
+commit;

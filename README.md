@@ -1,0 +1,96 @@
+# NAGAR NEXUS AI
+**Predict. Protect. Transform.** · Hack Uttar Pradesh 2026 · PS 04
+
+Kanpur sanitation teams can follow an issue from a citizen's photograph to an approved collection task and a verified cleanup. The same unresolved cases affect a road-network simulation. Officers can ask which routes and hospital connections might recover if drains were cleared before rain.
+
+[Three-minute demo](docs/demo.md) · [Implementation status](IMPLEMENTATION_STATUS.md) · [Security](SECURITY.md) · [Data](datasets/README.md)
+
+![Kanpur interface](docs/kanpur.png)
+
+## Run on Windows
+
+From the repository root, use Python 3.12 and Node 24 or 26. The tested environment used Python 3.12.10, Node 26.13 and Chrome. On first install only, if no .env exists, copy .env.example to .env. Set APP_ENV=demo. No cloud account is needed.
+
+~~~powershell
+python -m venv .venv
+.venv/Scripts/python -m pip install -r services/api/requirements.txt
+npm.cmd --prefix apps/web ci
+npm.cmd --prefix apps/web run build
+.venv/Scripts/python -m uvicorn main:app --app-dir services/api --port 8000
+~~~
+
+Start the UI from a second terminal at the same root.
+
+~~~powershell
+npm.cmd --prefix apps/web run start -- -H 127.0.0.1
+~~~
+
+Open [the demo](http://127.0.0.1:3000) or [API docs](http://127.0.0.1:8000/docs). Use the prefilled profiles citizen, officer, worker and admin. The demo password is `Kanpur!2026`. Additional accounts worker2 and worker3 use the same password. Keep this instance private. To reset, stop the API and run `.\scripts\reset.ps1` to archive the SQLite database before restarting. Alternative setup with Docker installed is `docker compose up --build`. Docker uses its own volume.
+
+## Architecture
+
+~~~mermaid
+flowchart LR
+  UI[Next.js / React / Tailwind] -->|Bearer REST| API[FastAPI / Pydantic]
+  UI --> SVG[Local SVG twin]
+  UI -. optional .-> Mapbox
+  API --> Local[(SQLite demo)]
+  API -. staging .-> Auth[Supabase Auth]
+  API -. staging .-> DB[(PostgreSQL / PostGIS)]
+  API --> Engine[NetworkX and OR-Tools]
+  API -. consent .-> Gemini
+  API -. forecast .-> OpenMeteo
+~~~
+
+- **apps/web** houses role-aware portals, Motion, Recharts, Lucide, layer toggles, route playback and print layouts.
+- **services/api** owns identity, access control, image sanitization, duplicate suggestions, state transitions, scoring, simulation and routing. OpenAPI is at /openapi.json. Use /api/v1/auth/login for demo bearer tokens, /complaints for the role-filtered workspace, /complaints/{id}/status for transitions and /simulation/run for both solves. Routes share the /api/v1 prefix.
+- **supabase** includes the staging migration, sample geography and policy assertions. **tests**, **scripts**, **docs**, **datasets** and **.github/workflows** hold verification and operational notes.
+
+## What the simulation means
+
+Each missed pickup adds six waste points. Each active case adds two. Cleanup reduces capped waste. A blocked-drain report adds five obstruction points and waste contributes 35% of its score. Drain clearing then reduces obstruction. Rain in mm scales the resulting susceptibility by rainfall / 100 times (35 + 0.8 × obstruction), capped at 100. Synthetic edge thresholds and forced closures remove roads. Two facility nodes are checked for connectivity from the depot. Exposure uses 0.09 km² per closed segment. These heuristics cannot establish flood depth, emergency accessibility or a calibrated probability.
+
+NetworkX computes least-cost paths including a risk penalty. OR-Tools plans tours for up to 80 active stops with unit loads, one worker per vehicle, higher penalties for skipping urgent cases, a shared return deadline, 18 km/h, four minutes per stop and a 400 ms solve budget. Fuel assumes 6 km/L. Baseline uses a single unconstrained tour newest first. Compare coverage before comparing distances. Snapping, coincident stops and disconnected components can yield zero distance or no feasible trip. A plan still requires manual assignment.
+
+The prototype cleanliness index combines completed assigned work (30%), resolved non-rejected cases (25%), cases without unresolved waste (20%), cases without suspected repeats (15%) and cases outside illegal dumping (10%). The last four denominators use non-rejected cases. No assigned tasks means insufficient data. This is a complaint-based proxy. Score snapshots are recorded on transitions.
+
+## Configuration and staging
+
+Use ignored root .env for the API and apps/web/.env.local for Next.js. Leave optional values absent when unused. Restart after API changes and rebuild for public frontend changes.
+
+| Setting | Purpose |
+|---|---|
+| APP_ENV | demo locally, production on a private staging service |
+| GEMINI_API_KEY, GEMINI_MODEL | Server only. Default model gemini-3.1-flash-lite. Manual review if absent or rejected |
+| NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN | Optional origin-restricted public map token for the pitched Mapbox view |
+| NEXT_PUBLIC_API_BASE_URL | Backend origin without trailing slash or /api/v1 |
+| ALLOWED_ORIGINS | Comma-separated exact browser origins |
+| SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY | Server verification through Supabase Auth |
+| NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Browser sign-in for hosted mode |
+| DATABASE_URL | Restricted server PostgreSQL login with TLS |
+
+Leave SUPABASE_SECRET_KEY empty. It is reserved in the template and unused.
+
+1. In an isolated Supabase project, run supabase/migrations/001_nagar.sql as owner, optionally supabase/seed/demo.sql, then supabase/policy_test.sql. Create a dedicated login through secure administration, grant nexus_api membership and database connection rights. Keep the nagar schema private. Set up email Auth and confirmation URLs. Sign in once to create a citizen profile. An authorized database owner must bootstrap the first admin by updating nagar.profiles.role for the verified account UUID.
+2. On Render use the services/api Dockerfile, production mode, the database connection and server configuration above. Restrict access to staging. Use /api/v1/health as the readiness endpoint. Configure HTTPS and the web origin.
+3. On Vercel choose apps/web as the Next.js root. Configure only public variables. Rebuild, test all account scopes, uploads and denial cases. Complete the [security gates](SECURITY.md) before accepting resident data.
+
+## Verification
+
+~~~powershell
+.venv/Scripts/python -m pytest -q
+$env:Path="$PWD\.venv\Scripts;$env:Path"
+Set-Location apps/web
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd run build
+npm.cmd test
+~~~
+
+Chrome tests launch isolated servers on 3021 and 8021, disable Gemini, save a separate ignored database and regenerate screenshots using staged UI captures as test photos. Keep the default API base for this run. Seven backend tests and one full browser scenario passed locally. One Chrome navigation took 191 ms on loopback. This single observation is not a Lighthouse score. See [status](IMPLEMENTATION_STATUS.md) for unverified paths and remaining work.
+
+[Mobile](docs/mobile.png) · [Command](docs/command.png) · [Simulation](docs/scenario.png) · [Worker](docs/worker.png) · [Evidence](docs/resolved.png) · [Insights](docs/insights.png) · [Admin](docs/admin.png)
+
+## Sources and next steps
+
+Original fictional seed network and schedules. Optional [Open-Meteo](https://open-meteo.com/) daily precipitation in Kanpur local time, cached for 15 minutes, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mapbox attribution stays in its renderer. No official municipal data, affiliations or historical training labels are claimed. Next priorities are validating hosted role isolation, importing authorized street and ward geometry, collecting consented historical labels and validating the risk model against field observations.

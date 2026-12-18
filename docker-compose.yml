@@ -1,0 +1,16 @@
+services:
+  api:
+    build: services/api
+    environment:
+      APP_ENV: demo
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      NAGAR_DB: /data/demo.db
+    volumes:
+      - demo:/data
+    ports: ["127.0.0.1:8000:8000"]
+  web:
+    build: apps/web
+    ports: ["127.0.0.1:3000:3000"]
+volumes:
+  demo:
