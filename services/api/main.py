@@ -581,4 +581,63 @@ def change(name: str, role: str, u=User):
     return True
 
 
+weather_cache = {}
+
+
+@api.get("/weather")
+def weather(u=User):
+    check(staff(u))
+    if weather_cache and now() - weather_cache["at"] < 900000000:
+        return weather_cache.copy()
+    try:
+        r = httpx.get(
+            "https://api.open-meteo.com/v1/forecast",
+            params=dict(
+                latitude=26.48,
+                longitude=80.33,
+                daily="precipitation_sum",
+                timezone="Asia/Kolkata",
+                forecast_days=1,
+            ),
+            timeout=6,
+        )
+        r.raise_for_status()
+        day = r.json()["daily"]
+        rain = float(day["precipitation_sum"][0])
+        if not 0 <= rain <= 300:
+            raise ValueError()
+        weather_cache.update(at=now(), date=day["time"][0], rain=rain)
+        return weather_cache.copy()
+    except Exception:
+        raise HTTPException(503, "Weather unavailable. Use manual rainfall.")
+
+
+@api.post("/vehicles/{vid}/{available}")
+def fleet_update(vid: int, available: bool, u=User):
+    check(u["role"] == "admin")
+    with db() as q:
+        check(q("select id from vehicles where id=?", vid), "Vehicle missing", 404)
+        if not available:
+            check(
+                not q(
+                    "select id from complaints where vehicle=? and status in ('Assigned','In Progress')",
+                    vid,
+                ),
+                "Finish active work first",
+                409,
+            )
+        q("update vehicles set available=? where id=?", int(available), vid)
+        log(q, u["id"], f"V{vid} available {available}")
+    return True
+
+
+@api.post("/logout")
+def logout(authorization: str = Header(""), u=User):
+    if demo:
+        sessions.pop(authorization[7:], None)
+    with db() as q:
+        log(q, u["id"], "Sign out")
+    return True
+
+
 app.include_router(api)

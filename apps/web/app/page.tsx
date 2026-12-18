@@ -166,8 +166,15 @@ export default function Page() {
       B(false);
     }
   }
-  const [asOf,setTime]=useState(0); async function refresh() {setTime(Date.now());
-    D(await api<Data>("/complaints"));
+  const [asOf, setTime] = useState(0);
+  async function refresh() {
+    setTime(Date.now());
+    const session = token.current;
+    const next = await api<Data>("/complaints");
+    if (session === token.current) {
+      D(next);
+      M(undefined);
+    }
   }
   useEffect(() => {
     fetch(base + "/health")
@@ -191,7 +198,44 @@ export default function Page() {
     T("Cases");
     H(true);
   }
+  const [forecast, setForecast] = useState<{
+    at: number;
+    rain: number;
+    date: string;
+  }>();
+  const [recording, listen] = useState(false);
+  function voice(lang: string) {
+    type Dictation = {
+      lang: string;
+      start: () => void;
+      onresult: (e: { results: { transcript: string }[][] }) => void;
+      onerror: () => void;
+      onend: () => void;
+    };
+    const browser = window as unknown as {
+      SpeechRecognition?: new () => Dictation;
+      webkitSpeechRecognition?: new () => Dictation;
+    };
+    const Speech = browser.SpeechRecognition || browser.webkitSpeechRecognition;
+    if (!Speech) return E("Voice unavailable. Type your report instead.");
+    const r = new Speech();
+    r.lang = lang;
+    const session = token.current;
+    r.onresult = (e) => {
+      if (token.current === session)
+        G((d) => (d + " " + e.results[0][0].transcript).trim().slice(0, 1000));
+    };
+    r.onerror = () =>
+      E("Could not transcribe speech. Type your report instead.");
+    r.onend = () => listen(false);
+    listen(true);
+    r.start();
+  }
   function exit() {
+    if (busy) return;
+    if (token.current) void api("/logout", {}).catch(() => {});
+    setForecast(undefined);
+    X([80.32, 26.48]);
     token.current = "";
     D(undefined);
     P("");
@@ -481,6 +525,7 @@ export default function Page() {
                   ? ["Route"]
                   : []),
               "Schedule",
+              "Updates",
               ...(role === "admin" ? ["Admin"] : []),
             ].map((t) => (
               <button
@@ -515,7 +560,36 @@ export default function Page() {
               plan={["Simulate", "Route"].includes(tab) ? plan : undefined}
             />
             {side && (
-              <aside className="stack">
+              <aside className="stack" key={tab + id}>
+                {tab === "Updates" && (
+                  <>
+                    <h2>Case updates</h2>
+                    <small>
+                      As of {stamp(asOf * 1000)} IST · refresh to sync
+                    </small>
+                    {data.cases.length === 0 && <p>No updates yet.</p>}
+                    {data.cases
+                      .flatMap((x) =>
+                        x.history.map((h) => ({ ...h, id: x.id })),
+                      )
+                      .sort((a, b) => b.at - a.at)
+                      .slice(0, 50)
+                      .map((h) => (
+                        <button
+                          key={h.id + h.at}
+                          className="case"
+                          onClick={() => select(h.id)}
+                        >
+                          <span>
+                            {h.id} · {h.status}
+                            <small>
+                              {stamp(h.at)} IST · {h.note}
+                            </small>
+                          </span>
+                        </button>
+                      ))}
+                  </>
+                )}
                 {tab === "Report" && (
                   <form
                     className="stack"
@@ -541,6 +615,26 @@ export default function Page() {
                     }}
                   >
                     <h2>Report an issue</h2>
+                    <small>
+                      Optional dictation may use your browser speech service.
+                    </small>
+                    <div className="row">
+                      {["en-IN", "hi-IN"].map((l) => (
+                        <button
+                          type="button"
+                          disabled={recording}
+                          key={l}
+                          className="outline"
+                          onClick={() => voice(l)}
+                        >
+                          {recording
+                            ? "Listening…"
+                            : l === "en-IN"
+                              ? "Dictate"
+                              : "हिंदी में बोलें"}
+                        </button>
+                      ))}
+                    </div>
                     <label>
                       Category
                       <select name="category">
@@ -858,6 +952,42 @@ export default function Page() {
                     </b>
                     <h2>{staff ? "Cascading risk" : "Collection route"}</h2>
                     {staff && (
+                      <>
+                        <button
+                          className="outline"
+                          disabled={busy}
+                          onClick={() =>
+                            act(async () => {
+                              const f = await api<{
+                                rain: number;
+                                date: string;
+                                at: number;
+                              }>("/weather");
+                              setForecast(f);
+                              S({ ...params, rain: Math.round(f.rain) });
+                              M(undefined);
+                            })
+                          }
+                        >
+                          Use today’s forecast
+                        </button>
+                        {forecast && (
+                          <small>
+                            LIVE ·{" "}
+                            <a
+                              href="https://open-meteo.com/"
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Open-Meteo
+                            </a>{" "}
+                            · {forecast.date} · {forecast.rain} mm · fetched{" "}
+                            {stamp(forecast.at)} IST
+                          </small>
+                        )}
+                      </>
+                    )}
+                    {staff && (
                       <div className="filters">
                         {(Object.keys(params) as (keyof typeof params)[]).map(
                           (k, i) => (
@@ -1040,6 +1170,26 @@ export default function Page() {
                         </select>
                       </label>
                     ))}
+                    <h2>Fleet availability</h2>
+                    {data.vehicles.map((v) => (
+                      <button
+                        key={v.id}
+                        className="outline"
+                        disabled={busy}
+                        onClick={() =>
+                          act(async () => {
+                            await api(
+                              "/vehicles/" + v.id + "/" + !v.available,
+                              {},
+                            );
+                            await refresh();
+                          })
+                        }
+                      >
+                        V{v.id} ·{" "}
+                        {v.available ? "Take offline" : "Return to service"}
+                      </button>
+                    ))}
                     <h2>Audit log</h2>
                     {data.audit.map((a) => (
                       <small key={a.at}>
@@ -1056,4 +1206,3 @@ export default function Page() {
     </main>
   );
 }
-

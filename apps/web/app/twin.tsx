@@ -295,6 +295,28 @@ export default function Twin({
                 fill="none"
               />
             ))}
+          {show("Routes") &&
+            plan?.routes.map((r) => (
+              <g key={"v" + r.vehicle} pointerEvents="none">
+                <rect
+                  x="-14"
+                  y="-10"
+                  width="28"
+                  height="20"
+                  rx="5"
+                  fill="#07141e"
+                  stroke="#fff"
+                />
+                <text textAnchor="middle" y="4" fill="#fff" fontSize="11">
+                  V{r.vehicle}
+                </text>
+                <animateMotion
+                  dur="24s"
+                  repeatCount="indefinite"
+                  path={"M" + coords(r.line).split(" ").join(" L")}
+                />
+              </g>
+            ))}
           {show("Reports") &&
             pins.map((p, i) => (
               <g
@@ -402,7 +424,7 @@ export default function Twin({
           : hero
             ? "SEED  /  Illustrative Kanpur network"
             : "SEED geography · approximate wards"}{" "}
-        {label && " · " + label}
+        {plan && " · SIMULATED GPS"} {label && " · " + label}
       </span>
     </div>
   );

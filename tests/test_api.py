@@ -106,7 +106,7 @@ def test_sim():
 
 
 def test_route():
-    c = [dict(category="Road litter",id="a", x=80.35, y=26.48, priority="Normal")]
+    c = [dict(category="Road litter", id="a", x=80.35, y=26.48, priority="Normal")]
     s = engine.Scenario(rain=0)
     g, _ = engine.model(s, c, False)
     assert engine.solve(g, s, c)["km"] == 3.98
@@ -127,3 +127,14 @@ def test_index():
     assert engine.index([1, None, 0, 0, 0]) is None
     assert engine.index([1, 0, 0, 0, 0], [1] * 5) == 20
 
+
+def test_resources_and_weather():
+    admin = auth("admin")
+    citizen = auth("citizen")
+    assert client.post("vehicles/3/false", headers=citizen).status_code == 403
+    assert client.post("vehicles/3/false", headers=admin).status_code == 200
+    assert client.post("vehicles/3/true", headers=admin).status_code == 200
+    with patch.object(main.httpx, "get", side_effect=TimeoutError):
+        assert client.get("weather", headers=admin).status_code == 503
+    assert client.post("logout", headers=citizen).status_code == 200
+    assert client.get("complaints", headers=citizen).status_code == 401

@@ -47,7 +47,7 @@ def analyze(image):
     if not image or not key:
         return None
     try:
-        model = os.getenv("GEMINI_MODEL") or "gemini-2.5-flash"
+        model = os.getenv("GEMINI_MODEL") or "gemini-3.1-flash-lite"
         resp = httpx.post(
             f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
             headers={"x-goog-api-key": key},
@@ -74,4 +74,3 @@ def analyze(image):
         ).model_dump()
     except Exception:
         return None
-

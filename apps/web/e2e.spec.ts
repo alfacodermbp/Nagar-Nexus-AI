@@ -1,47 +1,99 @@
-import {test,expect} from '@playwright/test'
-test('Kanpur response loop',async({page})=>{
- await page.route('http://127.0.0.1:8000/**',async r=>{const response=await r.fetch({url:r.request().url().replace(':8000',':8021')});await r.fulfill({response})})
- page.setDefaultTimeout(12000);await page.goto('/')
- const click=(name:string)=>page.getByRole('button',{name,exact:true}).click()
- const shot=async(name:string)=>{await page.waitForTimeout(450);await page.screenshot({path:'../../docs/'+name+'.png',fullPage:true})}
- await page.getByLabel('Layers').waitFor()
- await shot('kanpur')
- await page.setViewportSize({width:390,height:844})
- await shot('mobile')
- expect(await page.evaluate(()=>document.body.scrollWidth)).toBeLessThanOrEqual(390)
- const login=async(n:string)=>{await click(n);await click('Continue');await page.getByText('Cases',{exact:true}).waitFor()}
- await login('Citizen portal')
- await click('Report')
- await page.getByLabel('Description').fill('Market entrance drain covered with bags')
- await page.locator('input[type=file]').setInputFiles('../../docs/mobile.png')
- await click('Submit report')
- await page.getByText('Market entrance drain covered with bags').waitFor()
- const cid=(await page.locator('aside b').first().innerText()).split(' ')[0]
- const open=()=>page.locator('aside button').filter({hasText:cid}).click()
- await click('Sign out')
- await page.setViewportSize({width:1440,height:900})
- await login('Command center')
- await shot('command')
- await open()
- await click('Under Review');await click('Verified')
- await page.getByRole('button',{name:'Assigned',exact:true}).waitFor()
- await click('Simulate');await click('Run simulation')
- await page.getByText('Closed roads').waitFor()
- await shot('scenario')
- await click('Cases');await open();await click('Assigned')
- await page.locator('aside b').filter({hasText:'Assigned'}).waitFor()
- await click('Sign out')
- await page.setViewportSize({width:390,height:844})
- await login('Staff sign in');await open();await click('In Progress')
- await page.locator('input[type=file]').setInputFiles('../../docs/kanpur.png')
- await shot('worker')
- await click('Completed');await page.locator('aside b').filter({hasText:'Completed'}).waitFor()
- await click('Sign out');await login('Command center');await open()
- await click('Citizen Verification');await page.locator('aside b').filter({hasText:'Citizen Verification'}).waitFor()
- await click('Sign out');await login('Citizen portal');await open();await click('Resolved')
- await page.locator('aside b').filter({hasText:'Resolved'}).waitFor()
- await click('Review photographs');await page.getByAltText('after').waitFor()
-})
-
-
-
+import { test, expect } from "@playwright/test";
+test("Kanpur response loop", async ({ page }) => {
+  await page.route("http://127.0.0.1:8000/**", async (r) => {
+    const response = await r.fetch({
+      url: r.request().url().replace(":8000", ":8021"),
+    });
+    await r.fulfill({ response });
+  });
+  page.setDefaultTimeout(12000);
+  await page.goto("/");
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const shot = async (name: string) => {
+    await page.waitForTimeout(450);
+    await page.screenshot({
+      path: "../../docs/" + name + ".png",
+      fullPage: true,
+    });
+  };
+  await page.getByLabel("Layers").waitFor();
+  await shot("kanpur");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot("mobile");
+  expect(
+    await page.evaluate(() => document.body.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  const login = async (n: string) => {
+    await click(n);
+    await click("Continue");
+    await page.getByText("Cases", { exact: true }).waitFor();
+  };
+  await login("Citizen portal");
+  await click("Report");
+  await page
+    .getByLabel("Description")
+    .fill("Market entrance drain covered with bags");
+  await page.locator("input[type=file]").setInputFiles("../../docs/mobile.png");
+  await click("Submit report");
+  await page.getByText("Market entrance drain covered with bags").waitFor();
+  const cid = (await page.locator("aside b").first().innerText()).split(" ")[0];
+  const open = () =>
+    page.locator("aside button").filter({ hasText: cid }).click();
+  await click("Sign out");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login("Command center");
+  await shot("command");
+  await open();
+  await click("Under Review");
+  await click("Verified");
+  await page.getByRole("button", { name: "Assigned", exact: true }).waitFor();
+  await click("Simulate");
+  await click("Run simulation");
+  await page.getByText("Closed roads").waitFor();
+  await shot("scenario");
+  await click("Cases");
+  await open();
+  await click("Assigned");
+  await page.locator("aside b").filter({ hasText: "Assigned" }).waitFor();
+  await click("Sign out");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login("Staff sign in");
+  await open();
+  await click("In Progress");
+  await page.locator("input[type=file]").setInputFiles("../../docs/kanpur.png");
+  await shot("worker");
+  await click("Completed");
+  await page.locator("aside b").filter({ hasText: "Completed" }).waitFor();
+  await click("Sign out");
+  await login("Command center");
+  await open();
+  await click("Citizen Verification");
+  await page
+    .locator("aside b")
+    .filter({ hasText: "Citizen Verification" })
+    .waitFor();
+  await click("Sign out");
+  await login("Citizen portal");
+  await open();
+  await click("Resolved");
+  await page.locator("aside b").filter({ hasText: "Resolved" }).waitFor();
+  await click("Review photographs");
+  await page.getByAltText("after").waitFor();
+  await shot("resolved");
+  await click("Sign out");
+  await login("Command center");
+  await click("Insights");
+  await page.getByText("Ward cleanliness").waitFor();
+  await shot("insights");
+  await click("Updates");
+  await expect(page.locator("aside button").first()).toContainText("Resolved");
+  await click("Sign out");
+  await click("Staff sign in");
+  await click("admin");
+  await click("Continue");
+  await click("Admin");
+  await page.getByText("Audit log").waitFor();
+  await shot("admin");
+  console.log("Navigation ms",await page.evaluate(()=>performance.getEntriesByType("navigation")[0].duration));
+});
