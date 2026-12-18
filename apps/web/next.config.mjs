@@ -31,7 +31,7 @@ export default {
           {
             key: "Content-Security-Policy",
             value:
-              "default-src 'self'; img-src 'self' data: blob: https://*.mapbox.com; worker-src blob: 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' " +
+              "default-src 'self'; img-src 'self' data: blob: https://*.mapbox.com https://*.supabase.co; worker-src blob: 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' " +
               (process.env.NODE_ENV === "development" ? "'unsafe-eval'" : "") +
               "; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000 https://*.mapbox.com https://*.supabase.co " +
               (process.env.NEXT_PUBLIC_API_BASE_URL || "") +

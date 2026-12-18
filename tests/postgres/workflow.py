@@ -1,0 +1,137 @@
+"""Disposable database only. Supabase HTTP is replaced by an in-memory fixture."""
+
+from pathlib import Path
+import os, sys, io, base64
+from unittest.mock import patch
+from uuid import uuid4
+from PIL import Image
+from fastapi.testclient import TestClient
+import psycopg, httpx
+
+root = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(root / "scripts"))
+import provision
+
+port = int(sys.argv[1])
+url = f"postgresql://postgres@127.0.0.1:{port}/postgres"
+os.environ.update(
+    APP_ENV="test",
+    DATABASE_URL=url,
+    ALLOWED_ORIGINS="http://localhost:3000",
+    SUPABASE_URL="https://fixture.supabase.co",
+    SUPABASE_PUBLISHABLE_KEY="sb_publishable_fixture",
+    SUPABASE_SECRET_KEY="sb_secret_fixture",
+    GEMINI_API_KEY="",
+)
+import main, evidence
+
+connect = psycopg.connect
+
+
+def local(dsn, **kw):
+    assert dsn == url
+    kw["sslmode"] = "disable"
+    return connect(dsn, **kw)
+
+
+with local(url) as con:
+    provision.apply(con)
+with local(url) as con:
+    provision.apply(con)
+    con.execute((root / "supabase/seed/demo.sql").read_text())
+    people = {
+        role: str(uuid4())
+        for role in ["citizen", "officer", "worker", "other", "admin"]
+    }
+    for role, uid in people.items():
+        con.execute(
+            "insert into nagar.profiles(id,role) values(%s,%s)",
+            (uid, "citizen" if role == "other" else role),
+        )
+print("Migration runner and repeat run passed", flush=True)
+objects = {}
+
+
+def identity(url, headers, **kw):
+    role = headers["Authorization"].split()[-1].split(".")[1]
+    return httpx.Response(
+        200, json={"id": people[role]}, request=httpx.Request("GET", url)
+    )
+
+
+def storage(method, url, headers, **kw):
+    assert headers["apikey"] == "sb_publishable_fixture" and headers[
+        "Authorization"
+    ].startswith("Bearer test.")
+    path = url.split("/storage/v1/")[1]
+    response = {}
+    if path.startswith("object/sign/"):
+        obj = path.removeprefix("object/sign/")
+        assert obj in objects and kw["json"]["expiresIn"] == 60
+        response = {"signedURL": "/" + path + "?token=fixture"}
+    elif path.startswith("object/"):
+        assert method == "POST" and headers["Content-Type"] == "image/jpeg"
+        objects[path[7:]] = kw["content"]
+    else:
+        raise AssertionError("unhandled storage request")
+    return httpx.Response(200, json=response, request=httpx.Request(method, url))
+
+
+stream = io.BytesIO()
+Image.new("RGB", (32, 32), "white").save(stream, "PNG")
+photo = "data:image/png;base64," + base64.b64encode(stream.getvalue()).decode()
+with (
+    patch.object(psycopg, "connect", side_effect=local),
+    patch.object(httpx, "get", side_effect=identity),
+    patch.object(httpx, "request", side_effect=storage),
+    TestClient(main.app) as client,
+):
+
+    def call(role, path, payload=None, expected=200):
+        r = client.request(
+            "GET" if payload is None else "POST",
+            "/api/v1/" + path,
+            headers={"Authorization": f"Bearer test.{role}.token"},
+            json=payload,
+        )
+        assert r.status_code == expected, (role, path, r.status_code, r.text[:100])
+        return r.json()
+
+    cid = call(
+        "citizen",
+        "complaints",
+        dict(
+            x=80.32,
+            y=26.475,
+            category="Road litter",
+            description="Test report",
+            image=photo,
+            request="test-postgres",
+        ),
+    )["id"]
+    assert len(call("officer", "complaints")["cases"]) == 1
+    call("other", "media/" + cid + "/before", expected=403)
+    call("officer", "simulation/run", {})
+    for role, status in [
+        ("officer", "Under Review"),
+        ("officer", "Verified"),
+        ("officer", "Assigned"),
+        ("worker", "In Progress"),
+        ("worker", "Completed"),
+        ("officer", "Citizen Verification"),
+        ("citizen", "Resolved"),
+    ]:
+        call(
+            role,
+            "complaints/" + cid + "/status",
+            dict(
+                status=status,
+                worker=people["worker"],
+                image=photo if status == "Completed" else None,
+            ),
+        )
+    assert len(objects) == 2
+    for kind in ["before", "after"]:
+        assert call("citizen", "media/" + cid + "/" + kind)[0]["expiresIn"] == 60
+    assert call("admin", "complaints")["cases"][0]["status"] == "Resolved"
+print("PostgreSQL and API workflow passed with simulated Auth and Storage HTTP")

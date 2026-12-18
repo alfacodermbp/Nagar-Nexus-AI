@@ -17,6 +17,11 @@ jobs:
           node-version: '24'
       - run: pip install -r services/api/requirements.txt pip-audit
       - run: python -m pytest -q
+      - working-directory: tests/postgres
+        run: |
+          npm ci
+          npm test
+          node adapter.mjs
       - working-directory: apps/web
         run: |
           npm ci

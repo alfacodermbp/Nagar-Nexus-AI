@@ -137,6 +137,7 @@ def hosted():
 
             with psycopg.connect(db, sslmode="require", connect_timeout=6) as conn:
                 conn.execute("set transaction read only")
+                conn.execute("set local role nexus_api")
                 return conn.execute(
                     "select to_regclass('nagar.complaints') is not null and has_schema_privilege(current_user,'nagar','usage')"
                 ).fetchone()[0]

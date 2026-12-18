@@ -10,8 +10,8 @@
 
 ## Implemented with incomplete verification
 - [ ] Optional GPS, dictation, light mode, print to PDF, CSV, dispute and reopen flows need individual acceptance tests.
-- [ ] Supabase Auth, PostgreSQL migration and backend-only RLS policy assertions require an isolated cloud project. Hosted sign-in has no refresh workflow. Images currently reside in the database. Mapbox style, live marker rendering and offline fallback passed in Chrome.
-- [ ] Docker configuration, CI, deployment and database policy tests have not run. Docker was unavailable. No public deployment. No Lighthouse run.
+- [ ] Supabase Auth is configured. Hosted sign-in uses in-memory refresh. PostgreSQL, PostGIS and a private JPEG bucket are provisioned. Hosted signed-in workflow verification is tracked below. Mapbox style, live marker rendering and offline fallback passed in Chrome.
+- [ ] Docker configuration, CI and public deployment have not run. Docker was unavailable. No public deployment. No Lighthouse run.
 
 ## Remaining production work
 - [ ] Add officer ward scopes at both API and SQL layers, multi-city selection, private object storage with signed delivery, attachment versioning and deletion, pagination, distributed quotas, alert delivery and managed retention.
@@ -24,4 +24,12 @@
 
 - [x] Live Mapbox basemap, Kanpur forecast and Gemini structured assessment persisted in an isolated test database.
 - [x] Supabase project URL and key parity, Auth settings and unauthenticated user rejection. Preview role isolation tested with mocked verified identity.
-- [ ] Live user sign-in, PostgreSQL migration, private bucket policies and PostgreSQL access tests require further configuration. A published key cannot establish a database connection.
+- [ ] Hosted account sign-in and a complete private photo round-trip require authorized test accounts.
+
+
+## Hosted infrastructure
+
+- [x] Applied the core, evidence and per-user Storage migrations to the connected project. Installed PostGIS in extensions. Seeded only four demonstration wards, schedules and three vehicles.
+- [x] Private JPEG bucket verified at 4 MiB. RLS enabled on 19 Nagar tables. Direct browser grants and API audit deletion checked. Restricted runtime login verified over TLS using the session pooler.
+- [x] Eight backend tests, local PostGIS migration and policy tests, mock-provider PostgreSQL round-trip, production build, lint, typecheck and Chrome response workflow passed. The local Chrome workflow uses demo accounts and synthetic evidence. Hosted verification is separate.
+- [x] Local hybrid mode supports both the SQLite demonstration and hosted email login. The two stores remain separate. Never run hybrid mode publicly.

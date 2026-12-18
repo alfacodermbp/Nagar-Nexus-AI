@@ -14,10 +14,13 @@ from pydantic import BaseModel, Field
 import httpx
 from engine import wards, ward, index, Scenario, solve, model
 from vision import analyze, photo
+import evidence
 
 root = Path(__file__).resolve().parent
-load_dotenv(root.parents[1] / ".env")
-demo = os.getenv("APP_ENV", "demo") == "demo"
+load_dotenv(root.parent.parent / ".env", interpolate=False)
+mode = os.getenv("APP_ENV", "demo")
+demo = mode in ("demo", "hybrid")
+hosted = mode != "demo"
 project = (os.getenv("SUPABASE_URL") or "").rstrip("/")
 publishable = os.getenv("SUPABASE_PUBLISHABLE_KEY") or ""
 has_auth = bool(
@@ -25,9 +28,15 @@ has_auth = bool(
     and publishable.startswith("sb_publishable_")
 )
 cloud_identity = ContextVar("cloud_identity", default=False)
-if not demo and not has_auth:
+
+
+def local_data():
+    return not hosted or (demo and not cloud_identity.get())
+
+
+if hosted and not has_auth:
     raise RuntimeError("Check Supabase Auth settings")
-if not demo:
+if hosted:
     import psycopg
     from psycopg.rows import dict_row
 
@@ -51,7 +60,7 @@ lock = threading.RLock()
 @contextmanager
 def db():
     with lock:
-        if demo:
+        if local_data():
             path = os.getenv("NAGAR_DB", str(root / "demo.db"))
             if cloud_identity.get():
                 path += "." + hashlib.sha256(project.encode()).hexdigest()[:16] + ".db"
@@ -60,17 +69,30 @@ def db():
             c.execute("pragma foreign_keys=on")
             c.execute("begin immediate")
         else:
-            c = psycopg.connect(
-                os.environ["DATABASE_URL"], row_factory=dict_row, connect_timeout=5
-            )
-            c.execute("set local search_path=nagar")
-            c.execute("select pg_advisory_xact_lock(812347)")
+            try:
+                c = psycopg.connect(
+                    os.environ["DATABASE_URL"],
+                    row_factory=dict_row,
+                    connect_timeout=5,
+                    sslmode="require",
+                    prepare_threshold=None,
+                )
+                c.execute("set local role nexus_api")
+                c.execute("set local search_path=nagar")
+                c.execute("set local statement_timeout='15s'")
+                c.execute("select pg_advisory_xact_lock(812347)")
+            except psycopg.Error:
+                if "c" in locals():
+                    c.close()
+                raise HTTPException(503, "Database unavailable") from None
 
         def q(sql, *params):
             return (
                 [dict(r) for r in cur]
                 if (
-                    cur := c.execute(sql if demo else sql.replace("?", "%s"), params)
+                    cur := c.execute(
+                        sql if local_data() else sql.replace("?", "%s"), params
+                    )
                 ).description
                 else []
             )
@@ -80,6 +102,41 @@ def db():
             c.commit()
         finally:
             c.close()
+
+
+@contextmanager
+def evidence_write(cid, kind, body, actor):
+    if local_data() or not body:
+        yield body
+        return
+    path = evidence.object_name(cid, kind)
+    with db() as q:
+        q("delete from evidence_permits where expires<now()")
+        q(
+            "insert into evidence_permits(object_name,uploader) values (?,?)",
+            path,
+            UUID(actor),
+        )
+    try:
+        evidence.upload(path, body)
+        yield path
+    except Exception:
+        try:
+            evidence.remove(path)
+        except HTTPException:
+            pass
+        raise
+
+
+def link_media(q, cid, kind, path):
+    if not local_data():
+        q("delete from evidence_permits where object_name=?", path)
+    q(
+        "insert into complaint_media values(?,?,?) on conflict(id,kind) do update set body=excluded.body",
+        cid,
+        kind,
+        path,
+    )
 
 
 def digest(name, pw):
@@ -189,13 +246,20 @@ def init():
 
 
 init()
-if demo and has_auth:
+if demo and has_auth and not hosted:
     context = cloud_identity.set(True)
     try:
         init()
     finally:
         cloud_identity.reset(context)
 app = FastAPI(title="Nagar Nexus")
+if hosted:
+
+    @app.exception_handler(psycopg.Error)
+    async def database_error(request, exc):
+        return JSONResponse({"detail": "Database operation failed"}, 503)
+
+
 api = APIRouter(prefix="/api/v1")
 sessions = {}
 hits = Counter()
@@ -216,6 +280,7 @@ async def guard(req: Request, call):
         ):
             return JSONResponse({"detail": "Upload limit 3 MB"}, 413)
     # JWT shape selects an isolated data store. Supabase authenticates every such request.
+    authorization = evidence.session.set(req.headers.get("authorization", ""))
     context = cloud_identity.set(
         not demo or req.headers.get("authorization", "").count(".") == 2
     )
@@ -223,6 +288,7 @@ async def guard(req: Request, call):
         res = await call(req)
     finally:
         cloud_identity.reset(context)
+        evidence.session.reset(authorization)
     res.headers.update(
         {
             "Cache-Control": "no-store",
@@ -359,6 +425,7 @@ def scores(rows):
 def health():
     return dict(
         demo=demo,
+        hosted=hosted,
         supabase=has_auth,
         vision=bool(os.getenv("GEMINI_API_KEY")),
         categories=cats,
@@ -381,8 +448,8 @@ def dashboard(u=User):
                 a["kind"]
                 for a in q("select kind from complaint_media where id=?", c["id"])
             ]
-            for k in ["owner", "request", "fingerprint"]:
-                c.pop(k)
+            for k in ["owner", "request", "fingerprint", "location"]:
+                c.pop(k, None)
             if not staff(u):
                 c.pop("duplicate")
             result.append(c)
@@ -410,7 +477,11 @@ def media(cid: str, kind: str, u=User):
     with db() as q:
         rows = q("select * from complaints where id=?", cid)
         check(rows and visible(u, rows[0]))
-        return q("select body from complaint_media where id=? and kind=?", cid, kind)
+        records = q("select body from complaint_media where id=? and kind=?", cid, kind)
+        check(records, "Photograph not found", 404)
+        if local_data():
+            return records
+        return [{"url": evidence.signed(records[0]["body"]), "expiresIn": evidence.TTL}]
 
 
 class Report(BaseModel):
@@ -438,11 +509,15 @@ def submit(b: Report, u=User):
             return existing[0]
     img, fp = photo(b.image)
     assessment = analyze(img) if b.consent else None
-    with db() as q:
+    cid = "KN-" + secrets.token_hex(4).upper()
+    with evidence_write(cid, "before", img, name) as stored, db() as q:
         existing = q(
             "select id from complaints where owner=? and request=?", name, b.request
         )
         if existing:
+            if stored and not local_data():
+                evidence.remove(stored)
+                q("delete from evidence_permits where object_name=?", stored)
             return existing[0]
         dup = next(
             (
@@ -463,7 +538,6 @@ def submit(b: Report, u=User):
             ),
             None,
         )
-        cid = "KN-" + secrets.token_hex(4).upper()
         q(
             "insert into complaints(id,owner,category,description,x,y,ward,priority,status,created,assessment,fingerprint,duplicate,request) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             cid,
@@ -481,8 +555,8 @@ def submit(b: Report, u=User):
             dup,
             b.request,
         )
-        if img:
-            q("insert into complaint_media values(?,?,?)", cid, "before", img)
+        if stored:
+            link_media(q, cid, "before", stored)
         history(q, cid, "Submitted", name)
         return dict(id=cid)
 
@@ -513,7 +587,15 @@ class Update(BaseModel):
 @api.post("/complaints/{cid}/status")
 def update(cid: str, b: Update, u=User):
     t = b.status
-    with db() as q:
+    img = None
+    if t == "Completed":
+        with db() as q:
+            rows = q("select * from complaints where id=?", cid)
+            check(u["role"] == "worker" and rows and visible(u, rows[0]))
+            check(rows[0]["status"] == "In Progress", "Invalid transition", 409)
+        img, _ = photo(b.image)
+        check(img, "Add cleanup evidence", 422)
+    with evidence_write(cid, "after", img, u["id"]) as stored, db() as q:
         rows = q("select * from complaints where id=?", cid)
         check(rows and visible(u, rows[0]))
         c = rows[0]
@@ -544,13 +626,7 @@ def update(cid: str, b: Update, u=User):
                 cid,
             )
         if t == "Completed":
-            img, _ = photo(b.image)
-            check(img, "Add cleanup evidence", 422)
-            q(
-                "insert into complaint_media values(?,'after',?) on conflict(id,kind) do update set body=excluded.body",
-                cid,
-                img,
-            )
+            link_media(q, cid, "after", stored)
         q("update complaints set status=? where id=?", t, cid)
         history(q, cid, t, u["id"], b.note)
         score = next(x for x in scores(cases(q)) if x["ward"] == c["ward"])

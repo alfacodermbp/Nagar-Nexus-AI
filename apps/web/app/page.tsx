@@ -117,6 +117,7 @@ export default function Page() {
     [health, config] = useState<{
       demo: boolean;
       supabase: boolean;
+      hosted: boolean;
       categories: string[];
       vision: boolean;
     }>(),
@@ -144,7 +145,17 @@ export default function Page() {
     [description, G] = useState("");
   const token = useRef(""),
     request = useRef("");
+  const sessionAuth = useRef<
+    import("@supabase/supabase-js").SupabaseClient["auth"] | null
+  >(null);
   async function api<T>(path: string, body?: unknown): Promise<T> {
+    const auth = sessionAuth.current;
+    if (auth && token.current) {
+      const { data, error } = await auth.getSession();
+      if (error || !data.session || auth !== sessionAuth.current)
+        throw Error("Session expired. Please sign in again.");
+      token.current = data.session.access_token;
+    }
     const r = await fetch(base + path, {
       headers: {
         "Content-Type": "application/json",
@@ -170,9 +181,9 @@ export default function Page() {
   const [asOf, setTime] = useState(0);
   async function refresh() {
     setTime(Date.now());
-    const session = token.current;
+    const session = sessionAuth.current;
     const next = await api<Data>("/complaints");
-    if (session === token.current) {
+    if (session === sessionAuth.current && token.current) {
       D(next);
       M(undefined);
     }
@@ -240,7 +251,10 @@ export default function Page() {
   }
   function exit() {
     if (busy) return;
-    if (token.current) void api("/logout", {}).catch(() => {});
+    if (sessionAuth.current) {
+      void sessionAuth.current.signOut({ scope: "local" }).catch(() => {});
+      sessionAuth.current = null;
+    } else if (token.current) void api("/logout", {}).catch(() => {});
     setForecast(undefined);
     X([80.32, 26.48]);
     token.current = "";
@@ -416,6 +430,8 @@ export default function Page() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   act(async () => {
+                    sessionAuth.current = null;
+                    token.current = "";
                     if (local)
                       token.current = (
                         await api<{ token: string }>(
@@ -432,7 +448,7 @@ export default function Page() {
                         {
                           auth: {
                             persistSession: false,
-                            autoRefreshToken: false,
+                            autoRefreshToken: true,
                             detectSessionInUrl: false,
                           },
                         },
@@ -446,6 +462,7 @@ export default function Page() {
                       if (res.error) throw res.error;
                       if (!res.data.session)
                         throw Error("Confirm your email then sign in");
+                      sessionAuth.current = auth;
                       token.current = res.data.session.access_token;
                     }
                     await refresh();
@@ -488,8 +505,9 @@ export default function Page() {
                       </button>
                       {useHosted && (
                         <small>
-                          Citizen preview · Supabase identity, separate local
-                          database. No municipal dispatch. Use test data only.
+                          {health.hosted
+                            ? "Supabase · Hosted cases and private evidence. New accounts start as citizens."
+                            : "Citizen preview · Separate local data. Use test data only."}
                         </small>
                       )}
                     </>
@@ -588,7 +606,9 @@ export default function Page() {
             <small>
               {health?.demo
                 ? useHosted
-                  ? "SUPABASE · LOCAL DATA"
+                  ? health.hosted
+                    ? "SUPABASE · HOSTED"
+                    : "SUPABASE · LOCAL DATA"
                   : "SEED"
                 : "LIVE DB"}{" "}
               · {role} {busy ? "· Working…" : ""}
@@ -780,12 +800,24 @@ export default function Page() {
                           onClick={() =>
                             act(async () => {
                               const imgs: Record<string, string> = {};
-                              for (const k of c.photos)
-                                imgs[k] = (
-                                  await api<{ body: string }[]>(
+                              for (const k of c.photos) {
+                                const record = (
+                                  await api<{ body?: string; url?: string }[]>(
                                     "/media/" + id + "/" + k,
                                   )
-                                )[0].body;
+                                )[0];
+                                if (record.body)
+                                  imgs[k] =
+                                    "data:image/jpeg;base64," + record.body;
+                                else if (
+                                  record.url?.startsWith(
+                                    process.env.NEXT_PUBLIC_SUPABASE_URL +
+                                      "/storage/v1/object/sign/nagar-evidence/",
+                                  )
+                                )
+                                  imgs[k] = record.url;
+                                else throw Error("Invalid evidence response");
+                              }
                               J(imgs);
                             })
                           }
@@ -796,7 +828,7 @@ export default function Page() {
                       {Object.entries(photos).map(([k, v]) => (
                         <div key={k}>
                           {k}
-                          <img alt={k} src={"data:image/jpeg;base64," + v} />
+                          <img alt={k} src={v} referrerPolicy="no-referrer" />
                         </div>
                       ))}
                       {c.history.map((h) => (

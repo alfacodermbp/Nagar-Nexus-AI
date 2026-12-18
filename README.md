@@ -60,7 +60,7 @@ Use ignored root .env for the API and apps/web/.env.local for Next.js. Leave opt
 
 | Setting | Purpose |
 |---|---|
-| APP_ENV | demo locally, production on a private staging service |
+| APP_ENV | demo for SQLite, hybrid for split local and hosted sign-in, production for hosted only |
 | GEMINI_API_KEY, GEMINI_MODEL | Server only. Default model gemini-3.1-flash-lite. Manual review if absent or rejected |
 | NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN | Optional origin-restricted public map token for the pitched Mapbox view |
 | NEXT_PUBLIC_API_BASE_URL | Backend origin without trailing slash or /api/v1 |
@@ -69,9 +69,9 @@ Use ignored root .env for the API and apps/web/.env.local for Next.js. Leave opt
 | NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Browser sign-in for hosted mode |
 | DATABASE_URL | Restricted server PostgreSQL login with TLS |
 
-Leave SUPABASE_SECRET_KEY empty. It is reserved in the template and unused.
+The running API uses the signed-in user token for private Storage. Leave SUPABASE_SECRET_KEY empty at runtime. Only the optional fresh-project bucket provisioning helper uses an administrative key.
 
-1. In an isolated Supabase project, run supabase/migrations/001_nagar.sql as owner, optionally supabase/seed/demo.sql, then supabase/policy_test.sql. Create a dedicated login through secure administration, grant nexus_api membership and database connection rights. Keep the nagar schema private. Set up email Auth and confirmation URLs. Sign in once to create a citizen profile. An authorized database owner must bootstrap the first admin by updating nagar.profiles.role for the verified account UUID.
+1. In an isolated Supabase project, apply every supabase/migrations SQL file in number order as owner, optionally supabase/seed/demo.sql, then supabase/policy_test.sql. Enable PostGIS in extensions. Create a private nagar-evidence bucket accepting only image/jpeg up to 4 MiB. Create a dedicated login through secure administration, grant nexus_api membership and database connection rights. Keep the nagar schema private. Set up email Auth and confirmation URLs. Sign in once to create a citizen profile. An authorized database owner must bootstrap the first admin by updating nagar.profiles.role for the verified account UUID.
 2. On Render use the services/api Dockerfile, production mode, the database connection and server configuration above. Restrict access to staging. Use /api/v1/health as the readiness endpoint. Configure HTTPS and the web origin.
 3. On Vercel choose apps/web as the Next.js root. Configure only public variables. Rebuild, test all account scopes, uploads and denial cases. Complete the [security gates](SECURITY.md) before accepting resident data.
 
@@ -109,6 +109,23 @@ npm.cmd --prefix apps/web test
 
 The first command scans tracked files, reachable Git diffs, top-level application logs and the built client. The second calls provider APIs, including one Gemini request with a generated blank image, and reports missing settings by name. It exits nonzero if any integration is blocked. The last command requires Chrome, a built client, valid Mapbox and Supabase public settings and network access. It checks Mapbox rendering, simulated route overlays, weather, the Supabase login switch, offline fallback and the citizen lifecycle.
 
-Under APP_ENV=demo the email option uses Supabase Auth. Verified accounts get a citizen-only local preview in a separate SQLite file derived from the project URL. This database contains no demo staff. Demo dispatch and preview reports are isolated. Use only test data. The demo reset script leaves the isolated email database untouched. Use the normal production configuration and schema for hosted municipal work. Keep DATABASE_URL in the root .env only and use the dashboard connection details with the actual URL-encoded password. Never use a database password placeholder.
+Under APP_ENV=hybrid the email sign-in uses hosted Supabase Auth, PostgreSQL and private Storage. The separate seeded role logins stay in SQLite. Use the Citizen portal and select Use Supabase email to open the hosted flow. Under APP_ENV=demo the email option uses Supabase Auth. Verified accounts get a citizen-only local preview in a separate SQLite file derived from the project URL. This database contains no demo staff. Demo dispatch and preview reports are isolated. Use only test data. The demo reset script leaves the isolated email database untouched. Use the normal production configuration and schema for hosted municipal work. Keep DATABASE_URL in the root .env only and use the dashboard connection details with the actual URL-encoded password. Never use a database password placeholder.
 
 See [Mapbox with simulated tours](docs/geography.png). Open-Meteo supplies current temperature, daily min/max from hourly temperatures and daily precipitation. The simulation rounds daily precipitation to whole millimetres. Local fallback geometry and routes are synthetic.
+
+
+## Hosted database verification
+
+The linked Kanpur project has a private nagar schema. Its dedicated runtime login has NOINHERIT and explicitly assumes nexus_api within each transaction. Keep the runtime connection string in the ignored root .env. Never run the migration helper with this login. The helper is for a new, unversioned project with a separate migration owner. The linked project uses Supabase migration history.
+
+The upload handler normalizes images to JPEG and records a permit for a random path and the current user. This permit expires in two minutes. On success the API replaces it with a case reference in the same transaction as the status update. Storage policies check case visibility. Opening a photograph creates a 60-second signed URL. Reopen photographs to get another link. Older cleanup objects that were superseded require separate retention cleanup.
+
+Local SQL checks run in a disposable PGlite instance with the experimental PostGIS extension used only for testing. They create mock Supabase schemas, exercise the migrations and test the PostgreSQL adapter using simulated Auth and Storage HTTP.
+
+~~~powershell
+$env:PYTHON=(Resolve-Path .venv/Scripts/python.exe).Path
+Set-Location tests/postgres
+npm.cmd ci
+npm.cmd test
+node adapter.mjs
+~~~
