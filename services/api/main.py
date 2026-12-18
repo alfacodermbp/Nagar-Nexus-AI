@@ -1,0 +1,584 @@
+import os, sqlite3, time, secrets, hashlib, json, math, difflib, threading
+from pathlib import Path
+from contextlib import contextmanager
+from collections import Counter
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException, Depends, Header, APIRouter, Request
+from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.exceptions import RequestValidationError
+from pydantic import BaseModel, Field
+import httpx
+from engine import wards, ward, index, Scenario, solve, model
+from vision import analyze, photo
+
+root = Path(__file__).resolve().parent
+load_dotenv(root.parents[1] / ".env")
+demo = os.getenv("APP_ENV", "demo") == "demo"
+if not demo:
+    import psycopg
+    from psycopg.rows import dict_row
+
+    for k in (
+        "DATABASE_URL",
+        "SUPABASE_URL",
+        "SUPABASE_PUBLISHABLE_KEY",
+        "ALLOWED_ORIGINS",
+    ):
+        if not os.getenv(k):
+            raise RuntimeError("Missing " + k)
+
+
+def now():
+    return time.time_ns() // 1000
+
+
+lock = threading.RLock()
+
+
+@contextmanager
+def db():
+    with lock:
+        if demo:
+            c = sqlite3.connect(os.getenv("NAGAR_DB", str(root / "demo.db")))
+            c.row_factory = sqlite3.Row
+            c.execute("pragma foreign_keys=on")
+            c.execute("begin immediate")
+        else:
+            c = psycopg.connect(
+                os.environ["DATABASE_URL"], row_factory=dict_row, connect_timeout=5
+            )
+            c.execute("set local search_path=nagar")
+            c.execute("select pg_advisory_xact_lock(812347)")
+
+        def q(sql, *params):
+            return (
+                [dict(r) for r in cur]
+                if (
+                    cur := c.execute(sql if demo else sql.replace("?", "%s"), params)
+                ).description
+                else []
+            )
+
+        try:
+            yield q
+            c.commit()
+        finally:
+            c.close()
+
+
+def digest(name, pw):
+    return hashlib.scrypt(
+        pw.encode(), salt=("nagar:" + name).encode(), n=16384, r=8, p=1
+    ).hex()
+
+
+def log(q, user, event):
+    q("insert into audit_logs values(?,?,?)", user, event, now())
+
+
+def history(q, cid, status, user, note=""):
+    q(
+        "insert into complaint_status_history values(?,?,?,?,?,?)",
+        cid,
+        status,
+        user,
+        note,
+        now(),
+        secrets.token_hex(12),
+    )
+    log(q, user, cid + " " + status)
+
+
+cats = [
+    "Missed collection",
+    "Waste outside home",
+    "Overflowing bin",
+    "Illegal dumping",
+    "Road litter",
+    "Blocked drain",
+    "Foul smell",
+    "Street cleaning",
+]
+roles = ["citizen", "worker", "officer", "admin"]
+
+
+def init():
+    if not demo:
+        return
+    with db() as q:
+        for sql in (root / "schema.sql").read_text().split(";"):
+            if sql.strip():
+                q(sql)
+        if q("select id from profiles"):
+            return
+        for name in roles + ["worker2", "worker3"]:
+            q(
+                "insert into profiles values(?,?,?)",
+                name,
+                name.rstrip("23"),
+                digest(name, "Kanpur!2026"),
+            )
+        for i, w in enumerate(wards):
+            q(
+                "insert into collection_schedules values(?,?)",
+                w,
+                f"Daily · {7 + i:02}:00 IST",
+            )
+        for i in range(1, 4):
+            q("insert into vehicles values(?,1)", i)
+        for i, (x, y) in enumerate(
+            [
+                (80.302, 26.483),
+                (80.314, 26.459),
+                (80.347, 26.49),
+                (80.36, 26.466),
+                (80.284, 26.47),
+                (80.326, 26.501),
+                (80.341, 26.45),
+                (80.32, 26.475),
+            ]
+        ):
+            cid = "KN-" + str(201 + i)
+            q(
+                "insert into complaints(id,owner,category,description,x,y,ward,priority,status,created) values(?,?,?,?,?,?,?,?,?,?)",
+                cid,
+                "citizen",
+                cats[i],
+                [
+                    "Morning pickup missed near park",
+                    "Bags beside the gate",
+                    "Full bin at crossing",
+                    "Debris near market",
+                    "Litter on service lane",
+                    "Plastic covering grate",
+                    "Odour near bins",
+                    "Sweeping missed",
+                ][i],
+                x,
+                y,
+                ward(x, y),
+                "High" if i in [2, 3, 5] else "Normal",
+                "Submitted",
+                now() - i * 15000000000,
+            )
+            history(q, cid, "Submitted", "citizen")
+
+
+init()
+app = FastAPI(title="Nagar Nexus")
+api = APIRouter(prefix="/api/v1")
+sessions = {}
+hits = Counter()
+
+
+@app.middleware("http")
+async def guard(req: Request, call):
+    key = (req.client.host if req.client else "-", int(time.time() / 60))
+    hits[key] += 1
+    if len(hits) > 5000:
+        hits.clear()
+    if hits[key] > 180:
+        return JSONResponse({"detail": "Slow down"}, 429)
+    if req.method == "POST":
+        if (
+            "content-length" not in req.headers
+            or int(req.headers.get("content-length", "0")) > 4700000
+        ):
+            return JSONResponse({"detail": "Upload limit 3 MB"}, 413)
+    res = await call(req)
+    res.headers.update(
+        {
+            "Cache-Control": "no-store",
+            "X-Request-ID": secrets.token_hex(8),
+            "X-Content-Type-Options": "nosniff",
+        }
+    )
+    return res
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=(
+        os.getenv("ALLOWED_ORIGINS") or "http://localhost:3000,http://127.0.0.1:3000"
+    ).split(","),
+    allow_methods=["GET", "POST"],
+    allow_headers=["authorization", "content-type"],
+)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid(req, exc):
+    return JSONResponse(
+        {"detail": "Check fields, photo size and Kanpur coordinates"}, 422
+    )
+
+
+def check(ok, msg="Access denied", code=403):
+    if not ok:
+        raise HTTPException(code, msg)
+
+
+class Login(BaseModel, extra="forbid"):
+    name: str = Field(pattern="^[a-z0-9_.@-]{3,80}$")
+    password: str = Field(min_length=8, max_length=100)
+
+
+@api.post("/auth/{mode}")
+def login(mode: str, b: Login):
+    check(demo and mode in ["login", "register"])
+    h = digest(b.name, b.password)
+    with db() as q:
+        if mode == "register":
+            check(
+                not q("select id from profiles where id=?", b.name), "Name taken", 409
+            )
+            q("insert into profiles values(?,?,?)", b.name, "citizen", h)
+        rows = q("select * from profiles where id=?", b.name)
+        check(
+            rows and secrets.compare_digest(rows[0]["password"], h),
+            "Invalid credentials",
+            401,
+        )
+        token = secrets.token_urlsafe(32)
+        sessions[token] = (b.name, time.time() + 7200)
+        log(q, b.name, mode)
+        return {"token": token}
+
+
+def identity(authorization: str = Header("")):
+    check(authorization.startswith("Bearer "), "Sign in required", 401)
+    token = authorization[7:]
+    if demo:
+        name, end = sessions.get(token, ("", 0))
+        check(end > time.time(), "Session expired", 401)
+    else:
+        try:
+            r = httpx.get(
+                os.environ["SUPABASE_URL"] + "/auth/v1/user",
+                headers={
+                    "apikey": os.environ["SUPABASE_PUBLISHABLE_KEY"],
+                    "Authorization": authorization,
+                },
+                timeout=6,
+            )
+            r.raise_for_status()
+            name = r.json()["id"]
+        except Exception:
+            raise HTTPException(401, "Cannot verify session")
+    with db() as q:
+        if not demo:
+            q(
+                "insert into profiles(id,role) values(?,'citizen') on conflict do nothing",
+                name,
+            )
+        return q("select id,role from profiles where id=?", name)[0]
+
+
+User = Depends(identity)
+
+
+def staff(u):
+    return u["role"] in ["officer", "admin"]
+
+
+def visible(u, c):
+    return staff(u) or (c["worker"] if u["role"] == "worker" else c["owner"]) == u["id"]
+
+
+def cases(q):
+    return q("select * from complaints order by created desc")
+
+
+def scores(rows):
+    out = []
+    for w in wards:
+        a = [c for c in rows if c["ward"] == w and c["status"] != "Rejected"]
+        tasks = [c for c in a if c["worker"]]
+        metrics = (
+            [
+                sum(
+                    c["status"] in ["Completed", "Citizen Verification", "Resolved"]
+                    for c in tasks
+                )
+                / len(tasks),
+                sum(c["status"] == "Resolved" for c in a) / len(a),
+                1
+                - sum(
+                    c["category"] in cats[1:5] and c["status"] != "Resolved" for c in a
+                )
+                / len(a),
+                1 - sum(bool(c["duplicate"]) for c in a) / len(a),
+                1 - sum(c["category"] == "Illegal dumping" for c in a) / len(a),
+            ]
+            if tasks
+            else []
+        )
+        out.append(dict(ward=w, metrics=metrics, score=index(metrics)))
+    return out
+
+
+@api.get("/health")
+def health():
+    return dict(demo=demo, vision=bool(os.getenv("GEMINI_API_KEY")), categories=cats)
+
+
+@api.get("/complaints")
+def dashboard(u=User):
+    with db() as q:
+        rows = cases(q)
+        result = []
+        for c in rows:
+            if not visible(u, c):
+                continue
+            c["history"] = q(
+                "select status,note,at from complaint_status_history where id=? order by at",
+                c["id"],
+            )
+            c["photos"] = [
+                a["kind"]
+                for a in q("select kind from complaint_media where id=?", c["id"])
+            ]
+            for k in ["owner", "request", "fingerprint"]:
+                c.pop(k)
+            if not staff(u):
+                c.pop("duplicate")
+            result.append(c)
+        return dict(
+            user=u,
+            cases=result,
+            schedules=q("select * from collection_schedules"),
+            vehicles=q("select * from vehicles"),
+            workers=q("select id from profiles where role='worker' order by id")
+            if staff(u)
+            else [],
+            scores=scores(rows) if staff(u) else [],
+            trend=q("select * from cleanliness_scores order by at desc limit 100")
+            if staff(u)
+            else [],
+            audit=q("select * from audit_logs order by at desc limit 50")
+            if u["role"] == "admin"
+            else [],
+            people=q("select id,role from profiles") if u["role"] == "admin" else [],
+        )
+
+
+@api.get("/media/{cid}/{kind}")
+def media(cid: str, kind: str, u=User):
+    with db() as q:
+        rows = q("select * from complaints where id=?", cid)
+        check(rows and visible(u, rows[0]))
+        return q("select body from complaint_media where id=? and kind=?", cid, kind)
+
+
+class Report(BaseModel):
+    x: float = Field(ge=80.26, le=80.40)
+    y: float = Field(ge=26.425, le=26.535)
+    category: str
+    description: str = Field(min_length=4, max_length=1000)
+    image: str | None = Field(None, max_length=4300000)
+    consent: bool = False
+    request: str = Field(min_length=8, max_length=80)
+
+
+@api.post("/complaints")
+def submit(b: Report, u=User):
+    check(u["role"] == "citizen")
+    check(
+        b.category in cats and len(b.description.strip()) >= 4, "Invalid complaint", 422
+    )
+    name = u["id"]
+    with db() as q:
+        existing = q(
+            "select id from complaints where owner=? and request=?", name, b.request
+        )
+        if existing:
+            return existing[0]
+    img, fp = photo(b.image)
+    assessment = analyze(img) if b.consent else None
+    with db() as q:
+        existing = q(
+            "select id from complaints where owner=? and request=?", name, b.request
+        )
+        if existing:
+            return existing[0]
+        dup = next(
+            (
+                c["id"]
+                for c in cases(q)
+                if c["category"] == b.category
+                and now() - c["created"] < 172800000000
+                and math.hypot((c["x"] - b.x) * 99000, (c["y"] - b.y) * 111000) < 200
+                and (
+                    difflib.SequenceMatcher(
+                        None, b.description.lower(), c["description"].lower()
+                    ).ratio()
+                    > 0.65
+                    or fp
+                    and c["fingerprint"]
+                    and sum(a != z for a, z in zip(fp, c["fingerprint"])) < 6
+                )
+            ),
+            None,
+        )
+        cid = "KN-" + secrets.token_hex(4).upper()
+        q(
+            "insert into complaints(id,owner,category,description,x,y,ward,priority,status,created,assessment,fingerprint,duplicate,request) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            cid,
+            name,
+            b.category,
+            b.description,
+            b.x,
+            b.y,
+            ward(b.x, b.y),
+            "High" if b.category == "Blocked drain" else "Normal",
+            "Submitted",
+            now(),
+            json.dumps(assessment) if assessment else None,
+            fp,
+            dup,
+            b.request,
+        )
+        if img:
+            q("insert into complaint_media values(?,?,?)", cid, "before", img)
+        history(q, cid, "Submitted", name)
+        return dict(id=cid)
+
+
+flow = {
+    "Submitted": ["Under Review", "Escalated"],
+    "Under Review": ["Verified", "Rejected", "Escalated"],
+    "Verified": ["Assigned"],
+    "Assigned": ["In Progress"],
+    "In Progress": ["Completed"],
+    "Completed": ["Citizen Verification", "Reopened"],
+    "Citizen Verification": ["Resolved", "Disputed"],
+    "Disputed": ["Reopened"],
+    "Reopened": ["Under Review"],
+    "Escalated": ["Under Review"],
+}
+
+
+class Update(BaseModel):
+    status: str
+    note: str = Field("", max_length=500)
+    worker: str = ""
+    vehicle: int = 1
+    priority: str = "Normal"
+    image: str | None = None
+
+
+@api.post("/complaints/{cid}/status")
+def update(cid: str, b: Update, u=User):
+    t = b.status
+    with db() as q:
+        rows = q("select * from complaints where id=?", cid)
+        check(rows and visible(u, rows[0]))
+        c = rows[0]
+        check(t in flow.get(c["status"], []), "Invalid transition", 409)
+        check(
+            u["role"] == "worker"
+            if t in ["In Progress", "Completed"]
+            else u["role"] == "citizen"
+            if t in ["Resolved", "Disputed"]
+            else staff(u)
+        )
+        if t in ["Rejected", "Disputed", "Reopened"]:
+            check(b.note.strip(), "Explain the decision", 422)
+        if t == "Verified":
+            check(b.priority in ["High", "Normal"])
+            q("update complaints set priority=? where id=?", b.priority, cid)
+        if t == "Assigned":
+            check(
+                q("select id from profiles where role='worker' and id=?", b.worker)
+                and q("select id from vehicles where id=? and available=1", b.vehicle),
+                "Unavailable team",
+                422,
+            )
+            q(
+                "update complaints set worker=?,vehicle=? where id=?",
+                b.worker,
+                b.vehicle,
+                cid,
+            )
+        if t == "Completed":
+            img, _ = photo(b.image)
+            check(img, "Add cleanup evidence", 422)
+            q(
+                "insert into complaint_media values(?,'after',?) on conflict(id,kind) do update set body=excluded.body",
+                cid,
+                img,
+            )
+        q("update complaints set status=? where id=?", t, cid)
+        history(q, cid, t, u["id"], b.note)
+        score = next(x for x in scores(cases(q)) if x["ward"] == c["ward"])
+        if score["score"] != None:
+            q(
+                "insert into cleanliness_scores values(?,?,?)",
+                c["ward"],
+                score["score"],
+                now(),
+            )
+        return dict(status=t)
+
+
+@api.post("/simulation/run")
+def run(b: Scenario, u=User):
+    check(staff(u) or u["role"] == "worker")
+    with db() as q:
+        active = [
+            c
+            for c in cases(q)
+            if visible(u, c)
+            and c["status"]
+            in [
+                "Submitted",
+                "Under Review",
+                "Verified",
+                "Assigned",
+                "In Progress",
+                "Reopened",
+                "Escalated",
+                "Disputed",
+            ]
+        ]
+        fleet = q("select id from vehicles where available=1 order by id")
+        b.vehicles = min(b.vehicles, len(fleet))
+        b.workers = min(
+            b.workers, len(q("select id from profiles where role='worker'"))
+        )
+        if u["role"] == "worker":
+            b.vehicles = b.workers = min(1, b.vehicles, b.workers)
+    result = {}
+    for k in ["before", "after"]:
+        graph, state = model(b, active, k == "after")
+        plan = solve(graph, b, active[:80])
+        for r in plan["routes"]:
+            r["vehicle"] = (
+                fleet[r["vehicle"] - 1]["id"] if staff(u) else active[0]["vehicle"]
+            )
+        plan["unserved"] += [c["id"] for c in active[80:]]
+        result[k] = {**state, **plan}
+    with db() as q:
+        q(
+            "insert into simulation_runs values(?,?,?,?)",
+            u["id"],
+            b.model_dump_json(),
+            json.dumps(result),
+            now(),
+        )
+        log(q, u["id"], "Simulation")
+    return result
+
+
+@api.post("/roles/{name}/{role}")
+def change(name: str, role: str, u=User):
+    check(u["role"] == "admin" and name != u["id"] and role in roles)
+    with db() as q:
+        check(q("select id from profiles where id=?", name))
+        q("update profiles set role=? where id=?", role, name)
+        log(q, u["id"], name + " → " + role)
+    return True
+
+
+app.include_router(api)
