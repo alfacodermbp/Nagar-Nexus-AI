@@ -60,6 +60,16 @@ def test_workflow():
     move(b, "Under Review")
     move(b, "Verified")
     move(b, "Assigned", worker="worker")
+    fix = dict(x=80.34, y=26.47, accuracy=15)
+    url = "complaints/" + cid
+    assert client.post(url + "/position", headers=a, json=fix).status_code == 403
+    assert client.post(url + "/position", headers=w, json=fix).status_code == 200
+    assert client.get("positions", headers=b).json()[0]["id"] == cid
+    assert client.get("positions", headers=a).status_code == 403
+    assert client.post(url + "/road", headers=w, json=fix).json()["km"] > 0
+    assert client.post(url + "/road", headers=a, json=fix).status_code == 403
+    assert client.post(url + "/stop", headers=w, json={}).is_success
+    assert client.get("positions", headers=b).json() == []
     move(w, "In Progress")
     move(w, "Completed", 422)
     move(w, "Completed", image=pic())
@@ -241,3 +251,42 @@ def test_copilot():
     ).json()
     assert reply["ward"] == "Kakadeo" and "0 jobs" in reply["summary"]
     assert reply["provider"].startswith("Local")
+
+
+def test_historical_wards_and_roads():
+    import kanpur
+
+    assert kanpur.ward(80.35, 26.47) == "Civil Lines (W59)"
+    assert kanpur.ward(80.39, 26.46) == "Ward unverified"
+    path = kanpur.route((80.32, 26.48), (80.34, 26.47))
+    assert 2 < path["km"] < 8 and len(path["line"]) > 5
+    assert len(kanpur.network()) > 10000
+
+
+def test_duty_alert_is_opt_in():
+    import alerts
+
+    with (
+        patch.dict(os.environ, {"NAGAR_ALERT_CHANNEL": "off"}),
+        patch("alerts.httpx.post") as send,
+    ):
+        assert alerts.deliver("KN-201", "Assigned") == "disabled"
+        send.assert_not_called()
+    with (
+        patch.dict(
+            os.environ,
+            dict(
+                NAGAR_ALERT_CHANNEL="whatsapp",
+                TWILIO_ACCOUNT_SID="AC" + "0" * 32,
+                TWILIO_AUTH_TOKEN="fake",
+                TWILIO_FROM="+12025550101",
+                NAGAR_DUTY_PHONE="+12025550102",
+                TWILIO_CONTENT_SID="",
+            ),
+        ),
+        patch("alerts.httpx.post") as send,
+    ):
+        send.return_value.status_code = 201
+        assert alerts.deliver("KN-201", "Completed") == "accepted"
+        assert send.call_args.kwargs["data"]["To"] == "whatsapp:+12025550102"
+    assert client.get("ready").json()["streets"] > 10000

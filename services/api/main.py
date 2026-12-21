@@ -6,7 +6,15 @@ from uuid import UUID
 import re
 from collections import Counter
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Depends, Header, APIRouter, Request
+from fastapi import (
+    BackgroundTasks,
+    FastAPI,
+    HTTPException,
+    Depends,
+    Header,
+    APIRouter,
+    Request,
+)
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
@@ -14,6 +22,8 @@ from pydantic import BaseModel, Field
 import httpx
 from engine import wards, ward, index, Scenario, solve, model
 from futurelab import compare
+import kanpur
+import alerts
 from copilot import Ask, answer
 from vision import analyze, photo
 import evidence
@@ -426,7 +436,7 @@ def cases(q):
 
 def scores(rows):
     out = []
-    for w in wards:
+    for w in sorted({c["ward"] for c in rows}):
         a = [c for c in rows if c["ward"] == w and c["status"] != "Rejected"]
         tasks = [c for c in a if c["worker"]]
         metrics = (
@@ -513,7 +523,13 @@ def dashboard(u=User):
         return dict(
             user=u,
             cases=result,
-            schedules=q("select * from collection_schedules"),
+            schedules=q("select * from collection_schedules")
+            if local_data()
+            else [
+                dict(ward=s["ward"], slot=s["slot"][9:])
+                for s in q("select * from collection_schedules")
+                if s["slot"].startswith("Verified:")
+            ],
             vehicles=q("select * from vehicles"),
             workers=q("select id from profiles where role='worker' order by id")
             if staff(u)
@@ -603,7 +619,7 @@ def submit(b: Report, u=User):
             b.description,
             b.x,
             b.y,
-            ward(b.x, b.y),
+            kanpur.ward(b.x, b.y),
             "High" if b.category == "Blocked drain" else "Normal",
             "Submitted",
             now(),
@@ -642,7 +658,7 @@ class Update(BaseModel):
 
 
 @api.post("/complaints/{cid}/status")
-def update(cid: str, b: Update, u=User):
+def update(cid: str, b: Update, tasks: BackgroundTasks, u=User):
     t = b.status
     img = None
     if t == "Completed":
@@ -683,6 +699,7 @@ def update(cid: str, b: Update, u=User):
                 cid,
             )
         if t == "Completed":
+            q("delete from field_positions where id=?", cid)
             link_media(q, cid, "after", stored)
         q("update complaints set status=? where id=?", t, cid)
         history(q, cid, t, u["id"], b.note)
@@ -694,7 +711,33 @@ def update(cid: str, b: Update, u=User):
                 score["score"],
                 now(),
             )
-        return dict(status=t)
+    if (
+        not demo
+        and t in ("Assigned", "Completed", "Resolved", "Escalated")
+        and os.getenv("NAGAR_ALERT_CHANNEL") in ("sms", "whatsapp")
+    ):
+        tasks.add_task(alert_desk, cid, t)
+    return dict(status=t)
+
+
+def alert_desk(cid, t):
+    result = alerts.deliver(cid, t)
+    try:
+        with db() as q:
+            log(q, "duty alerts", f"{cid} {t} · {result}")
+    except Exception:
+        print("Duty alert audit unavailable", flush=True)
+
+
+@api.get("/ready")
+def ready():
+    try:
+        with db() as q:
+            q("select id from field_positions limit 0")
+            q("select id from complaints limit 0")
+        return dict(ready=True, mode=mode, streets=len(kanpur.edges))
+    except Exception:
+        raise HTTPException(503, "Database or migration unavailable") from None
 
 
 @api.post("/futurelab")
@@ -884,6 +927,106 @@ def ask(b: Ask, u=User):
             len(q("select id from profiles where role='worker'")) if staff(u) else 0
         )
     return answer(b, rows, fleet, workers, staff(u))
+
+
+class Coordinate(BaseModel):
+    x: float = Field(ge=80.26, le=80.4)
+    y: float = Field(ge=26.425, le=26.535)
+
+
+class Fix(Coordinate):
+    accuracy: float = Field(ge=0, le=500)
+
+
+@api.post("/complaints/{cid}/road")
+def street_route(cid: str, b: Coordinate, u=User):
+    with db() as q:
+        rows = q("select * from complaints where id=?", cid)
+        check(rows and visible(u, rows[0]) and (staff(u) or u["role"] == "worker"))
+        dest = rows[0]
+    return kanpur.route((b.x, b.y), (dest["x"], dest["y"]))
+
+
+@api.post("/complaints/{cid}/position")
+def share(cid: str, b: Fix, u=User):
+    check(u["role"] == "worker")
+    with db() as q:
+        check(
+            q(
+                "select id from complaints where id=? and worker=? and status in ('Assigned','In Progress')",
+                cid,
+                u["id"],
+            )
+        )
+        q("delete from field_positions where at<? or id=?", now() - 300000000, cid)
+        q(
+            "insert into field_positions values(?,?,?,?,?,?)",
+            cid,
+            u["id"],
+            b.x,
+            b.y,
+            b.accuracy,
+            now(),
+        )
+    return True
+
+
+@api.post("/complaints/{cid}/stop")
+def stop_sharing(cid: str, u=User):
+    check(u["role"] == "worker")
+    with db() as q:
+        q("delete from field_positions where id=? and worker=?", cid, u["id"])
+    return True
+
+
+@api.get("/positions")
+def positions(u=User):
+    check(staff(u))
+    with db() as q:
+        q("delete from field_positions where at<?", now() - 300000000)
+        return q(
+            "select f.id,c.vehicle,f.x,f.y,f.accuracy,f.at from field_positions f join complaints c on c.id=f.id and c.worker=f.worker where c.status in ('Assigned','In Progress') order by f.at desc"
+        )
+
+
+river_cache = {}
+
+
+@api.get("/river")
+def river(u=User):
+    if river_cache and now() - river_cache["at"] < 3600000000:
+        return river_cache.copy()
+    try:
+        r = httpx.get(
+            "https://flood-api.open-meteo.com/v1/flood",
+            params=dict(
+                latitude=26.48,
+                longitude=80.36,
+                daily="river_discharge",
+                forecast_days=3,
+            ),
+            timeout=12,
+        )
+        r.raise_for_status()
+        payload = r.json()
+        days = payload["daily"]
+        values = [float(x) for x in days["river_discharge"]]
+        if (
+            len(values) != 3
+            or len(days["time"]) != 3
+            or not all(math.isfinite(x) and x >= 0 for x in values)
+        ):
+            raise ValueError()
+        river_cache.update(
+            at=now(),
+            dates=days["time"],
+            flow=values,
+            lat=payload["latitude"],
+            lon=payload["longitude"],
+        )
+        return river_cache.copy()
+    except Exception:
+        raise HTTPException(503, "River forecast unavailable") from None
 
 
 app.include_router(api)

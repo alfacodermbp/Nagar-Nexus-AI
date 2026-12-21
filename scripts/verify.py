@@ -41,7 +41,14 @@ def git(*args):
 
 def audit():
     private = [
-        server.get(k) for k in ["DATABASE_URL", "SUPABASE_SECRET_KEY", "GEMINI_API_KEY"]
+        server.get(k)
+        for k in [
+            "DATABASE_URL",
+            "SUPABASE_SECRET_KEY",
+            "GEMINI_API_KEY",
+            "TWILIO_AUTH_TOKEN",
+            "NAGAR_DUTY_PHONE",
+        ]
     ]
     if private[0]:
         private.append(unquote(urlsplit(private[0]).password or ""))

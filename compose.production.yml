@@ -10,9 +10,15 @@ services:
       ALLOWED_ORIGINS: ${WEB_ORIGIN:?Set HTTPS frontend origin}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
+      NAGAR_ALERT_CHANNEL: ${NAGAR_ALERT_CHANNEL:-off}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_FROM: ${TWILIO_FROM:-}
+      NAGAR_DUTY_PHONE: ${NAGAR_DUTY_PHONE:-}
+      TWILIO_CONTENT_SID: ${TWILIO_CONTENT_SID:-}
     ports: ["127.0.0.1:8000:8000"]
     healthcheck:
-      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health',timeout=4)"]
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready',timeout=4)"]
       interval: 30s
       timeout: 6s
       retries: 3

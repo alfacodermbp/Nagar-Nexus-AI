@@ -90,7 +90,7 @@ Use ignored root .env for the API and apps/web/.env.local for Next.js. Leave opt
 The running API uses the signed-in user token for private Storage. Leave SUPABASE_SECRET_KEY empty at runtime. Only the optional fresh-project bucket provisioning helper uses an administrative key.
 
 1. In an isolated Supabase project, apply every supabase/migrations SQL file in number order as owner, optionally supabase/seed/demo.sql, then supabase/policy_test.sql. Enable PostGIS in extensions. Create a private nagar-evidence bucket accepting only image/jpeg up to 4 MiB. Create a dedicated login through secure administration, grant nexus_api membership and database connection rights. Keep the nagar schema private. Set up email Auth and confirmation URLs. Sign in once to create a citizen profile. An authorized database owner must bootstrap the first admin by updating nagar.profiles.role for the verified account UUID.
-2. On Render use the services/api Dockerfile, production mode, the database connection and server configuration above. Restrict access to staging. Use /api/v1/health as the readiness endpoint. Configure HTTPS and the web origin.
+2. On Render use the services/api Dockerfile, production mode, the database connection and server configuration above. Restrict access to staging. Use /api/v1/ready as the readiness endpoint. Configure HTTPS and the web origin.
 3. On Vercel choose apps/web as the Next.js root. Configure only public variables. Rebuild, test all account scopes, uploads and denial cases. Complete the [security gates](SECURITY.md) before accepting resident data.
 
 ## Verification
@@ -105,7 +105,7 @@ npm.cmd run build
 npm.cmd test
 ~~~
 
-Chrome tests launch isolated servers on 3021 and 8021, disable Gemini, save a separate ignored database and regenerate screenshots using staged UI captures as test photos. Keep the default API base for this run. Eight backend tests and one full browser scenario passed locally. One Chrome navigation took 242 ms on loopback. This single observation is not a Lighthouse score. See [status](IMPLEMENTATION_STATUS.md) for unverified paths and remaining work.
+Chrome tests launch isolated servers on 3021 and 8021, disable Gemini, save a separate ignored database and regenerate screenshots using staged UI captures as test photos. Keep the default API base for this run. Twelve backend tests and two browser scenarios passed locally. One Chrome navigation took 242 ms on loopback. This single observation is not a Lighthouse score. See [status](IMPLEMENTATION_STATUS.md) for unverified paths and remaining work.
 
 [Mobile](docs/mobile.png) · [Command](docs/command.png) · [Simulation](docs/scenario.png) · [Worker](docs/worker.png) · [Evidence](docs/resolved.png) · [Insights](docs/insights.png) · [Admin](docs/admin.png)
 
@@ -150,7 +150,9 @@ node adapter.mjs
 
 ## Field work and copilot
 
-Open assigned jobs online as a worker before leaving coverage. Start work, attach a cleanup image and complete the case offline. Keep the same tab open until the pending counter clears. Reconnect to trigger ordered replay or use Sync updates. The server checks visibility and valid transitions. If a case changed, verify the server state before discarding local work. The encryption key lasts for the tab session. Closing the tab can lose unsynced work. The service worker caches a public reconnect page only.
+Open assigned jobs online as a worker before leaving coverage. Start work, attach a cleanup image and complete the case offline. Keep the same tab open until the pending counter clears. Reconnect to trigger ordered replay or use Sync updates. The server checks visibility and valid transitions. If a case changed, verify the server state before discarding local work. The encryption key lasts for the tab session. Closing the tab can lose unsynced work. For overnight work, open Offline pack before leaving coverage, enter a separate 12+ character passphrase, then Save pack. Open Offline desk for persistent edits. Reopen offline on the same browser and unlock with the same passphrase. When online, sign in as the same worker, choose Restore pack, Sync updates, confirm the server status and Clear pack. One encrypted pack per browser. Do not work on the same jobs in two queues. Browser storage can be cleared or evicted. The guided trial uses the tab queue only.
+
+Officers and workers can open a case and tap the map to choose a road origin or use GPS. Workers can share location while viewing assigned work. Officers see active devices under Field GPS. Insights includes a three-day river forecast. [Data sources](docs/DATA_PROVENANCE.md) explain geographic coverage and simulation limits.
 
 Copilot answers questions about visible cases, ward counts, urgency and overdue work. Officers can set a budget and rainfall for a read-only dispatch comparison. Enable Gemini to classify the typed question. Case records stay on the server. Local rules handle missing credentials and provider failures. Follow-up questions inherit the ward until cleared.
 

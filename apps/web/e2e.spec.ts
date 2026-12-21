@@ -135,8 +135,43 @@ test("Kanpur response loop", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await login("Staff sign in");
   await open();
+  await page.context().grantPermissions(["geolocation"]);
+  await page
+    .context()
+    .setGeolocation({ longitude: 80.34, latitude: 26.47, accuracy: 10 });
+  await click("Route from GPS");
+  await page.getByText(/km · mapped streets/).waitFor();
+  await click("Share work GPS");
+  await page.getByText(/GPS shared at/).waitFor();
+  await click("Stop sharing");
+  await page.getByText("Offline pack", { exact: true }).click();
+  const pass = crypto.randomUUID();
+  await page.getByLabel("Pack passphrase").fill(pass);
+  await click("Save pack");
+  await page.getByText(/Pack ready/).waitFor();
   await page.context().setOffline(true);
-  await click("In Progress");
+  const desk = await page.context().newPage();
+  await desk.goto("http://127.0.0.1:3021/field-offline.html");
+  await desk.getByLabel("Passphrase").fill(pass);
+  await desk.getByRole("button", { name: "Unlock" }).click();
+  await desk
+    .locator("article")
+    .filter({ hasText: cid })
+    .getByText("Start work")
+    .click();
+  await desk.getByText(/1 pending/).waitFor();
+  await desk.close();
+  const recovered = await page.context().newPage();
+  await recovered.goto("http://127.0.0.1:3021/");
+  await recovered.getByLabel("Passphrase").fill(pass);
+  await recovered.getByRole("button", { name: "Unlock" }).click();
+  await recovered.getByText(/1 pending/).waitFor();
+  await recovered.close();
+  await page.getByLabel("Pack passphrase").fill(pass);
+  await click("Restore pack");
+  await page.getByText(/Restored. Select Sync/).waitFor();
+  await page.getByText("Offline pack", { exact: true }).click();
+
   await page.locator("input[type=file]").setInputFiles("../../docs/kanpur.png");
   await shot("worker");
   await click("Completed");
@@ -193,7 +228,7 @@ test("pricing and Orvo comparison", async ({ page }) => {
   await expect(page.locator("output")).toContainText("$60");
   await page.goto("/orvo/style-explorer.html");
   await expect(page.locator("iframe:visible")).toHaveCount(3);
-  await expect(page.frameLocator("iframe:visible").first().locator("h1")).toContainText(
-    "idea",
-  );
+  await expect(
+    page.frameLocator("iframe:visible").first().locator("h1"),
+  ).toContainText("idea");
 });

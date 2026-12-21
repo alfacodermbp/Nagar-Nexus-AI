@@ -1,1 +1,163 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Field queue · Nagar Nexus</title><style>body{background:#091723;color:white;font:18px/1.6 system-ui;padding:8vw;max-width:34em}button{padding:16px;background:#ffb895;border:0;border-radius:10px;font:inherit}</style><h1>Connection lost</h1><p>Your saved field updates stay encrypted on this device. Keep this tab open. Reconnect and sign back into the same worker account here to sync.</p><button onclick="location.reload()">Reconnect</button></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Offline desk | Nagar Nexus</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #091723;
+      color: #fff7ec;
+      font: 17px/1.5 system-ui;
+      padding: 6vw;
+      max-width: 46em;
+      margin: auto;
+    }
+    button,
+    input {
+      font: inherit;
+      margin: 8px 0;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 8px;
+      max-width: 100%;
+    }
+    button {
+      background: #ffb895;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    a,
+    small,
+    output {
+      color: #83edd6;
+    }
+    article {
+      border-top: 1px solid #304757;
+      padding: 18px 0;
+    }
+    input {
+      display: block;
+    }
+    input[type="file"] {
+      padding-left: 0;
+    }
+    output {
+      display: block;
+      margin: 14px 0;
+    }
+  </style>
+  <small>NAGAR NEXUS / FIELD MODE</small>
+  <h1>Offline desk</h1>
+  <p>
+    Unlock a saved pack on this device. When online, sign back in and select
+    Restore pack, then Sync updates.
+  </p>
+  <form>
+    <input
+      type="password"
+      aria-label="Passphrase"
+      autocomplete="off"
+      placeholder="Pack passphrase"
+      required
+    /><button>Unlock</button>
+  </form>
+  <output></output>
+  <main></main>
+  <button hidden id="lock">Lock pack</button>
+  <a href="/">Return to sign in</a>
+  <script type="module">
+    import { pack } from "/field-store.mjs";
+    const desk = document.querySelector("main"),
+      note = document.querySelector("output"),
+      form = document.querySelector("form"),
+      lock = document.getElementById("lock");
+    const tell = (s) => (note.textContent = s);
+    lock.onclick = () => location.reload();
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const entry = await pack(form.elements[0].value);
+        form.reset();
+        form.hidden = true;
+        lock.hidden = false;
+        function show() {
+          desk.replaceChildren();
+          tell(
+            entry.data.queue.length +
+              " pending · Pack from " +
+              new Date(entry.data.at).toLocaleString(),
+          );
+          for (const job of entry.data.jobs) {
+            const status =
+              entry.data.queue.filter((x) => x.id === job.id).at(-1)?.status ||
+              job.status;
+            const row = document.createElement("article");
+            row.textContent = [
+              job.id,
+              job.category,
+              job.ward,
+              status,
+              job.y + ", " + job.x,
+            ].join(" · ");
+            desk.append(row);
+            if (status === "Completed") continue;
+            const file = document.createElement("input");
+            file.type = "file";
+            file.accept = "image/jpeg,image/png,image/webp";
+            const finish = status === "In Progress";
+            if (finish) row.append(file);
+            const button = document.createElement("button");
+            button.textContent = finish ? "Record cleanup" : "Start work";
+            row.append(document.createElement("br"), button);
+            button.onclick = async () => {
+              button.disabled = true;
+              try {
+                let image = "";
+                if (finish) {
+                  const f = file.files[0];
+                  if (
+                    !f ||
+                    f.size > 3100000 ||
+                    !["image/jpeg", "image/png", "image/webp"].includes(f.type)
+                  )
+                    throw Error("Select JPEG, PNG or WebP up to 3 MB.");
+                  image = await new Promise((ok, fail) => {
+                    const reader = new FileReader();
+                    reader.onload = () => ok(reader.result);
+                    reader.onerror = () => fail(Error("Photo unreadable"));
+                    reader.readAsDataURL(f);
+                  });
+                }
+                const next = {
+                  ...entry.data,
+                  queue: [
+                    ...entry.data.queue,
+                    {
+                      id: job.id,
+                      status: finish ? "Completed" : "In Progress",
+                      note: "Offline field pack",
+                      image,
+                    },
+                  ],
+                };
+                await entry.save(next);
+                entry.data = next;
+                show();
+              } catch (err) {
+                tell(err.message);
+                button.disabled = false;
+              }
+            };
+          }
+        }
+        show();
+      } catch (err) {
+        tell(err.message);
+      }
+    };
+  </script>
+</html>

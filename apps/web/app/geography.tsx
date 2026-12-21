@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { Map as CityMap } from "mapbox-gl";
-import type { Point, Pin, Plan } from "./twin";
+import type { Point, Pin, Plan, Position } from "./twin";
 
 type Props = {
   pins: Pin[];
+  road: Point[];
+  positions: Position[];
   pick?: (p: Point) => void;
   open?: (id: string) => void;
   marker?: Point;
@@ -88,11 +90,12 @@ export default function Geography(props: Props) {
       city?.remove();
     };
   }, []);
-  const { pins, marker, plan } = props;
+  const { pins, marker, plan, road, positions } = props;
   useEffect(() => {
     if (!map) return;
     const source = map.getSource("trips") as import("mapbox-gl").GeoJSONSource;
     const lines = [
+      { line: road, color: "#ffe188" },
       ...(plan?.closed || []).map((line) => ({ line, color: "#ff725f" })),
       ...(plan?.routes || []).map((r) => ({
         line: r.line,
@@ -113,6 +116,13 @@ export default function Geography(props: Props) {
     const markers: import("mapbox-gl").Marker[] = [];
     import("mapbox-gl").then(({ default: m }) => {
       if (disposed) return;
+      for (const f of positions) {
+        const pin = new m.Marker({ color: "#71fad1" })
+          .setLngLat([f.x, f.y])
+          .addTo(map);
+        pin.getElement().title = "V" + f.vehicle;
+        markers.push(pin);
+      }
       for (const p of pins) {
         const pin = new m.Marker({
           color: p.priority === "High" ? "#ff826c" : "#ffbc98",
@@ -143,7 +153,7 @@ export default function Geography(props: Props) {
       disposed = true;
       markers.forEach((p) => p.remove());
     };
-  }, [pins, marker, plan, map]);
+  }, [pins, marker, plan, map, road, positions]);
   return (
     <>
       <div ref={container} className="absolute inset-0" />

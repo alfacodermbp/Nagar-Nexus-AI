@@ -24,6 +24,7 @@ class Intent(BaseModel):
 
 def answer(b, rows, fleet, workers, staff):
     q = b.question.lower()
+    local_wards = sorted({c["ward"] for c in rows}, key=lambda s: (-len(s), s)) or wards
     topic = next(
         (
             t
@@ -38,7 +39,8 @@ def answer(b, rows, fleet, workers, staff):
         "overview",
     )
     ward = next(
-        (w for w in wards if w.lower() in q), "all" if "all" in q else "inherit"
+        (w for w in local_wards if w.lower().split(" (w")[0] in q),
+        "all" if "all" in q else "inherit",
     )
     provider = "Local rules"
     if b.cloud and os.getenv("GEMINI_API_KEY"):
@@ -68,12 +70,14 @@ def answer(b, rows, fleet, workers, staff):
             result = Intent.model_validate_json(
                 resp.json()["candidates"][0]["content"]["parts"][0]["text"]
             )
-            topic, ward = result.topic, result.ward
+            topic = result.topic
+            if ward == "inherit" and result.ward in local_wards:
+                ward = result.ward
             provider = "Gemini intent"
         except Exception:
             provider = "Local rules · Gemini unavailable"
     if ward == "inherit":
-        ward = b.ward if b.ward in wards else "all"
+        ward = b.ward if b.ward in local_wards else "all"
     import time
 
     now = time.time_ns() // 1000
@@ -94,7 +98,7 @@ def answer(b, rows, fleet, workers, staff):
             " Open by ward: "
             + ", ".join(
                 f"{w} {sum(c['ward'] == w for c in active)}"
-                for w in wards
+                for w in local_wards
                 if ward in ("all", w)
             )
             + "."

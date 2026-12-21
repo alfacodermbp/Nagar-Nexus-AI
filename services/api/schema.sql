@@ -9,3 +9,5 @@ create table if not exists cleanliness_scores(ward text,score real,at bigint);
 create table if not exists simulation_runs(actor text,parameters text,result text,at bigint);
 create table if not exists collection_schedules(ward text primary key,slot text);
 create table if not exists vehicles(id integer primary key,available integer);
+
+create table if not exists field_positions(id text primary key references complaints(id),worker text not null,x real,y real,accuracy real,at bigint);

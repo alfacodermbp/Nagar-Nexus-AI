@@ -218,3 +218,36 @@ nav.row {
     font-size: 11px;
   }
 }
+
+.field {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  line-height: 1.55;
+}
+.field summary {
+  cursor: pointer;
+  color: var(--mint);
+}
+.field a,
+.maptag a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.field a {
+  color: var(--mint);
+  padding: 9px 0;
+}
+.maptag {
+  max-width: 93%;
+  font-size: 11px;
+}
+@media (max-width: 740px) {
+  .maptag {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+}
+
+.scene .heroMap {
+  min-height: 0;
+}

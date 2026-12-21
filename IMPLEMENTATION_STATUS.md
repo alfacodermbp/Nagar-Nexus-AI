@@ -11,11 +11,11 @@
 |Replay|Implemented|Case history only|
 |Evidence|Partial|Human review and exact file comparison, no forensic proof|
 |Hosted workflow|Passed across multiple sessions|KN-7889DAA2 reached Resolved via the real API. Both JPEGs loaded through signed links and unsigned requests failed. Temporary officer and worker grants revoked. Hosted transitions used the API, browser testing used seeded data|
-|Offline queue and copilot|Passed|Encrypted tab-scoped worker queue, reconnect sync, opt-in Gemini intent and local scoped queries|
+|Offline queue and copilot|Passed|Encrypted recoverable field pack plus tab queue, reconnect sync, opt-in Gemini intent and local scoped queries|
 |Public deployment|Pending|No remote configured|
 
 ## Verified locally
-- [x] Repository, local SQLite persistence and four role portals. Ten pytest tests pass. The test suite uses an isolated database and real HTTP handlers.
+- [x] Repository, local SQLite persistence and four role portals. Twelve pytest tests pass. The test suite uses an isolated database and real HTTP handlers.
 - [x] Chrome Playwright test passes on the Next.js production build. Mobile citizen submission, desktop review and simulation, approval, mobile worker photo, officer verification, citizen resolution, media retrieval, ward insights, updates and admin log. One local navigation measured 242 ms.
 - [x] Negative API tests include invalid images and coordinates, role injection, cross-account access, expired tokens, unsupported transitions, duplicates, disconnected roads, missing vehicles, excessive rain, forecast failure and Gemini timeout.
 - [x] Gemini 3.1 Flash Lite returned schema-valid Unknown on a synthetic blank square. No real-world recognition benchmark. Open-Meteo returned a Kanpur daily forecast.
@@ -29,7 +29,7 @@
 
 ## Remaining production work
 - [ ] Add officer ward scopes at both API and SQL layers, multi-city selection, attachment versioning and deletion, pagination, distributed quotas, alert delivery and managed retention.
-- [ ] Replace illustrative network, wards, hospitals, hazards and schedules with licensed validated data. No OSM road ingestion, elevation pipeline or historical ML training. Model outputs and vehicle playback are simulated.
+- [ ] Replace illustrative network, wards, hospitals, hazards and schedules with licensed validated data. OSM street routing and historical ward lookup are implemented. No elevation pipeline or historical ML training. Model outputs and vehicle playback are simulated.
 - [ ] Distinguish collection rounds from complaint tasks, implement live dispatch ETA and independent schedule compliance, configurable automatic escalation, real-time updates and human-approved assignment of whole tours.
 - [ ] Add public anonymized clusters, dedicated text and evidence comparison services, AI summaries, officer correction of machine labels, richer interactive demo guidance. Current approval uses manual priority and notes. PDF uses browser print.
 - [ ] Expand frontend unit, accessibility, concurrency, hosted database and security coverage. No claim of production readiness.
@@ -38,12 +38,12 @@
 
 - [x] Live Mapbox basemap, Kanpur forecast and Gemini structured assessment persisted in an isolated test database.
 - [x] Supabase project URL and key parity, Auth settings and unauthenticated user rejection. Preview role isolation tested with mocked verified identity.
-- [ ] Hosted account sign-in and a complete private photo round-trip require authorized test accounts.
+- [ ] Additional production acceptance needs an approved test tenant. The hosted case above already passed.
 
 
 ## Hosted infrastructure
 
 - [x] Applied the core, evidence and per-user Storage migrations to the connected project. Installed PostGIS in extensions. Seeded only four demonstration wards, schedules and three vehicles.
 - [x] Private JPEG bucket verified at 4 MiB. RLS enabled on 19 Nagar tables. Direct browser grants and API audit deletion checked. Restricted runtime login verified over TLS using the session pooler.
-- [x] Ten backend tests, local PostGIS migration and policy tests, mock-provider PostgreSQL round-trip, production build, lint, typecheck and Chrome response workflow passed. The local Chrome workflow uses demo accounts and synthetic evidence. Hosted verification is separate.
+- [x] Twelve backend tests, local PostGIS migration and policy tests, mock-provider PostgreSQL round-trip, production build, lint, typecheck and Chrome response workflow passed. The local Chrome workflow uses demo accounts and synthetic evidence. Hosted verification is separate.
 - [x] Local hybrid mode supports both the SQLite demonstration and hosted email login. The two stores remain separate. Never run hybrid mode publicly.

@@ -52,6 +52,8 @@ def trace(roads, cases, fleet, crews):
             i,
         )
         net.nodes[c["id"]]["xy"] = [c["x"], c["y"]]
+        if c["ward"] not in net:
+            node(c["ward"], "Ward", i)
         link(c["ward"], c["id"], "service", 0.6)
         link(
             c["id"],

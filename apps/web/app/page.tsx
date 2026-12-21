@@ -1,5 +1,8 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { Fleet, Street, Share, River, type Road } from "./field";
+import type { Position } from "./twin";
+import FieldPack from "./pack";
 import Copilot, { type Reply } from "./assistant";
 import { outbox, type Pending } from "./outbox";
 import dynamic from "next/dynamic";
@@ -230,6 +233,9 @@ export default function Page() {
     }
     await refresh();
   }
+  const [road, draw] = useState<Road>(),
+    [origin, start] = useState<Point>(),
+    [positions, showPositions] = useState<Position[]>([]);
   const [comparison, checkPhoto] = useState("");
   const trial = useRef(""),
     [judge, guide] = useState(false);
@@ -338,6 +344,8 @@ export default function Page() {
     E("");
   }
   function select(s: string) {
+    draw(undefined);
+    start(undefined);
     I(s);
     J({});
     checkPhoto("");
@@ -705,6 +713,16 @@ export default function Page() {
             <div className="row guide" role="status">
               {offline ? "Offline · Keep this tab open" : "Field mode"} ·{" "}
               {queue.length} pending
+              {!judge && (
+                <FieldPack
+                  jobs={data.cases}
+                  owner={(local ? "demo" : "hosted") + ":" + data.user.id}
+                  queue={queue}
+                  restore={async (items) =>
+                    queued(await outbox(owner.current, items))
+                  }
+                />
+              )}
               {queue.length > 0 && (
                 <>
                   <button
@@ -746,6 +764,7 @@ export default function Page() {
                     "FutureLab",
                     "CityGraph",
                     "Pulse",
+                    "Field GPS",
                     "Replay",
                     "Simulate",
                     "Insights",
@@ -815,14 +834,37 @@ export default function Page() {
           ) : (
             <section className="workspace">
               <Twin
-                pins={tab === "Report" ? [] : active}
+                road={tab === "Cases" && c ? road?.line : undefined}
+                positions={tab === "Field GPS" ? positions : []}
+                pins={["Report", "Field GPS"].includes(tab) ? [] : active}
                 open={select}
-                marker={tab === "Report" ? pos : c ? [c.x, c.y] : undefined}
-                pick={tab === "Report" ? X : undefined}
+                marker={
+                  tab === "Report"
+                    ? pos
+                    : origin || (c ? [c.x, c.y] : undefined)
+                }
+                pick={
+                  tab === "Report"
+                    ? X
+                    : c && (staff || role === "worker")
+                      ? (p) => {
+                          start(p);
+                          draw(undefined);
+                        }
+                      : undefined
+                }
                 plan={["Simulate", "Route"].includes(tab) ? plan : undefined}
               />
               {side && (
                 <aside className="stack" key={tab + id}>
+                  {staff && tab === "Field GPS" && (
+                    <Fleet
+                      api={api}
+                      positions={positions}
+                      show={showPositions}
+                      select={select}
+                    />
+                  )}
                   {tab === "Copilot" && (
                     <Copilot
                       staff={staff}
@@ -981,6 +1023,32 @@ export default function Page() {
                           {c.worker && " · " + c.worker + " / V" + c.vehicle}
                         </small>
                         <p>{c.description}</p>
+                        <Share id={c.id} status={record?.status || c.status} />
+                        {(staff || role === "worker") && (
+                          <>
+                            <Street
+                              id={c.id}
+                              worker={role === "worker"}
+                              active={["Assigned", "In Progress"].includes(
+                                c.status,
+                              )}
+                              api={api}
+                              draw={draw}
+                              origin={origin}
+                            />
+                            {road && (
+                              <div className="field">
+                                <b>{road.km} km · mapped streets</b>
+                                <small>
+                                  To first junction {road.startGap} m · from
+                                  last junction {road.endGap} m. OSM snapshot,
+                                  no live traffic or turn restrictions. Check
+                                  access locally.
+                                </small>
+                              </div>
+                            )}
+                          </>
+                        )}
                         {c.duplicate && (
                           <strong>
                             Possible duplicate of {c.duplicate} · review
@@ -1472,6 +1540,15 @@ export default function Page() {
                   {tab === "Schedule" && (
                     <>
                       <h2>Collection schedule</h2>
+                      {local ? (
+                        <small>Sample times for training.</small>
+                      ) : (
+                        <small>
+                          {data.schedules.length
+                            ? "Imported service schedule"
+                            : "No verified collection schedule supplied."}
+                        </small>
+                      )}
                       {data.schedules.map((s) => (
                         <div key={s.ward} className="between">
                           {s.ward}
@@ -1488,6 +1565,11 @@ export default function Page() {
                   {tab === "Insights" && (
                     <>
                       <h2>Ward cleanliness</h2>
+                      <River api={api} />
+                      <small>
+                        DataMeet historical coverage is partial. Unmatched
+                        reports remain unverified. Seed cases use demo wards.
+                      </small>
                       <small>
                         NAGAR prototype · task completion 30%, resolution 25%,
                         clear of waste 20%, unique 15%, free of dumping 10%.

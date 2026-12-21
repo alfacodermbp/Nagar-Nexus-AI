@@ -16,3 +16,7 @@ Optimized saved ₹184 and 7.32 km against FIFO for equal modeled risk. Nearest 
 Chrome local navigation measured 213.9 ms before and 152 ms after the redesign in individual runs. Cache and machine load varied. These are observations, not a performance guarantee.
 
 Final local run: nine API tests passed in 7.23 seconds, one Chrome workflow passed in 28.2 seconds. Four backend dependency deprecation warnings. Visual checks covered 390, 768, 1280 and 1440 px layouts.
+
+## Local concurrent smoke check
+
+`python scripts/loadcheck.py` ran 120 mixed dashboard, scenario and street routing requests through eight concurrent threads using a fresh local SQLite dataset. Zero failures, 57.3 requests/s, median 134.7 ms, p95 591.6 ms. No network, TLS, Supabase traffic or external provider latency in this check. Perform separate authorized staging load tests before choosing production capacity.

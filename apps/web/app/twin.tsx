@@ -1,5 +1,5 @@
 import Geography from "./geography";
-import { useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { Layers, Plus, Minus, LocateFixed } from "lucide-react";
 export type Point = number[];
 export type Pin = {
@@ -53,32 +53,28 @@ const preview: Pin[] = [
   ][i],
   priority: i % 3 ? "Normal" : "High",
 }));
-const streets = Array.from({ length: 115 }, (_, i) => {
-  const x = i * 11 - 170,
-    y = Math.sin(i * 113) * 33;
-  return (
-    "M" +
-    x +
-    " -250l" +
-    y +
-    " 360 -12 140 25 460 M-200 " +
-    x +
-    "l420 " +
-    y +
-    " 285 -24 500 18"
-  );
-}).join(" ");
-const roads = [
-  "M-50 476L187 355 358 302 510 328 901 582",
-  "M-10 258L184 270 345 220 562 263 720 242 890 282",
-  "M-20 597L205 466 424 406 730 297 870 158",
-  "M107 710L282 462 365 331 450 246 507 65",
-  "M95 90L239 233 376 379 462 678",
-  "M80 390L138 180 314 90 488 172 659 335 704 620",
-  "M-10 503L182 544 446 546 874 422",
-  "M200 -80L287 126 311 251 610 504 786 680",
-];
+type BaseMap = {
+  streets: string;
+  roads: string;
+  water: string;
+  rivers: string;
+  drains: string;
+  wards: string;
+  hospitals: [number, number, string][];
+  date: string;
+};
+let dataset: Promise<BaseMap> | undefined;
+export type Position = {
+  id: string;
+  at: number;
+  vehicle: number;
+  x: number;
+  y: number;
+  accuracy: number;
+};
 export default function Twin({
+  road = [],
+  positions = [],
   links = [],
   heat = [],
   pins = preview,
@@ -88,6 +84,8 @@ export default function Twin({
   hero = false,
   marker,
 }: {
+  road?: Point[];
+  positions?: Position[];
   links?: Point[][];
   heat?: { xy: Point; count: number }[];
   pins?: Pin[];
@@ -97,12 +95,23 @@ export default function Twin({
   hero?: boolean;
   marker?: Point;
 }) {
-  const uid = useId();
+  const [geo, setGeo] = useState<BaseMap>();
+  const [missing, failedGeo] = useState(false);
+  useEffect(() => {
+    dataset ??= fetch("/kanpur.json").then((r) => {
+      if (!r.ok) throw Error();
+      return r.json();
+    });
+    dataset.then(setGeo).catch(() => {
+      dataset = undefined;
+      failedGeo(true);
+    });
+  }, []);
   const [zoom, Z] = useState(1),
     [center, C] = useState([420, 330]),
     [label, L] = useState(""),
     [layers, A] = useState(false),
-    [hidden, H] = useState<string[]>([]),
+    [hidden, H] = useState<string[]>(["Hospitals"]),
     [real, R] = useState(false);
   const [failed, failedMap] = useState(false);
   const show = (s: string) => !hidden.includes(s);
@@ -110,6 +119,8 @@ export default function Twin({
     <div className={"twin " + (hero ? "heroMap" : "")}>
       {real ? (
         <Geography
+          road={road}
+          positions={positions}
           pins={pins}
           pick={pick}
           open={open}
@@ -138,84 +149,29 @@ export default function Twin({
               svg.getScreenCTM()!.inverse(),
             );
             const loc = [80.26 + p.x / 6000, 26.535 - p.y / 6000];
+            if (p.x < 0 || p.y < 0 || p.x > 840 || p.y > 660) return;
             C([p.x, p.y]);
             pick?.(loc);
           }}
         >
-          <defs>
-            <pattern
-              id={uid + "blocks"}
-              width="32"
-              height="24"
-              patternUnits="userSpaceOnUse"
-            >
-              <path
-                fill="#282d44"
-                d="M1 1h14v8H1zM18 1h13v16H18zM1 12h14v10H1z"
-              />
-            </pattern>
-          </defs>
-          <rect x="-500" y="-500" width="2000" height="1800" fill="#181d33" />
-          {[0, 1, 2, 3].map((i) => (
-            <g key={i}>
-              <clipPath id={uid + "q" + i}>
-                <rect
-                  x={i % 2 ? 420 : -300}
-                  y={i > 1 ? 330 : -400}
-                  width="720"
-                  height="730"
+          <rect x="-500" y="-500" width="2000" height="1800" fill="#102234" />
+          {geo && (
+            <g fill="none" strokeLinejoin="round" strokeLinecap="round">
+              <path stroke="#324659" strokeWidth=".98" d={geo.streets} />
+              <path stroke="#6c8195" strokeWidth="1.85" d={geo.roads} />
+              <path stroke="#2373a2" strokeWidth="12" d={geo.rivers} />
+              <path stroke="#3993bc" strokeWidth="2" d={geo.water} />
+              <path stroke="#54e8f9" strokeWidth="5" d={geo.drains} />
+              {show("Wards") && (
+                <path
+                  stroke="#c6a7f8"
+                  strokeOpacity=".52"
+                  strokeDasharray="4 5"
+                  d={geo.wards}
                 />
-              </clipPath>
-              <g clipPath={"url(#" + uid + "q" + i + ")"}>
-                <g transform={"rotate(" + [-22, 22, 14, -31][i] + " 420 330)"}>
-                  <rect
-                    x="-500"
-                    y="-500"
-                    width="2000"
-                    height="1800"
-                    fill={"url(#" + uid + "blocks)"}
-                  />
-                  <path
-                    d={streets}
-                    stroke="#494e6a"
-                    opacity=".65"
-                    fill="none"
-                    strokeWidth=".85"
-                  />
-                </g>
-              </g>
+              )}
             </g>
-          ))}
-          {roads.map((d) => (
-            <path
-              key={d}
-              d={d}
-              fill="none"
-              stroke="#777a9a"
-              strokeWidth="2"
-              opacity=".8"
-            />
-          ))}
-          <path
-            d="M-60 6Q197 62 325 20T560 16T761 31T993 160L1100 -300H-90Z"
-            fill="#0d2231"
-          />
-          <path
-            d="M-60 6Q197 62 325 20T560 16T761 31T993 160"
-            stroke="#27557d"
-            strokeWidth="35"
-            fill="none"
-          />
-          <text
-            x="584"
-            y="28"
-            fill="#67b8df"
-            fontSize="12"
-            transform="rotate(6 584 28)"
-            letterSpacing="4"
-          >
-            GANGA
-          </text>
+          )}
           {plan && (
             <g opacity=".72" stroke="#77909f" strokeWidth={2}>
               {Array.from({ length: 7 }, (_, i) => (
@@ -236,55 +192,32 @@ export default function Twin({
                 strokeWidth="5"
               />
             ))}
-          {show("Wards") && (
-            <path
-              stroke="#cdb7fa"
-              opacity=".45"
-              strokeDasharray="7 6"
-              d="M420 80V700M-20 330H900"
-            />
-          )}
-          {[
-            ["KAKADEO", 132, 291],
-            ["SWAROOP NAGAR", 330, 168],
-            ["CIVIL LINES", 597, 302],
-            ["FAZALGANJ", 190, 520],
-            ["KANPUR", 401, 392],
-            ["KIDWAI NAGAR", 512, 555],
-          ].map(([s, x, y]) => (
-            <text
-              key={s}
-              x={x}
-              y={y}
-              fontWeight="600"
-              fontSize={s === "KANPUR" ? 24 : 15}
-              letterSpacing="2"
-              stroke="#102332"
-              strokeWidth={4}
-              paintOrder="stroke"
-              fill="#dbeff7"
-            >
-              {s}
-            </text>
-          ))}
           {show("Hospitals") &&
-            [
-              [300, 150],
-              [660, 450],
-            ].map(([x, y]) => (
-              <text key={x} x={x} y={y} fontSize="24" fill="#7ddaff">
-                ✚
-              </text>
+            geo?.hospitals.map(([x, y, n], i) => (
+              <g key={i} transform={"translate(" + px(x) + " " + py(y) + ")"}>
+                <title>{n}</title>
+                <path d="M0 -4v8M-4 0h8" stroke="#86d5ff" strokeWidth="2.2" />
+              </g>
             ))}
-          {hero && (
-            <path
-              d="M192 312L350 302 398 257 522 270 620 308 600 414 471 390 324 456"
-              stroke="#ffc39f"
-              strokeDasharray="7 5"
+          {road.length > 1 && (
+            <polyline
+              points={coords(road)}
+              stroke="#ffe188"
+              strokeWidth="4"
               fill="none"
-              strokeWidth="3"
             />
           )}
+          {positions.map((f) => (
+            <g
+              key={f.id}
+              transform={"translate(" + px(f.x) + " " + py(f.y) + ")"}
+            >
+              <circle r="15" fill="#71fad1" />
+              <text textAnchor="middle" y="4" fontSize="12" fill="#061832">
+                V{f.vehicle}
+              </text>
+            </g>
+          ))}
           {show("Routes") &&
             plan?.routes.map((r) => (
               <polyline
@@ -450,12 +383,30 @@ export default function Twin({
       )}
       <span className="maptag" hidden={real}>
         {failed && "Mapbox unavailable · "}
-        {real
-          ? "Mapbox · report pins"
-          : hero
-            ? "SEED  /  Illustrative Kanpur network"
-            : "SEED geography · approximate wards"}{" "}
-        {plan && !hero && " · SIMULATED GPS"} {label && " · " + label}
+        {geo ? (
+          <>
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noreferrer"
+            >
+              © OpenStreetMap
+            </a>{" "}
+            ·{" "}
+            <a
+              href="https://github.com/datameet/Municipal_Spatial_Data/tree/master/Kanpur"
+              target="_blank"
+              rel="noreferrer"
+            >
+              DataMeet · historical wards
+            </a>
+          </>
+        ) : missing ? (
+          "Map unavailable"
+        ) : (
+          "Loading Kanpur…"
+        )}
+        {plan && " · SIMULATED GRID"} {label && " · " + label}
       </span>
     </div>
   );

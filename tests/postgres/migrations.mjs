@@ -19,6 +19,7 @@ try {
     "migrations/001_nagar.sql",
     "migrations/002_evidence.sql",
     "migrations/003_user_storage.sql",
+    "migrations/004_field_positions.sql",
     "seed/demo.sql",
     "policy_test.sql",
   ]) {
