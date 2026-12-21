@@ -19,6 +19,13 @@ for (const [name, value] of Object.entries(process.env)) {
   }
 }
 export default {
+  async rewrites() {
+    const api = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
+    return [
+      {source:"/orvo", destination:"/orvo/index.html"},
+      {source:"/orvo/generate", destination:api + "/api/v1/orvo/draft"},
+    ];
+  },
   devIndicators: false,
   poweredByHeader: false,
   async headers() {

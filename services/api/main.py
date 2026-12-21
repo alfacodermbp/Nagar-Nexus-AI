@@ -886,4 +886,6 @@ def ask(b: Ask, u=User):
     return answer(b, rows, fleet, workers, staff(u))
 
 
+from orvo import draft_project
+api.post("/orvo/draft")(draft_project)
 app.include_router(api)

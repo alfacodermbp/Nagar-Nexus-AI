@@ -16,3 +16,11 @@ The previous oversized slogan obscured the map and the long simulation form push
 4. A quiet paper estimate makes commitments legible. Orvo explores studio, editorial and technical directions separately.
 5. Segoe UI bold over ivory with indigo selected states for pricing. Orvo uses lavender rings, coral editorial type or a lime wireframe, all drawn in code.
 6. Update totals instantly and mark selected controls. Orvo is a design picker with illustrative controls.
+
+## Orvo 02 Studio selected
+1. A founder at 1440px or 390px can try a real project without an account.
+2. Start a project leads the page. Sample projects and help stay within reach.
+3. Keep the selected editorial split and turn the expert desk into a brief generator.
+4. An independent creative studio with a working project desk.
+5. Warm paper, italic Georgia, ink and coral surround a custom folded radial print.
+6. Rotate the print gently on hover and update previews immediately. Respect reduced motion and label offline drafts.
