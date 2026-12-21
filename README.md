@@ -3,9 +3,27 @@
 
 Kanpur sanitation teams can follow an issue from a citizen's photograph to an approved collection task and a verified cleanup. The same unresolved cases affect a road-network simulation. Officers can ask which routes and hospital connections might recover if drains were cleared before rain.
 
-[Three-minute demo](docs/demo.md) · [Implementation status](IMPLEMENTATION_STATUS.md) · [Security](SECURITY.md) · [Data](datasets/README.md)
+[Three-minute demo](docs/DEMO_SCRIPT.md) · [Implementation status](IMPLEMENTATION_STATUS.md) · [Security](SECURITY.md) · [Data](datasets/README.md)
 
 ![Kanpur interface](docs/kanpur.png)
+
+## From a missed pickup to a dispatch decision
+
+CityGraph links incidents to drains, roads and facilities. FutureLab compares no action, three greedy dispatch orders and two budget-constrained CP-SAT plans. The optimizer maximizes weighted service benefit subject to crew, shift, stop and cash limits. Optional per-ward service floors expose infeasible targets. In the [seeded benchmark](docs/BENCHMARKS.md), six jobs cost ₹2,532 versus ₹2,716 oldest-first. Risk is simulated.
+
+```mermaid
+flowchart LR
+  UI[Next.js] --> API[FastAPI]
+  API --> G[CityGraph and FutureLab]
+  API --> D[Trial SQLite]
+  API --> S[Supabase Auth, PostGIS and private evidence]
+  API --> P[Gemini and Open-Meteo]
+  UI --> M[Optional Mapbox]
+```
+
+[Architecture](docs/ARCHITECTURE.md) · [Model](docs/ALGORITHMS.md) · [Sources](docs/DATA_PROVENANCE.md) · [Free API setup](docs/API_SETUP.md) · [Deployment](docs/DEPLOYMENT.md) · [Before](docs/before/kanpur.png) · [Mobile](docs/mobile.png)
+
+![Intervention comparison](docs/lab.png)
 
 ## Run on Windows
 

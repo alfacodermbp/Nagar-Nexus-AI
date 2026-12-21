@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>NEXUS · Atlas</title>
+<style>
+body{margin:0;background:#042427;color:#f3fff7;font:16px Arial;height:100vh;display:grid;place-items:center}
+svg{position:absolute;width:100%;height:100%;inset:0;z-index:-2}
+body:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 47% 52% at center,#032225 30%,transparent),linear-gradient(#02191cdc,transparent 25% 72%,#02191c);z-index:-1}
+header,footer{position:absolute;display:flex;align-items:center;justify-content:space-between}
+header{top:38px;width:92%}strong{letter-spacing:3px;font-size:20px}
+small{font:12px Consolas,monospace;letter-spacing:2px;color:#aff5db}
+main{text-align:center;margin-bottom:68px}
+h1{font-size:12vw;letter-spacing:-.07em;margin:12px 0 0;line-height:1}
+h2{font:italic 48px Georgia;margin:0;color:#a2fbe0}
+p{font-size:19px;color:#d1eae5;line-height:1.5;margin:28px auto 0}
+footer{bottom:7%;background:#092c30;border:1px solid #396260;padding:10px;border-radius:22px;box-shadow:0 15px 50px #001718}
+button{background:none;color:inherit;font:bold 16px Arial;padding:21px 32px;border:none}
+button:first-child{background:#a4ffcf;color:#062426;border-radius:13px}
+button:last-child{border-left:1px solid #376061}
+</style>
+<svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice" aria-label="Illustrative street network in Kanpur">
+<defs>
+<pattern id="streets" width="163" height="123" patternUnits="userSpaceOnUse" patternTransform="rotate(-31)">
+<path stroke="#296163" fill="none" d="M0 0H163V123H0ZM30 0V86H163M0 55H163M64 55V123M109 0V123M0 32H62V0M132 55V0M0 102H64M82 55V86"/>
+</pattern>
+<g id="pin" fill="#8bffd6"><circle r="32" opacity=".1"/><circle r="14" fill="none" stroke="#8bffd6"/><circle r="6"/></g>
+</defs>
+<rect width="100%" height="100%" fill="url(#streets)"/>
+<path d="M464 -65C661 220 845 10 971 186S1170 254 1340 480" fill="none" stroke="#106476" stroke-width="80"/>
+<g fill="none" stroke="#568d86" stroke-width="3">
+<path d="M-50 20L213 272 337 228 692 400 1030 490 1340 355M-15 700L225 520 213 272 390 -30M225 520L555 427 875 289 1060 130 1300 199M90 835L350 652 902 578 1030 490 1132 812M350 652L225 520 0 430M902 578L970 820"/>
+<path stroke="#8bffd6" d="M-20 115L213 272 225 520 555 427 1030 490 1300 692"/>
+</g>
+<use href="#pin" x="213" y="272"/><use href="#pin" x="225" y="520"/><use href="#pin" x="1030" y="490"/>
+<g fill="#d1fff0" font-size="14" letter-spacing="2"><text x="85" y="267">KALYANPUR</text><text x="110" y="560">KAKADEO</text><text x="1049" y="466">CIVIL LINES</text><text x="984" y="215" transform="rotate(35 984 215)">GANGA</text></g>
+</svg>
+<header><strong>⌖ &nbsp; KANPUR</strong><small>DEMO PREVIEW &nbsp; / &nbsp; ILLUSTRATIVE MAP</small></header>
+<main><small>KANPUR · UTTAR PRADESH</small><h1>NEXUS</h1><h2>Urban Intelligence</h2>
+<p>Simulate heavy rainfall in Kanpur and see<br>which roads could become impassable.</p></main>
+<footer><button>Launch Live Demo &emsp; →</button><button>Citizen portal &nbsp; ↗</button><button>Command center &nbsp; ↗</button></footer>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS Urban Intelligence | Kanpur</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:0 5%;max-width:1450px;background:#faf8ef;color:#172c27;font:16px Arial,sans-serif}
+header,footer,figcaption,section{display:flex;align-items:center;justify-content:space-between}
+header{height:98px;border-bottom:4px double}
+strong{font:bold 36px Georgia;letter-spacing:-2px;margin-right:18px}
+nav{display:flex;gap:38px;font-weight:bold;font-size:15px}
+main{display:grid;grid-template-columns:49% 51%;align-items:center;min-height:596px}
+small,figcaption,footer{font: bold 12px Consolas,monospace;letter-spacing:1.5px;text-transform:uppercase}
+small,i{color:#aa391d}
+h1{font:normal clamp(60px,6.4vw,92px)/.99 Georgia;letter-spacing:-.055em;margin:26px 0}
+p{max-width:435px;font:19px/1.55 Arial;color:#445750;margin-bottom:34px}
+button{font:bold 16px Arial;background:#173f35;color:white;border:none;padding:20px 24px}
+button span{padding-left:36px}
+figure{margin:0;border-block:1px solid}
+figcaption,section{padding:16px 0}
+svg{width:100%;display:block;background:#ecece0}
+section{font:15px Arial}
+footer{border-top:1px solid;padding-top:22px}
+@media(max-width:900px){main{display:block}article,figure{margin:42px 0}header,nav,footer{gap:12px;flex-wrap:wrap}}
+</style>
+<header><div><strong>NEXUS</strong> Urban Intelligence</div><nav><span>Citizen portal ↗</span><span>Command center ↗</span></nav></header>
+<main>
+<article>
+<small>Kanpur &nbsp; / &nbsp; Uttar Pradesh</small>
+<h1>Which roads<br>stay open<br><i>when it rains?</i></h1>
+<p>Follow a blocked drain report from photo to cleanup. See how clearing the drain could change the route to a hospital.</p>
+<button>Launch Live Demo <span>→</span></button>
+</article>
+<figure>
+<figcaption>Rain and road access <span>Demo scenario</span></figcaption>
+<svg viewBox="0 0 600 400" role="img" aria-label="Illustrative road network from depot to hospital with a blocked crossing and an alternate route">
+<defs>
+<pattern id="blocks" width="92" height="68" patternUnits="userSpaceOnUse" patternTransform="rotate(-17)">
+<path d="M0 0H92V68H0Z M36 0V68 M36 32H92" stroke="#faf8ef" stroke-width="6" fill="#dedfd0"/>
+</pattern>
+<pattern id="rain" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M6 0L0 12" stroke="#377695"/></pattern>
+</defs>
+<rect width="600" height="400" fill="url(#blocks)"/>
+<path d="M320 -30Q350 94 481 126T648 300" fill="none" stroke="#a5cbd0" stroke-width="61"/>
+<g fill="none" stroke="#faf8ef" stroke-width="17">
+<path d="M0 320L600 136M0 170L600 -14M145 0L267 400M378 0L500 400M0 390L600 206"/>
+</g>
+<ellipse cx="296" cy="229" rx="94" ry="63" fill="url(#rain)" transform="rotate(-17 296 229)"/>
+<path d="M88 293L500 167" stroke="#b03c21" stroke-width="6" stroke-dasharray="10 6"/>
+<path d="M88 293L222 252L180 115L389 51L428 189L500 167" stroke="#145542" fill="none" stroke-width="7"/>
+<circle cx="88" cy="293" r="10" fill="white" stroke="#145542" stroke-width="6"/>
+<circle cx="296" cy="229" r="17" fill="#b03c21"/>
+<path d="M289 222l14 14m0 -14l-14 14" stroke="white" stroke-width="4"/>
+<path d="M480 147h40v40h-40Z" fill="#145542"/>
+<path d="M500 155v24m-12 -12h24" stroke="white" stroke-width="7"/>
+<g font-family="Arial" font-size="16" font-weight="bold" fill="#172c27" stroke="#faf8ef" stroke-width="6" paint-order="stroke">
+<text x="65" y="332">Depot</text><text x="468" y="212">Hospital</text><text x="277" y="285" fill="#a3371d">Blocked drain</text>
+</g>
+</svg>
+<section><b style="color:#145542">━━ &nbsp; Alternate route</b><b style="color:#a3371d">┅┅ &nbsp; At-risk road</b><span>Illustration only</span></section>
+</figure>
+</main>
+<footer><span>Kanpur &nbsp; / &nbsp; Sanitation and road access</span><span>Simulation based on sample reports</span></footer>
+</html>

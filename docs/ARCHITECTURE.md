@@ -5,3 +5,7 @@
 4. Optional server-only Gemini advisory classification with local manual fallback.
 5. Derive ward measures from cases, then check security boundaries and browser layouts.
 6. Package, record measurements and document remaining production gates.
+
+## Planning path
+
+The public preview accepts scenario inputs and models two fixed synthetic incidents. The officer-only FutureLab handler reads active cases and available teams, builds CityGraph, evaluates six alternatives, and saves the inputs and result in simulation_runs with an audit event. The UI opens the existing case for individual approval. Replay consumes the role-filtered event history. Guided trials separate SQLite files and session tokens by trial ID. Hosted authentication cannot select a trial.

@@ -8,3 +8,7 @@ node_modules/
 *.tsbuildinfo
 test-results/
 *.log
+
+docs/review/*-review.webp
+docs/review/report.json
+docs/explore/report.json

@@ -1,0 +1,37 @@
+# Three-minute walkthrough
+
+1. Change rainfall from 0 to 65 mm. Show how the modeled access changes. Select Launch Live Demo and Continue. Use only staged photos.
+2. Report a missed pickup. Note the case ID. Choose 2 / officer and Continue. Review and verify it.
+3. Run CityGraph, trace the report to its drain and junction, then open FutureLab. Set rainfall and budget under Scenario inputs, compare plans and play through alternatives. Choose Equity and inspect deferred jobs. The solver only recommends work.
+4. Assign the verified report through Cases. Switch to worker to progress the task and upload a different cleanup photo. Return as officer to review both images. Switch to citizen to confirm resolution. Use Replay as officer to inspect the event trail.
+5. End guide. Launching again creates a fresh local database. Old trials stay on disk.
+
+## Pitch
+
+A missed collection can obstruct drainage and interrupt access. Nagar Nexus lets an officer see that dependency, compare responses within a budget and follow the work back to citizen verification.
+
+**Can the map predict a flood?** It demonstrates dependencies using synthetic thresholds. A field pilot needs surveyed roads, drainage, rainfall and validation against actual closures.
+
+**Why compare plans?** The shortest option can leave severe cases untouched. The table makes cost, travel and service tradeoffs inspectable.
+
+**Who approves the work?** The officer. A model recommendation or photo mismatch never changes a case automatically.
+
+## Spoken pitch with live actions
+
+**0:00–0:30** Move the rain slider. “Imagine you manage sanitation in Kanpur. Waste is collecting beside a market drain. Rain is forecast. Two crews are available. Which job should you send them to first? Watch the coral links as the rainfall changes. These are modelled closures on a demonstration network. The question is how to use limited time before access gets worse.”
+
+**0:30–1:00** Open a staged report. “The resident marks the location and can add a photograph. With permission, Gemini offers an assessment. The resident can still submit when that service is unavailable. An officer checks the report. The same case now becomes an input to city planning.”
+
+**1:00–1:30** Select the case in CityGraph. “Follow this link to a nearby drain and its road junction. A single closure can affect access to several destinations. We compute which junctions split the network if lost and which sites remain reachable. We would need municipal asset records to verify these links in the field.”
+
+**1:30–2:15** Run the benchmark settings in FutureLab. “Here are six options with identical starting conditions. First come, first served spends ₹2,716. Optimizing spends ₹2,532 and covers the same six jobs with the same residual waterlogging score. The nearest-first option costs slightly less but leaves a higher score. Which tradeoff is acceptable? The officer can set a minimum service level for each ward. If resources cannot meet it, the planner says so.”
+
+**2:15–2:45** Open a prepared case with two photos. “The officer approves work. The worker records completion. Reused files are flagged for inspection. The citizen can challenge the result. Replay lets the team examine when the case changed hands.”
+
+**2:45–3:00** “Our next test is a ward pilot with verified drains, road closures and collection logs. We would compare response time, actual travel and unresolved reports across wards before recommending wider use.”
+
+**Why separate routing from selection?** Single-stop returns make each intervention cost independent. Joint routing might reduce travel, so these costs are conservative within the model.
+
+**What happens when the solver times out?** The interface distinguishes an available feasible solution from unknown status. The greedy baselines remain available.
+
+**Can a different photo prove cleanup?** No. Hashes detect exact file reuse only. An officer still checks the scene.

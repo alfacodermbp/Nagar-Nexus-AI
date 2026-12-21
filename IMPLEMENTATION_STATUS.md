@@ -1,7 +1,21 @@
 # Implementation status
 
+## Upgrade matrix
+
+|Area|Status|Boundary|
+|---|---|---|
+|Storm Desk and guided trial|Local Chrome|Known seeded accounts, isolated database per launch|
+|CityGraph and Pulse|Implemented|Synthetic dependencies and cell counts|
+|FutureLab|Implemented|Six alternatives, no hydraulic calibration|
+|Equity|Implemented|Ward demand floor, no social vulnerability data|
+|Replay|Implemented|Case history only|
+|Evidence|Partial|Human review and exact file comparison, no forensic proof|
+|Hosted workflow|Partial|Signed-in citizen upload, signed image retrieval and officer review for KN-7889DAA2. Temporary staff grants revoked. Remaining transitions tested locally only|
+|Offline queue and conversational copilot|Pending|Online workflows and advisory classification only|
+|Public deployment|Pending|No remote configured|
+
 ## Verified locally
-- [x] Repository, local SQLite persistence and four role portals. Eight pytest tests pass. The test suite uses an isolated database and real HTTP handlers.
+- [x] Repository, local SQLite persistence and four role portals. Nine pytest tests pass. The test suite uses an isolated database and real HTTP handlers.
 - [x] Chrome Playwright test passes on the Next.js production build. Mobile citizen submission, desktop review and simulation, approval, mobile worker photo, officer verification, citizen resolution, media retrieval, ward insights, updates and admin log. One local navigation measured 242 ms.
 - [x] Negative API tests include invalid images and coordinates, role injection, cross-account access, expired tokens, unsupported transitions, duplicates, disconnected roads, missing vehicles, excessive rain, forecast failure and Gemini timeout.
 - [x] Gemini 3.1 Flash Lite returned schema-valid Unknown on a synthetic blank square. No real-world recognition benchmark. Open-Meteo returned a Kanpur daily forecast.
@@ -14,7 +28,7 @@
 - [ ] Docker configuration, CI and public deployment have not run. Docker was unavailable. No public deployment. No Lighthouse run.
 
 ## Remaining production work
-- [ ] Add officer ward scopes at both API and SQL layers, multi-city selection, private object storage with signed delivery, attachment versioning and deletion, pagination, distributed quotas, alert delivery and managed retention.
+- [ ] Add officer ward scopes at both API and SQL layers, multi-city selection, attachment versioning and deletion, pagination, distributed quotas, alert delivery and managed retention.
 - [ ] Replace illustrative network, wards, hospitals, hazards and schedules with licensed validated data. No OSM road ingestion, elevation pipeline or historical ML training. Model outputs and vehicle playback are simulated.
 - [ ] Distinguish collection rounds from complaint tasks, implement live dispatch ETA and independent schedule compliance, configurable automatic escalation, real-time updates and human-approved assignment of whole tours.
 - [ ] Add public anonymized clusters, dedicated text and evidence comparison services, AI summaries, officer correction of machine labels, richer interactive demo guidance and offline PWA service worker. Current approval uses manual priority and notes. PDF uses browser print.
@@ -31,5 +45,5 @@
 
 - [x] Applied the core, evidence and per-user Storage migrations to the connected project. Installed PostGIS in extensions. Seeded only four demonstration wards, schedules and three vehicles.
 - [x] Private JPEG bucket verified at 4 MiB. RLS enabled on 19 Nagar tables. Direct browser grants and API audit deletion checked. Restricted runtime login verified over TLS using the session pooler.
-- [x] Eight backend tests, local PostGIS migration and policy tests, mock-provider PostgreSQL round-trip, production build, lint, typecheck and Chrome response workflow passed. The local Chrome workflow uses demo accounts and synthetic evidence. Hosted verification is separate.
+- [x] Nine backend tests, local PostGIS migration and policy tests, mock-provider PostgreSQL round-trip, production build, lint, typecheck and Chrome response workflow passed. The local Chrome workflow uses demo accounts and synthetic evidence. Hosted verification is separate.
 - [x] Local hybrid mode supports both the SQLite demonstration and hosted email login. The two stores remain separate. Never run hybrid mode publicly.
