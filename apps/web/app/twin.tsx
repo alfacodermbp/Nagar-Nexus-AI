@@ -1,5 +1,5 @@
 import Geography from "./geography";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Layers, Plus, Minus, LocateFixed } from "lucide-react";
 export type Point = number[];
 export type Pin = {
@@ -79,6 +79,8 @@ const roads = [
   "M200 -80L287 126 311 251 610 504 786 680",
 ];
 export default function Twin({
+  links = [],
+  heat = [],
   pins = preview,
   pick,
   open,
@@ -86,6 +88,8 @@ export default function Twin({
   hero = false,
   marker,
 }: {
+  links?: Point[][];
+  heat?: { xy: Point; count: number }[];
   pins?: Pin[];
   pick?: (p: Point) => void;
   open?: (id: string) => void;
@@ -93,6 +97,7 @@ export default function Twin({
   hero?: boolean;
   marker?: Point;
 }) {
+  const uid = useId();
   const [zoom, Z] = useState(1),
     [center, C] = useState([420, 330]),
     [label, L] = useState(""),
@@ -126,7 +131,7 @@ export default function Twin({
             840 / zoom,
             660 / zoom,
           ].join(" ")}
-          preserveAspectRatio="xMidYMid slice"
+          preserveAspectRatio={hero ? "xMidYMid slice" : "xMidYMid meet"}
           onClick={(e) => {
             const svg = e.currentTarget;
             const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(
@@ -139,7 +144,7 @@ export default function Twin({
         >
           <defs>
             <pattern
-              id="blocks"
+              id={uid + "blocks"}
               width="32"
               height="24"
               patternUnits="userSpaceOnUse"
@@ -153,7 +158,7 @@ export default function Twin({
           <rect x="-500" y="-500" width="2000" height="1800" fill="#181d33" />
           {[0, 1, 2, 3].map((i) => (
             <g key={i}>
-              <clipPath id={"q" + i}>
+              <clipPath id={uid + "q" + i}>
                 <rect
                   x={i % 2 ? 420 : -300}
                   y={i > 1 ? 330 : -400}
@@ -161,14 +166,14 @@ export default function Twin({
                   height="730"
                 />
               </clipPath>
-              <g clipPath={"url(#q" + i + ")"}>
+              <g clipPath={"url(#" + uid + "q" + i + ")"}>
                 <g transform={"rotate(" + [-22, 22, 14, -31][i] + " 420 330)"}>
                   <rect
                     x="-500"
                     y="-500"
                     width="2000"
                     height="1800"
-                    fill="url(#blocks)"
+                    fill={"url(#" + uid + "blocks)"}
                   />
                   <path
                     d={streets}
@@ -192,25 +197,45 @@ export default function Twin({
             />
           ))}
           <path
-            d="M-60 16Q197 110 325 59T560 127T761 196T993 425L1100 -300H-90Z"
+            d="M-60 6Q197 62 325 20T560 16T761 31T993 160L1100 -300H-90Z"
             fill="#0d2231"
           />
           <path
-            d="M-60 16Q197 110 325 59T560 127T761 196T993 425"
+            d="M-60 6Q197 62 325 20T560 16T761 31T993 160"
             stroke="#27557d"
             strokeWidth="35"
             fill="none"
           />
           <text
             x="584"
-            y="112"
+            y="28"
             fill="#67b8df"
             fontSize="12"
-            transform="rotate(26 584 112)"
+            transform="rotate(6 584 28)"
             letterSpacing="4"
           >
             GANGA
           </text>
+          {plan && (
+            <g opacity=".72" stroke="#77909f" strokeWidth={2}>
+              {Array.from({ length: 7 }, (_, i) => (
+                <path
+                  key={i}
+                  d={`M60 ${60 + 90 * i}h720 M${60 + 120 * i} 60v540`}
+                />
+              ))}
+            </g>
+          )}
+          {show("Road closures") &&
+            plan?.closed.map((l, i) => (
+              <polyline
+                key={i}
+                points={coords(l)}
+                fill="none"
+                stroke="#fa8168"
+                strokeWidth="5"
+              />
+            ))}
           {show("Wards") && (
             <path
               stroke="#cdb7fa"
@@ -232,9 +257,12 @@ export default function Twin({
               x={x}
               y={y}
               fontWeight="600"
-              fontSize={s === "KANPUR" ? 22 : 12}
+              fontSize={s === "KANPUR" ? 24 : 15}
               letterSpacing="2"
-              fill="#bad1dd"
+              stroke="#102332"
+              strokeWidth={4}
+              paintOrder="stroke"
+              fill="#dbeff7"
             >
               {s}
             </text>
@@ -247,16 +275,6 @@ export default function Twin({
               <text key={x} x={x} y={y} fontSize="24" fill="#7ddaff">
                 ✚
               </text>
-            ))}
-          {show("Road closures") &&
-            plan?.closed.map((l, i) => (
-              <polyline
-                key={i}
-                points={coords(l)}
-                fill="none"
-                stroke="#fa8168"
-                strokeWidth="5"
-              />
             ))}
           {hero && (
             <path
@@ -299,6 +317,28 @@ export default function Twin({
                 />
               </g>
             ))}
+          <g pointerEvents="none">
+            {heat.map(({ xy, count }, i) => (
+              <circle
+                key={i}
+                cx={px(xy[0])}
+                cy={py(xy[1])}
+                r={20 + Math.sqrt(count) * 14}
+                fill="#ffad5444"
+                stroke="#ffad54"
+              />
+            ))}
+            {links.map((line, i) => (
+              <polyline
+                key={i}
+                points={coords(line)}
+                stroke="#71ffe1"
+                strokeWidth="4"
+                strokeDasharray="7 5"
+                fill="none"
+              />
+            ))}
+          </g>
           {show("Reports") &&
             pins.map((p, i) => (
               <g
@@ -415,7 +455,7 @@ export default function Twin({
           : hero
             ? "SEED  /  Illustrative Kanpur network"
             : "SEED geography · approximate wards"}{" "}
-        {plan && " · SIMULATED GPS"} {label && " · " + label}
+        {plan && !hero && " · SIMULATED GPS"} {label && " · " + label}
       </span>
     </div>
   );

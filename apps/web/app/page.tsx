@@ -7,9 +7,6 @@ import {
   MapPin,
   Sun,
   Moon,
-  Building2,
-  ScanLine,
-  Route,
   CloudRain,
   LogOut,
   RefreshCw,
@@ -19,7 +16,96 @@ import {
   Download,
   Printer,
 } from "lucide-react";
-import { motion } from "motion/react";
+import type { LabResult } from "./lab";
+const Lab = dynamic(() => import("./lab").then((m) => m.Lab));
+const Replay = dynamic(() => import("./lab").then((m) => m.Replay));
+function Landing({
+  go,
+  demo,
+}: {
+  go: (role: string) => void;
+  demo?: () => void;
+}) {
+  const [rain, set] = useState(65),
+    [plan, save] = useState<Plan>();
+  useEffect(() => {
+    const c = new AbortController();
+    const timer = setTimeout(
+      () =>
+        fetch(base + "/preview", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rain, blockage: 55 }),
+          signal: c.signal,
+        })
+          .then(async (r) => {
+            if (!r.ok) throw Error();
+            save({ ...(await r.json()), routes: [] });
+          })
+          .catch(() => {
+            if (!c.signal.aborted) save(undefined);
+          }),
+      180,
+    );
+    return () => {
+      clearTimeout(timer);
+      c.abort();
+    };
+  }, [rain]);
+  return (
+    <section className="storm">
+      <article>
+        <div className="eyebrow">
+          <CloudRain /> KANPUR / STORM DESK
+        </div>
+        <h1>
+          One missed pickup.
+          <br />
+          <em>What follows?</em>
+        </h1>
+        <p>
+          Trace the path from uncollected waste to blocked drains and flooded
+          roads. Test a response before the rain arrives.
+        </p>
+        {demo && (
+          <button className="primary" onClick={demo}>
+            Launch Live Demo <ArrowRight />
+          </button>
+        )}
+        <div className="row">
+          <button className="outline" onClick={() => go("citizen")}>
+            Citizen portal <ArrowUpRight />
+          </button>
+          <button onClick={() => go("officer")}>
+            Command center <ArrowUpRight />
+          </button>
+        </div>
+      </article>
+      <div className="atlas">
+        <div className="between">
+          Kanpur / grid model <small>SIMULATION</small>
+        </div>
+        <div className="scene">
+          <Twin hero plan={plan} />
+        </div>
+        <label>
+          Rainfall / {rain} mm{" "}
+          <strong>
+            {plan ? plan.closed.length + " road closures" : "Awaiting API"}
+          </strong>
+          <input
+            aria-label="Rainfall"
+            type="range"
+            max="150"
+            value={rain}
+            onChange={(e) => set(+e.target.value)}
+          />
+        </label>
+      </div>
+    </section>
+  );
+}
+
 import type { Pin, Point, Plan } from "./twin";
 const Twin = dynamic(() => import("./twin"), {
   ssr: false,
@@ -92,27 +178,10 @@ const steps: Record<string, string[]> = {
   Escalated: ["Under Review"],
 };
 const roles = ["citizen", "officer", "worker", "admin"];
-const features = [
-  {
-    icon: ScanLine,
-    title: "Nagar Clean",
-    text: "Report missed pickups and verify cleanups.",
-    role: "citizen",
-  },
-  {
-    icon: CloudRain,
-    title: "Nagar Simulate",
-    text: "Trace how blocked drains affect road access.",
-    role: "officer",
-  },
-  {
-    icon: Route,
-    title: "Nagar Route",
-    text: "Plan collection runs around closed roads.",
-    role: "worker",
-  },
-];
 export default function Page() {
+  const [comparison, checkPhoto] = useState("");
+  const trial = useRef(""),
+    [judge, guide] = useState(false);
   const [light, theme] = useState(false),
     [health, config] = useState<{
       demo: boolean;
@@ -159,6 +228,7 @@ export default function Page() {
     const r = await fetch(base + path, {
       headers: {
         "Content-Type": "application/json",
+        ...(trial.current ? { "X-Nagar-Trial": trial.current } : {}),
         Authorization: "Bearer " + token.current,
       },
       method: body ? "POST" : "GET",
@@ -207,6 +277,7 @@ export default function Page() {
   function select(s: string) {
     I(s);
     J({});
+    checkPhoto("");
     O("");
     F("");
     Y(data?.cases.find((c) => c.id === s)?.priority || "Normal");
@@ -367,6 +438,34 @@ export default function Page() {
           )}
         </div>
       </header>
+      {judge && (
+        <div className="row guide">
+          Isolated demo{" "}
+          {["citizen", "officer", "worker"].map((r, i) => (
+            <button
+              key={r}
+              disabled={busy}
+              className={role === r ? "on" : ""}
+              onClick={() => {
+                exit();
+                portalFor(r);
+              }}
+            >
+              {i + 1} / {r}
+            </button>
+          ))}
+          <button
+            disabled={busy}
+            onClick={() => {
+              exit();
+              trial.current = "";
+              guide(false);
+            }}
+          >
+            End guide
+          </button>
+        </div>
+      )}
       {error && (
         <button role="alert" className="error" onClick={() => E("")}>
           {error} ×
@@ -374,55 +473,18 @@ export default function Page() {
       )}
       {!data ? (
         <>
-          <section className="hero">
-            <Twin hero />
-            <motion.div
-              className="intro"
-              initial={{ opacity: 0.6 }}
-              animate={{ opacity: 1 }}
-            >
-              <div className="eyebrow">
-                <i /> KANPUR &nbsp; / &nbsp; CIVIC INTELLIGENCE
-              </div>
-              <h1>
-                Predict.
-                <br />
-                Protect.
-                <br />
-                <em>Transform.</em>
-              </h1>
-              <p>
-                One digital twin for cleaner streets, smarter collection routes
-                and safer roads across Kanpur.
-              </p>
-              <div className="row">
-                <button
-                  className="primary"
-                  onClick={() => portalFor("citizen")}
-                >
-                  Citizen portal <ArrowRight />
-                </button>
-                <button
-                  className="outline"
-                  onClick={() => portalFor("officer")}
-                >
-                  <Building2 /> Command center
-                </button>
-              </div>
-            </motion.div>
-          </section>
-          <section className="features">
-            {features.map((f) => (
-              <button key={f.title} onClick={() => portalFor(f.role)}>
-                <f.icon />
-                <span>
-                  {f.title}
-                  <small>{f.text}</small>
-                </span>
-                <ChevronRight />
-              </button>
-            ))}
-          </section>
+          <Landing
+            go={portalFor}
+            demo={
+              health?.demo
+                ? () => {
+                    trial.current = crypto.randomUUID().replaceAll("-", "");
+                    guide(true);
+                    portalFor("citizen");
+                  }
+                : undefined
+            }
+          />
           {portal && (
             <div className="veil">
               <form
@@ -482,6 +544,7 @@ export default function Page() {
                 </div>
                 <h2>{register ? "Citizen registration" : "Sign in"}</h2>
                 {health?.demo &&
+                  !judge &&
                   health.supabase &&
                   process.env.NEXT_PUBLIC_SUPABASE_URL &&
                   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY && (
@@ -553,16 +616,18 @@ export default function Page() {
                 <button className="primary" disabled={busy || !health}>
                   {register ? "Register" : "Continue"} <ArrowRight />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    Reg(!register);
-                    N("");
-                    W("");
-                  }}
-                >
-                  {register ? "Back to login" : "Register as a citizen"}
-                </button>
+                {!judge && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      Reg(!register);
+                      N("");
+                      W("");
+                    }}
+                  >
+                    {register ? "Back to login" : "Register as a citizen"}
+                  </button>
+                )}
               </form>
             </div>
           )}
@@ -577,7 +642,14 @@ export default function Page() {
               "Cases",
               ...(role === "citizen" ? ["Report"] : []),
               ...(staff
-                ? ["Simulate", "Insights"]
+                ? [
+                    "FutureLab",
+                    "CityGraph",
+                    "Pulse",
+                    "Replay",
+                    "Simulate",
+                    "Insights",
+                  ]
                 : role === "worker"
                   ? ["Route"]
                   : []),
@@ -614,678 +686,760 @@ export default function Page() {
               · {role} {busy ? "· Working…" : ""}
             </small>
           </nav>
-          <section className="workspace">
-            <Twin
-              pins={tab === "Report" ? [] : active}
-              open={select}
-              marker={tab === "Report" ? pos : c ? [c.x, c.y] : undefined}
-              pick={tab === "Report" ? X : undefined}
-              plan={["Simulate", "Route"].includes(tab) ? plan : undefined}
+          {staff && ["FutureLab", "CityGraph", "Pulse"].includes(tab) ? (
+            <Lab
+              key={tab + asOf}
+              view={tab}
+              rows={data.cases}
+              busy={busy}
+              open={(id, v) => {
+                select(id);
+                if (v) V(v);
+              }}
+              run={async (s) => {
+                B(true);
+                E("");
+                try {
+                  return await api<LabResult>("/futurelab", s);
+                } catch (e) {
+                  E("Unable to run scenario. Check inputs and connection.");
+                  throw e;
+                } finally {
+                  B(false);
+                }
+              }}
             />
-            {side && (
-              <aside className="stack" key={tab + id}>
-                {tab === "Updates" && (
-                  <>
-                    <h2>Case updates</h2>
-                    <small>
-                      As of {stamp(asOf * 1000)} IST · refresh to sync
-                    </small>
-                    {data.cases.length === 0 && <p>No updates yet.</p>}
-                    {data.cases
-                      .flatMap((x) =>
-                        x.history.map((h) => ({ ...h, id: x.id })),
-                      )
-                      .sort((a, b) => b.at - a.at)
-                      .slice(0, 50)
-                      .map((h) => (
-                        <button
-                          key={h.id + h.at}
-                          className="case"
-                          onClick={() => select(h.id)}
-                        >
-                          <span>
-                            {h.id} · {h.status}
+          ) : staff && tab === "Replay" ? (
+            <Replay rows={data.cases} open={select} />
+          ) : (
+            <section className="workspace">
+              <Twin
+                pins={tab === "Report" ? [] : active}
+                open={select}
+                marker={tab === "Report" ? pos : c ? [c.x, c.y] : undefined}
+                pick={tab === "Report" ? X : undefined}
+                plan={["Simulate", "Route"].includes(tab) ? plan : undefined}
+              />
+              {side && (
+                <aside className="stack" key={tab + id}>
+                  {tab === "Updates" && (
+                    <>
+                      <h2>Case updates</h2>
+                      <small>
+                        As of {stamp(asOf * 1000)} IST · refresh to sync
+                      </small>
+                      {data.cases.length === 0 && <p>No updates yet.</p>}
+                      {data.cases
+                        .flatMap((x) =>
+                          x.history.map((h) => ({ ...h, id: x.id })),
+                        )
+                        .sort((a, b) => b.at - a.at)
+                        .slice(0, 50)
+                        .map((h) => (
+                          <button
+                            key={h.id + h.at}
+                            className="case"
+                            onClick={() => select(h.id)}
+                          >
+                            <span>
+                              {h.id} · {h.status}
+                              <small>
+                                {stamp(h.at)} IST · {h.note}
+                              </small>
+                            </span>
+                          </button>
+                        ))}
+                    </>
+                  )}
+                  {tab === "Report" && (
+                    <form
+                      className="stack"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const fd = new FormData(e.currentTarget);
+                        act(async () => {
+                          request.current ||= crypto.randomUUID();
+                          const res = await api<{ id: string }>("/complaints", {
+                            x: pos[0],
+                            y: pos[1],
+                            category: fd.get("category"),
+                            description,
+                            image,
+                            request: request.current,
+                            consent: fd.has("consent"),
+                          });
+                          request.current = "";
+                          G("");
+                          await refresh();
+                          select(res.id);
+                        });
+                      }}
+                    >
+                      <h2>Report an issue</h2>
+                      <small>
+                        Optional dictation may use your browser speech service.
+                      </small>
+                      <div className="row">
+                        {["en-IN", "hi-IN"].map((l) => (
+                          <button
+                            type="button"
+                            disabled={recording}
+                            key={l}
+                            className="outline"
+                            onClick={() => voice(l)}
+                          >
+                            {recording
+                              ? "Listening…"
+                              : l === "en-IN"
+                                ? "Dictate"
+                                : "हिंदी में बोलें"}
+                          </button>
+                        ))}
+                      </div>
+                      <label>
+                        Category
+                        <select name="category">
+                          {health?.categories.map((s) => (
+                            <option key={s}>{s}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Description
+                        <textarea
+                          required
+                          minLength={4}
+                          maxLength={1000}
+                          value={description}
+                          onChange={(e) => G(e.target.value)}
+                          placeholder="What needs attention?"
+                        />
+                      </label>
+                      {file()}
+                      <label>
+                        <input type="checkbox" name="consent" /> Allow Gemini to
+                        inspect this photo. Avoid faces and addresses.
+                      </label>
+                      <small>Optional · manual review if unavailable</small>
+                      <p>Tap the map to place the white pin or use GPS.</p>
+                      <div className="row">
+                        {["Longitude", "Latitude"].map((s, i) => (
+                          <label key={s}>
+                            {s}
+                            <input
+                              type="number"
+                              step="any"
+                              required
+                              value={+pos[i].toFixed(6)}
+                              onChange={(e) =>
+                                X(
+                                  pos.map((v, j) =>
+                                    i === j ? +e.target.value : v,
+                                  ),
+                                )
+                              }
+                            />
+                          </label>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        className="outline"
+                        onClick={() =>
+                          navigator.geolocation.getCurrentPosition(
+                            (p) => X([p.coords.longitude, p.coords.latitude]),
+                            () => E("Location unavailable · select on map"),
+                          )
+                        }
+                      >
+                        <LocateFixed />
+                        Use GPS
+                      </button>
+                      <button className="primary" disabled={busy}>
+                        Submit report
+                      </button>
+                    </form>
+                  )}
+                  {tab === "Cases" &&
+                    (c ? (
+                      <>
+                        <button onClick={() => select("")}>← All cases</button>
+                        <b>
+                          {c.id} · {c.status}
+                        </b>
+                        <h2>{c.category}</h2>
+                        <small>
+                          {c.ward} · {c.priority} priority{" "}
+                          {c.worker && " · " + c.worker + " / V" + c.vehicle}
+                        </small>
+                        <p>{c.description}</p>
+                        {c.duplicate && (
+                          <strong>
+                            Possible duplicate of {c.duplicate} · review
+                            together
+                          </strong>
+                        )}
+                        {c.assessment ? (
+                          <div className="panel">
+                            <b>Gemini · advisory</b>
+                            {Object.entries(JSON.parse(c.assessment)).map(
+                              ([k, v]) => (
+                                <p key={k}>
+                                  {k} · {String(v)}
+                                </p>
+                              ),
+                            )}
+                          </div>
+                        ) : (
+                          <small>
+                            Manual classification · no AI assessment
+                          </small>
+                        )}
+                        {c.photos.length > 0 && (
+                          <button
+                            className="outline"
+                            onClick={() =>
+                              act(async () => {
+                                const imgs: Record<string, string> = {};
+                                for (const k of c.photos) {
+                                  const record = (
+                                    await api<
+                                      { body?: string; url?: string }[]
+                                    >("/media/" + id + "/" + k)
+                                  )[0];
+                                  if (record.body)
+                                    imgs[k] =
+                                      "data:image/jpeg;base64," + record.body;
+                                  else if (
+                                    record.url?.startsWith(
+                                      process.env.NEXT_PUBLIC_SUPABASE_URL +
+                                        "/storage/v1/object/sign/nagar-evidence/",
+                                    )
+                                  )
+                                    imgs[k] = record.url;
+                                  else throw Error("Invalid evidence response");
+                                }
+                                J(imgs);
+                                if (imgs.before && imgs.after) {
+                                  try {
+                                    const digest = async (url: string) => {
+                                      if (
+                                        url.startsWith(
+                                          "data:image/jpeg;base64,",
+                                        )
+                                      ) {
+                                        const bytes = Uint8Array.from(
+                                          atob(url.split(",")[1]),
+                                          (c) => c.charCodeAt(0),
+                                        );
+                                        return new Uint8Array(
+                                          await crypto.subtle.digest(
+                                            "SHA-256",
+                                            bytes,
+                                          ),
+                                        ).join(",");
+                                      }
+                                      const res = await fetch(url, {
+                                        cache: "no-store",
+                                        referrerPolicy: "no-referrer",
+                                      });
+                                      if (!res.ok) throw Error();
+                                      return new Uint8Array(
+                                        await crypto.subtle.digest(
+                                          "SHA-256",
+                                          await res.arrayBuffer(),
+                                        ),
+                                      ).join(",");
+                                    };
+                                    const [a, b] = await Promise.all([
+                                      digest(imgs.before),
+                                      digest(imgs.after),
+                                    ]);
+                                    checkPhoto(
+                                      a === b
+                                        ? "Identical images. Request fresh evidence before approval."
+                                        : "Different image files. Confirm the location and cleanup visually.",
+                                    );
+                                  } catch {
+                                    checkPhoto(
+                                      "Comparison unavailable. Review both photos manually.",
+                                    );
+                                  }
+                                }
+                              })
+                            }
+                          >
+                            Review photographs
+                          </button>
+                        )}
+                        {comparison && (
+                          <small role="status">{comparison}</small>
+                        )}
+                        {Object.entries(photos).map(([k, v]) => (
+                          <div key={k}>
+                            {k}
+                            <img alt={k} src={v} referrerPolicy="no-referrer" />
+                          </div>
+                        ))}
+                        {c.history.map((h) => (
+                          <div className="event" key={h.at}>
+                            {h.status}
                             <small>
                               {stamp(h.at)} IST · {h.note}
                             </small>
-                          </span>
-                        </button>
-                      ))}
-                  </>
-                )}
-                {tab === "Report" && (
-                  <form
-                    className="stack"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const fd = new FormData(e.currentTarget);
-                      act(async () => {
-                        request.current ||= crypto.randomUUID();
-                        const res = await api<{ id: string }>("/complaints", {
-                          x: pos[0],
-                          y: pos[1],
-                          category: fd.get("category"),
-                          description,
-                          image,
-                          request: request.current,
-                          consent: fd.has("consent"),
-                        });
-                        request.current = "";
-                        G("");
-                        await refresh();
-                        select(res.id);
-                      });
-                    }}
-                  >
-                    <h2>Report an issue</h2>
-                    <small>
-                      Optional dictation may use your browser speech service.
-                    </small>
-                    <div className="row">
-                      {["en-IN", "hi-IN"].map((l) => (
-                        <button
-                          type="button"
-                          disabled={recording}
-                          key={l}
-                          className="outline"
-                          onClick={() => voice(l)}
-                        >
-                          {recording
-                            ? "Listening…"
-                            : l === "en-IN"
-                              ? "Dictate"
-                              : "हिंदी में बोलें"}
-                        </button>
-                      ))}
-                    </div>
-                    <label>
-                      Category
-                      <select name="category">
-                        {health?.categories.map((s) => (
-                          <option key={s}>{s}</option>
+                          </div>
                         ))}
-                      </select>
-                    </label>
-                    <label>
-                      Description
-                      <textarea
-                        required
-                        minLength={4}
-                        maxLength={1000}
-                        value={description}
-                        onChange={(e) => G(e.target.value)}
-                        placeholder="What needs attention?"
-                      />
-                    </label>
-                    {file()}
-                    <label>
-                      <input type="checkbox" name="consent" /> Allow Gemini to
-                      inspect this photo. Avoid faces and addresses.
-                    </label>
-                    <small>Optional · manual review if unavailable</small>
-                    <p>Tap the map to place the white pin or use GPS.</p>
-                    <div className="row">
-                      {["Longitude", "Latitude"].map((s, i) => (
-                        <label key={s}>
-                          {s}
-                          <input
-                            type="number"
-                            step="any"
-                            required
-                            value={+pos[i].toFixed(6)}
-                            onChange={(e) =>
-                              X(
-                                pos.map((v, j) =>
-                                  i === j ? +e.target.value : v,
-                                ),
-                              )
-                            }
-                          />
-                        </label>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      className="outline"
-                      onClick={() =>
-                        navigator.geolocation.getCurrentPosition(
-                          (p) => X([p.coords.longitude, p.coords.latitude]),
-                          () => E("Location unavailable · select on map"),
-                        )
-                      }
-                    >
-                      <LocateFixed />
-                      Use GPS
-                    </button>
-                    <button className="primary" disabled={busy}>
-                      Submit report
-                    </button>
-                  </form>
-                )}
-                {tab === "Cases" &&
-                  (c ? (
-                    <>
-                      <button onClick={() => select("")}>← All cases</button>
-                      <b>
-                        {c.id} · {c.status}
-                      </b>
-                      <h2>{c.category}</h2>
-                      <small>
-                        {c.ward} · {c.priority} priority{" "}
-                        {c.worker && " · " + c.worker + " / V" + c.vehicle}
-                      </small>
-                      <p>{c.description}</p>
-                      {c.duplicate && (
-                        <strong>
-                          Possible duplicate of {c.duplicate} · review together
-                        </strong>
-                      )}
-                      {c.assessment ? (
-                        <div className="panel">
-                          <b>Gemini · advisory</b>
-                          {Object.entries(JSON.parse(c.assessment)).map(
-                            ([k, v]) => (
-                              <p key={k}>
-                                {k} · {String(v)}
-                              </p>
-                            ),
-                          )}
-                        </div>
-                      ) : (
-                        <small>Manual classification · no AI assessment</small>
-                      )}
-                      {c.photos.length > 0 && (
-                        <button
-                          className="outline"
-                          onClick={() =>
-                            act(async () => {
-                              const imgs: Record<string, string> = {};
-                              for (const k of c.photos) {
-                                const record = (
-                                  await api<{ body?: string; url?: string }[]>(
-                                    "/media/" + id + "/" + k,
-                                  )
-                                )[0];
-                                if (record.body)
-                                  imgs[k] =
-                                    "data:image/jpeg;base64," + record.body;
-                                else if (
-                                  record.url?.startsWith(
-                                    process.env.NEXT_PUBLIC_SUPABASE_URL +
-                                      "/storage/v1/object/sign/nagar-evidence/",
-                                  )
-                                )
-                                  imgs[k] = record.url;
-                                else throw Error("Invalid evidence response");
-                              }
-                              J(imgs);
-                            })
-                          }
-                        >
-                          Review photographs
-                        </button>
-                      )}
-                      {Object.entries(photos).map(([k, v]) => (
-                        <div key={k}>
-                          {k}
-                          <img alt={k} src={v} referrerPolicy="no-referrer" />
-                        </div>
-                      ))}
-                      {c.history.map((h) => (
-                        <div className="event" key={h.at}>
-                          {h.status}
-                          <small>
-                            {stamp(h.at)} IST · {h.note}
-                          </small>
-                        </div>
-                      ))}
-                      {staff && c.status === "Verified" && (
-                        <>
+                        {staff && c.status === "Verified" && (
+                          <>
+                            <label>
+                              Worker
+                              <select
+                                value={worker || data.workers[0]?.id}
+                                onChange={(e) => U(e.target.value)}
+                              >
+                                {data.workers.map((w) => (
+                                  <option key={w.id}>{w.id}</option>
+                                ))}
+                              </select>
+                            </label>
+                            <label>
+                              Vehicle
+                              <select
+                                value={vehicle}
+                                onChange={(e) => V(+e.target.value)}
+                              >
+                                {data.vehicles
+                                  .filter((v) => v.available)
+                                  .map((v) => (
+                                    <option key={v.id}>{v.id}</option>
+                                  ))}
+                              </select>
+                            </label>
+                          </>
+                        )}
+                        {staff && c.status === "Under Review" && (
                           <label>
-                            Worker
+                            Inspection priority
                             <select
-                              value={worker || data.workers[0]?.id}
-                              onChange={(e) => U(e.target.value)}
+                              value={priority}
+                              onChange={(e) => Y(e.target.value)}
                             >
-                              {data.workers.map((w) => (
-                                <option key={w.id}>{w.id}</option>
+                              <option>Normal</option>
+                              <option>High</option>
+                            </select>
+                          </label>
+                        )}
+                        {role === "worker" &&
+                          c.status === "In Progress" &&
+                          file()}
+                        {(staff
+                          ? steps[c.status]
+                          : role === "worker"
+                            ? (
+                                {
+                                  Assigned: ["In Progress"],
+                                  "In Progress": ["Completed"],
+                                } as Record<string, string[]>
+                              )[c.status]
+                            : c.status === "Citizen Verification"
+                              ? ["Resolved", "Disputed"]
+                              : undefined
+                        )?.map((status, i) => (
+                          <div key={status}>
+                            {!i && (
+                              <textarea
+                                placeholder="Review note or reason"
+                                value={note}
+                                onChange={(e) => O(e.target.value)}
+                              />
+                            )}
+                            <button
+                              className={i ? "outline" : "primary"}
+                              disabled={busy}
+                              onClick={() =>
+                                act(async () => {
+                                  await api("/complaints/" + id + "/status", {
+                                    status,
+                                    note,
+                                    worker: worker || data.workers[0]?.id || "",
+                                    vehicle,
+                                    image,
+                                    priority,
+                                  });
+                                  await refresh();
+                                  select(id);
+                                  M(undefined);
+                                })
+                              }
+                            >
+                              {status}
+                            </button>
+                          </div>
+                        ))}
+                        <button onClick={() => window.print()}>
+                          <Printer />
+                          Print case / PDF
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <h2>
+                          {staff
+                            ? "Command center"
+                            : role === "worker"
+                              ? "My tasks"
+                              : "My reports"}
+                        </h2>
+                        <div className="metrics">
+                          {[
+                            [active.length, "Open"],
+                            [filtered.filter(overdue).length, "Over 24h"],
+                            [
+                              filtered.filter((x) => x.status === "Resolved")
+                                .length,
+                              "Resolved",
+                            ],
+                          ].map(([n, l]) => (
+                            <div key={l}>
+                              {n}
+                              <small>{l}</small>
+                            </div>
+                          ))}
+                        </div>
+                        <input
+                          placeholder="Find ward, text or ID"
+                          value={filters.search || ""}
+                          onChange={(e) =>
+                            Q({ ...filters, search: e.target.value })
+                          }
+                        />
+                        <div className="filters">
+                          {(
+                            ["ward", "category", "priority", "status"] as const
+                          ).map((k) => (
+                            <select
+                              aria-label={k}
+                              key={k}
+                              value={filters[k] || ""}
+                              onChange={(e) =>
+                                Q({ ...filters, [k]: e.target.value })
+                              }
+                            >
+                              <option value="">All · {k}</option>
+                              {Array.from(
+                                new Set(data.cases.map((x) => x[k])),
+                              ).map((s) => (
+                                <option key={s}>{s}</option>
                               ))}
                             </select>
-                          </label>
-                          <label>
-                            Vehicle
-                            <select
-                              value={vehicle}
-                              onChange={(e) => V(+e.target.value)}
-                            >
-                              {data.vehicles
-                                .filter((v) => v.available)
-                                .map((v) => (
-                                  <option key={v.id}>{v.id}</option>
-                                ))}
-                            </select>
-                          </label>
-                        </>
-                      )}
-                      {staff && c.status === "Under Review" && (
-                        <label>
-                          Inspection priority
-                          <select
-                            value={priority}
-                            onChange={(e) => Y(e.target.value)}
-                          >
-                            <option>Normal</option>
-                            <option>High</option>
-                          </select>
-                        </label>
-                      )}
-                      {role === "worker" &&
-                        c.status === "In Progress" &&
-                        file()}
-                      {(staff
-                        ? steps[c.status]
-                        : role === "worker"
-                          ? (
-                              {
-                                Assigned: ["In Progress"],
-                                "In Progress": ["Completed"],
-                              } as Record<string, string[]>
-                            )[c.status]
-                          : c.status === "Citizen Verification"
-                            ? ["Resolved", "Disputed"]
-                            : undefined
-                      )?.map((status, i) => (
-                        <div key={status}>
-                          {!i && (
-                            <textarea
-                              placeholder="Review note or reason"
-                              value={note}
-                              onChange={(e) => O(e.target.value)}
-                            />
-                          )}
+                          ))}
+                        </div>
+                        <div className="row">
+                          <input
+                            type="date"
+                            aria-label="Date"
+                            value={filters.date || ""}
+                            onChange={(e) =>
+                              Q({ ...filters, date: e.target.value })
+                            }
+                          />
+                          <button onClick={() => Q({})}>Reset</button>
+                          <button onClick={csv}>
+                            <Download />
+                            CSV
+                          </button>
+                        </div>
+                        {!filtered.length && (
+                          <p>No matching cases. Refresh for updates.</p>
+                        )}
+                        {filtered.map((x) => (
                           <button
-                            className={i ? "outline" : "primary"}
+                            className="case"
+                            key={x.id}
+                            onClick={() => select(x.id)}
+                          >
+                            <i
+                              className={x.priority === "High" ? "amber" : ""}
+                            />
+                            <span>
+                              {x.category}
+                              <small>
+                                {x.ward} · {x.id} · {stamp(x.created)}
+                              </small>
+                            </span>
+                            <b>{x.status}</b>
+                          </button>
+                        ))}
+                      </>
+                    ))}
+                  {["Simulate", "Route"].includes(tab) && (
+                    <>
+                      <b>
+                        SIMULATED · All active {staff ? "cases" : "assignments"}
+                      </b>
+                      <h2>{staff ? "Cascading risk" : "Collection route"}</h2>
+                      {staff && (
+                        <>
+                          <button
+                            className="outline"
                             disabled={busy}
                             onClick={() =>
                               act(async () => {
-                                await api("/complaints/" + id + "/status", {
-                                  status,
-                                  note,
-                                  worker: worker || data.workers[0]?.id || "",
-                                  vehicle,
-                                  image,
-                                  priority,
-                                });
-                                await refresh();
-                                select(id);
+                                const f = await api<{
+                                  temperature: number;
+                                  low: number;
+                                  high: number;
+                                  rain: number;
+                                  date: string;
+                                  at: number;
+                                }>("/weather");
+                                setForecast(f);
+                                S({ ...params, rain: Math.round(f.rain) });
                                 M(undefined);
                               })
                             }
                           >
-                            {status}
+                            Use today’s forecast
                           </button>
+                          {forecast && (
+                            <div className="weather">
+                              <b>Kanpur · {forecast.temperature}°C</b>
+                              <small>
+                                Low {forecast.low}° · High {forecast.high}° ·{" "}
+                                {forecast.rain} mm precipitation
+                              </small>
+                              <small>
+                                LIVE ·{" "}
+                                <a
+                                  href="https://open-meteo.com/"
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  Open-Meteo
+                                </a>{" "}
+                                · {forecast.date} · fetched {stamp(forecast.at)}{" "}
+                                IST
+                              </small>
+                            </div>
+                          )}
+                        </>
+                      )}
+                      {staff && (
+                        <div className="filters">
+                          {(Object.keys(params) as (keyof typeof params)[]).map(
+                            (k, i) => (
+                              <label key={k}>
+                                {labels[i]}
+                                <input
+                                  type="number"
+                                  value={params[k]}
+                                  onChange={(e) => {
+                                    S({ ...params, [k]: +e.target.value });
+                                    M(undefined);
+                                  }}
+                                />
+                              </label>
+                            ),
+                          )}
+                        </div>
+                      )}
+                      <button
+                        disabled={busy}
+                        className="primary"
+                        onClick={() =>
+                          act(async () => {
+                            M(
+                              await api(
+                                "/simulation/run",
+                                staff ? params : { rain: 0, closures: 0 },
+                              ),
+                            );
+                            A(true);
+                          })
+                        }
+                      >
+                        {staff ? "Run simulation" : "Optimize route"}
+                      </button>
+                      {sim && plan && (
+                        <>
+                          {staff && (
+                            <>
+                              <div className="row">
+                                {["Before", "After"].map((s, i) => (
+                                  <button
+                                    key={s}
+                                    className={after === !!i ? "on" : ""}
+                                    onClick={() => A(!!i)}
+                                  >
+                                    {s}
+                                  </button>
+                                ))}
+                              </div>
+                              {[
+                                ...Object.keys(plan.risk),
+                                "Closed roads",
+                                "Hospitals reachable / 2",
+                                "Exposure km²",
+                                "Travel km",
+                              ].map((k, i) => (
+                                <div className="between" key={k}>
+                                  {k}
+                                  <b>
+                                    {[sim.before, sim.after]
+                                      .map(
+                                        (p) =>
+                                          [
+                                            ...Object.values(p.risk),
+                                            p.closed.length,
+                                            p.hospitals,
+                                            p.area,
+                                            p.km,
+                                          ][i],
+                                      )
+                                      .join(" → ")}
+                                  </b>
+                                </div>
+                              ))}
+                              <p>{plan.action} · officer review required</p>
+                            </>
+                          )}
+                          <p>
+                            Baseline {plan.baseline ?? "unreachable"} km · Plan{" "}
+                            {plan.km} km · {plan.minutes} vehicle-min ·{" "}
+                            {(plan.km / 6).toFixed(1)} L at 6 km/L
+                          </p>
+                          {plan.routes.map((r) => (
+                            <div key={r.vehicle} className="panel">
+                              V{r.vehicle} · {r.minutes} min
+                              {r.stops.map((s) => (
+                                <button
+                                  onClick={() => {
+                                    V(r.vehicle);
+                                    select(s);
+                                  }}
+                                  key={s}
+                                >
+                                  {s} <ChevronRight />
+                                </button>
+                              ))}
+                            </div>
+                          ))}
+                          <p>Unserved · {plan.unserved.join(", ") || "None"}</p>
+                        </>
+                      )}
+                      <small>
+                        Heuristic scores /100 · synthetic roads and hospital
+                        nodes. No emergency guidance. Baseline visits all stops
+                        in submission order without constraints.
+                      </small>
+                    </>
+                  )}
+                  {tab === "Schedule" && (
+                    <>
+                      <h2>Collection schedule</h2>
+                      {data.schedules.map((s) => (
+                        <div key={s.ward} className="between">
+                          {s.ward}
+                          <b>{s.slot}</b>
                         </div>
                       ))}
-                      <button onClick={() => window.print()}>
-                        <Printer />
-                        Print case / PDF
-                      </button>
+                      <small>
+                        Fleet ·{" "}
+                        {data.vehicles.filter((v) => v.available).length}{" "}
+                        vehicles available
+                      </small>
                     </>
-                  ) : (
+                  )}
+                  {tab === "Insights" && (
                     <>
-                      <h2>
-                        {staff
-                          ? "Command center"
-                          : role === "worker"
-                            ? "My tasks"
-                            : "My reports"}
-                      </h2>
-                      <div className="metrics">
-                        {[
-                          [active.length, "Open"],
-                          [filtered.filter(overdue).length, "Over 24h"],
-                          [
-                            filtered.filter((x) => x.status === "Resolved")
-                              .length,
-                            "Resolved",
-                          ],
-                        ].map(([n, l]) => (
-                          <div key={l}>
-                            {n}
-                            <small>{l}</small>
+                      <h2>Ward cleanliness</h2>
+                      <small>
+                        NAGAR prototype · task completion 30%, resolution 25%,
+                        clear of waste 20%, unique 15%, free of dumping 10%.
+                        Case proxies only.
+                      </small>
+                      {[...data.scores]
+                        .sort((a, b) => (b.score ?? -1) - (a.score ?? -1))
+                        .map((s) => (
+                          <div className="panel" key={s.ward}>
+                            <div className="between">
+                              {s.ward}
+                              <b>{s.score ?? "Insufficient data"}</b>
+                            </div>
+                            <small>
+                              {s.metrics
+                                .map((x) => Math.round(x * 100) + "%")
+                                .join(" / ")}
+                            </small>
+                            <Trends
+                              rows={data.trend
+                                .filter((t) => t.ward === s.ward)
+                                .reverse()}
+                            />
                           </div>
                         ))}
-                      </div>
-                      <input
-                        placeholder="Find ward, text or ID"
-                        value={filters.search || ""}
-                        onChange={(e) =>
-                          Q({ ...filters, search: e.target.value })
-                        }
-                      />
-                      <div className="filters">
-                        {(
-                          ["ward", "category", "priority", "status"] as const
-                        ).map((k) => (
+                      <button onClick={() => window.print()}>
+                        <Printer />
+                        Print PDF
+                      </button>
+                    </>
+                  )}
+                  {tab === "Admin" && (
+                    <>
+                      <h2>Access control</h2>
+                      {data.people.map((p) => (
+                        <label key={p.id}>
+                          {p.id}
                           <select
-                            aria-label={k}
-                            key={k}
-                            value={filters[k] || ""}
-                            onChange={(e) =>
-                              Q({ ...filters, [k]: e.target.value })
-                            }
+                            disabled={p.id === data.user.id}
+                            value={p.role}
+                            onChange={(e) => {
+                              const r = e.target.value;
+                              if (confirm("Change access for " + p.id + "?"))
+                                act(async () => {
+                                  await api("/roles/" + p.id + "/" + r, {});
+                                  await refresh();
+                                });
+                            }}
                           >
-                            <option value="">All · {k}</option>
-                            {Array.from(
-                              new Set(data.cases.map((x) => x[k])),
-                            ).map((s) => (
-                              <option key={s}>{s}</option>
+                            {roles.map((r) => (
+                              <option key={r}>{r}</option>
                             ))}
                           </select>
-                        ))}
-                      </div>
-                      <div className="row">
-                        <input
-                          type="date"
-                          aria-label="Date"
-                          value={filters.date || ""}
-                          onChange={(e) =>
-                            Q({ ...filters, date: e.target.value })
-                          }
-                        />
-                        <button onClick={() => Q({})}>Reset</button>
-                        <button onClick={csv}>
-                          <Download />
-                          CSV
-                        </button>
-                      </div>
-                      {!filtered.length && (
-                        <p>No matching cases. Refresh for updates.</p>
-                      )}
-                      {filtered.map((x) => (
-                        <button
-                          className="case"
-                          key={x.id}
-                          onClick={() => select(x.id)}
-                        >
-                          <i className={x.priority === "High" ? "amber" : ""} />
-                          <span>
-                            {x.category}
-                            <small>
-                              {x.ward} · {x.id} · {stamp(x.created)}
-                            </small>
-                          </span>
-                          <b>{x.status}</b>
-                        </button>
+                        </label>
                       ))}
-                    </>
-                  ))}
-                {["Simulate", "Route"].includes(tab) && (
-                  <>
-                    <b>
-                      SIMULATED · All active {staff ? "cases" : "assignments"}
-                    </b>
-                    <h2>{staff ? "Cascading risk" : "Collection route"}</h2>
-                    {staff && (
-                      <>
+                      <h2>Fleet availability</h2>
+                      {data.vehicles.map((v) => (
                         <button
+                          key={v.id}
                           className="outline"
                           disabled={busy}
                           onClick={() =>
                             act(async () => {
-                              const f = await api<{
-                                temperature: number;
-                                low: number;
-                                high: number;
-                                rain: number;
-                                date: string;
-                                at: number;
-                              }>("/weather");
-                              setForecast(f);
-                              S({ ...params, rain: Math.round(f.rain) });
-                              M(undefined);
+                              await api(
+                                "/vehicles/" + v.id + "/" + !v.available,
+                                {},
+                              );
+                              await refresh();
                             })
                           }
                         >
-                          Use today’s forecast
+                          V{v.id} ·{" "}
+                          {v.available ? "Take offline" : "Return to service"}
                         </button>
-                        {forecast && (
-                          <div className="weather">
-                            <b>Kanpur · {forecast.temperature}°C</b>
-                            <small>
-                              Low {forecast.low}° · High {forecast.high}° ·{" "}
-                              {forecast.rain} mm precipitation
-                            </small>
-                            <small>
-                              LIVE ·{" "}
-                              <a
-                                href="https://open-meteo.com/"
-                                target="_blank"
-                                rel="noreferrer"
-                              >
-                                Open-Meteo
-                              </a>{" "}
-                              · {forecast.date} · fetched {stamp(forecast.at)}{" "}
-                              IST
-                            </small>
-                          </div>
-                        )}
-                      </>
-                    )}
-                    {staff && (
-                      <div className="filters">
-                        {(Object.keys(params) as (keyof typeof params)[]).map(
-                          (k, i) => (
-                            <label key={k}>
-                              {labels[i]}
-                              <input
-                                type="number"
-                                value={params[k]}
-                                onChange={(e) => {
-                                  S({ ...params, [k]: +e.target.value });
-                                  M(undefined);
-                                }}
-                              />
-                            </label>
-                          ),
-                        )}
-                      </div>
-                    )}
-                    <button
-                      disabled={busy}
-                      className="primary"
-                      onClick={() =>
-                        act(async () => {
-                          M(
-                            await api(
-                              "/simulation/run",
-                              staff ? params : { rain: 0, closures: 0 },
-                            ),
-                          );
-                          A(true);
-                        })
-                      }
-                    >
-                      {staff ? "Run simulation" : "Optimize route"}
-                    </button>
-                    {sim && plan && (
-                      <>
-                        {staff && (
-                          <>
-                            <div className="row">
-                              {["Before", "After"].map((s, i) => (
-                                <button
-                                  key={s}
-                                  className={after === !!i ? "on" : ""}
-                                  onClick={() => A(!!i)}
-                                >
-                                  {s}
-                                </button>
-                              ))}
-                            </div>
-                            {[
-                              ...Object.keys(plan.risk),
-                              "Closed roads",
-                              "Hospitals reachable / 2",
-                              "Exposure km²",
-                              "Travel km",
-                            ].map((k, i) => (
-                              <div className="between" key={k}>
-                                {k}
-                                <b>
-                                  {[sim.before, sim.after]
-                                    .map(
-                                      (p) =>
-                                        [
-                                          ...Object.values(p.risk),
-                                          p.closed.length,
-                                          p.hospitals,
-                                          p.area,
-                                          p.km,
-                                        ][i],
-                                    )
-                                    .join(" → ")}
-                                </b>
-                              </div>
-                            ))}
-                            <p>{plan.action} · officer review required</p>
-                          </>
-                        )}
-                        <p>
-                          Baseline {plan.baseline ?? "unreachable"} km · Plan{" "}
-                          {plan.km} km · {plan.minutes} vehicle-min ·{" "}
-                          {(plan.km / 6).toFixed(1)} L at 6 km/L
-                        </p>
-                        {plan.routes.map((r) => (
-                          <div key={r.vehicle} className="panel">
-                            V{r.vehicle} · {r.minutes} min
-                            {r.stops.map((s) => (
-                              <button
-                                onClick={() => {
-                                  V(r.vehicle);
-                                  select(s);
-                                }}
-                                key={s}
-                              >
-                                {s} <ChevronRight />
-                              </button>
-                            ))}
-                          </div>
-                        ))}
-                        <p>Unserved · {plan.unserved.join(", ") || "None"}</p>
-                      </>
-                    )}
-                    <small>
-                      Heuristic scores /100 · synthetic roads and hospital
-                      nodes. No emergency guidance. Baseline visits all stops in
-                      submission order without constraints.
-                    </small>
-                  </>
-                )}
-                {tab === "Schedule" && (
-                  <>
-                    <h2>Collection schedule</h2>
-                    {data.schedules.map((s) => (
-                      <div key={s.ward} className="between">
-                        {s.ward}
-                        <b>{s.slot}</b>
-                      </div>
-                    ))}
-                    <small>
-                      Fleet · {data.vehicles.filter((v) => v.available).length}{" "}
-                      vehicles available
-                    </small>
-                  </>
-                )}
-                {tab === "Insights" && (
-                  <>
-                    <h2>Ward cleanliness</h2>
-                    <small>
-                      NAGAR prototype · task completion 30%, resolution 25%,
-                      clear of waste 20%, unique 15%, free of dumping 10%. Case
-                      proxies only.
-                    </small>
-                    {[...data.scores]
-                      .sort((a, b) => (b.score ?? -1) - (a.score ?? -1))
-                      .map((s) => (
-                        <div className="panel" key={s.ward}>
-                          <div className="between">
-                            {s.ward}
-                            <b>{s.score ?? "Insufficient data"}</b>
-                          </div>
-                          <small>
-                            {s.metrics
-                              .map((x) => Math.round(x * 100) + "%")
-                              .join(" / ")}
-                          </small>
-                          <Trends
-                            rows={data.trend
-                              .filter((t) => t.ward === s.ward)
-                              .reverse()}
-                          />
-                        </div>
                       ))}
-                    <button onClick={() => window.print()}>
-                      <Printer />
-                      Print PDF
-                    </button>
-                  </>
-                )}
-                {tab === "Admin" && (
-                  <>
-                    <h2>Access control</h2>
-                    {data.people.map((p) => (
-                      <label key={p.id}>
-                        {p.id}
-                        <select
-                          disabled={p.id === data.user.id}
-                          value={p.role}
-                          onChange={(e) => {
-                            const r = e.target.value;
-                            if (confirm("Change access for " + p.id + "?"))
-                              act(async () => {
-                                await api("/roles/" + p.id + "/" + r, {});
-                                await refresh();
-                              });
-                          }}
-                        >
-                          {roles.map((r) => (
-                            <option key={r}>{r}</option>
-                          ))}
-                        </select>
-                      </label>
-                    ))}
-                    <h2>Fleet availability</h2>
-                    {data.vehicles.map((v) => (
-                      <button
-                        key={v.id}
-                        className="outline"
-                        disabled={busy}
-                        onClick={() =>
-                          act(async () => {
-                            await api(
-                              "/vehicles/" + v.id + "/" + !v.available,
-                              {},
-                            );
-                            await refresh();
-                          })
-                        }
-                      >
-                        V{v.id} ·{" "}
-                        {v.available ? "Take offline" : "Return to service"}
-                      </button>
-                    ))}
-                    <h2>Audit log</h2>
-                    {data.audit.map((a) => (
-                      <small key={a.at}>
-                        {stamp(a.at)} · {a.actor} · {a.event}
-                      </small>
-                    ))}
-                  </>
-                )}
-              </aside>
-            )}
-          </section>
+                      <h2>Audit log</h2>
+                      {data.audit.map((a) => (
+                        <small key={a.at}>
+                          {stamp(a.at)} · {a.actor} · {a.event}
+                        </small>
+                      ))}
+                    </>
+                  )}
+                </aside>
+              )}
+            </section>
+          )}
         </>
       )}
     </main>

@@ -1,4 +1,5 @@
 import "./style.css";
+import "./nexus.css";
 export const metadata = {
   title: "Nagar Nexus AI · Kanpur",
   description: "Civic intelligence for Kanpur",

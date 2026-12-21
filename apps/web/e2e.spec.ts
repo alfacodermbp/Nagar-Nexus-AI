@@ -18,12 +18,55 @@ test("Kanpur response loop", async ({ page }) => {
     });
   };
   await page.getByLabel("Layers").waitFor();
+  await page.getByLabel("Rainfall", { exact: true }).fill("0");
+  await page.getByText("0 road closures", { exact: true }).waitFor();
+  await page.getByLabel("Rainfall", { exact: true }).fill("65");
+  await page.getByText("29 road closures", { exact: true }).waitFor();
   await shot("kanpur");
   await page.setViewportSize({ width: 390, height: 844 });
   await shot("mobile");
   expect(
     await page.evaluate(() => document.body.scrollWidth),
   ).toBeLessThanOrEqual(390);
+  for (const [width, height] of [
+    [768, 1024],
+    [1280, 800],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    expect(
+      await page.evaluate(() => document.body.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await shot("storm-" + width);
+  }
+  await click("Launch Live Demo");
+  await click("Continue");
+  await click("2 / officer");
+  await click("Continue");
+  await click("FutureLab");
+  await click("Compare plans");
+  await page
+    .getByText("Equity", { exact: true })
+    .first()
+    .waitFor({ state: "attached" });
+  await click("Compare");
+  await shot("lab");
+  await click("CityGraph");
+  await click("Build CityGraph");
+  await page
+    .getByText(/synthetic Kanpur grid/)
+    .first()
+    .waitFor();
+  await click("Pulse");
+  await click("Find hotspots");
+  await page
+    .getByText(/synthetic Kanpur grid/)
+    .first()
+    .waitFor();
+  await click("Replay");
+  await page.getByLabel("Event filter").waitFor();
+  await click("End guide");
+  await page.setViewportSize({ width: 390, height: 844 });
   const login = async (n: string) => {
     await click(n);
     await click("Continue");
@@ -32,8 +75,8 @@ test("Kanpur response loop", async ({ page }) => {
   if (process.env.NAGAR_LIVE_TESTS === "1") {
     await click("Citizen portal");
     await click("Use Supabase email");
-    await expect(page.getByLabel("Email", {exact:true})).toHaveValue("");
-    await expect(page.getByLabel("Password", {exact:true})).toHaveValue("");
+    await expect(page.getByLabel("Email", { exact: true })).toHaveValue("");
+    await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
     await click("Return to demo");
     await click("Close");
   }
@@ -108,6 +151,7 @@ test("Kanpur response loop", async ({ page }) => {
   await page.locator("aside b").filter({ hasText: "Resolved" }).waitFor();
   await click("Review photographs");
   await page.getByAltText("after").waitFor();
+  await page.getByText(/Different image files|Identical images/).waitFor();
   await shot("resolved");
   await click("Sign out");
   await login("Command center");

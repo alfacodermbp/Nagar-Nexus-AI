@@ -1,0 +1,220 @@
+main:not(.light) {
+  --bg: #091723;
+  --panel: #112635;
+  --line: #264353;
+  --muted: #adc2ce;
+  --accent: #ffb895;
+  --mint: #78e2cb;
+}
+.light {
+  --mint: #066c64;
+}
+.storm {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  align-items: center;
+  gap: 4vw;
+  padding: 5vw;
+  min-height: calc(100svh - 80px);
+}
+.storm h1 {
+  font-size: clamp(54px, 6.2vw, 122px);
+  line-height: 0.99;
+  letter-spacing: -0.064em;
+}
+.storm em {
+  font-style: italic;
+  font-family: Georgia, serif;
+  font-weight: 400;
+  color: var(--mint);
+  letter-spacing: -0.065em;
+}
+.storm p {
+  font-size: clamp(17px, 1.4vw, 22px);
+  color: var(--muted);
+  max-width: 42ch;
+  margin-bottom: 32px;
+}
+.storm .primary {
+  padding: 16px 24px;
+  gap: 30px;
+  margin-bottom: 16px;
+}
+.atlas {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 22px 60px #0002;
+}
+.atlas .between,
+.atlas label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  font-weight: 600;
+}
+.atlas strong,
+.atlas small,
+.mapBar small {
+  color: var(--mint);
+}
+.atlas input {
+  width: 100%;
+  accent-color: var(--accent);
+  padding: 0;
+  margin-top: 14px;
+}
+.scene {
+  height: clamp(350px, 54vh, 780px);
+  position: relative;
+}
+.scene .heroMap {
+  inset: 0;
+  z-index: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 1;
+}
+.scene .heroMap:after {
+  display: none;
+}
+.guide,
+.mapBar,
+.sequencer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--panel);
+  flex-wrap: wrap;
+}
+nav.row {
+  gap: 3px;
+}
+.workspace {
+  flex-direction: row;
+  height: calc(100dvh - 150px);
+}
+.canvasArea,
+.maps,
+.maps > div {
+  display: flex;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.canvasArea {
+  flex-direction: column;
+}
+.maps > div > span {
+  position: absolute;
+  left: 14px;
+  top: 16px;
+  z-index: 1;
+  background: #081521dd;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+.mapBar small {
+  margin-right: auto;
+}
+.lab summary {
+  cursor: pointer;
+  color: var(--mint);
+  padding: 8px 0;
+}
+.lab .filters {
+  grid-template-columns: 1fr 1fr;
+}
+.lab label {
+  font-size: 13px;
+}
+.lab table {
+  width: 100%;
+  font-size: 13px;
+  text-align: right;
+}
+.lab td,
+.lab th {
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.lab td:first-child,
+.lab th:first-child {
+  text-align: left;
+}
+.tableWrap {
+  overflow: auto;
+}
+@media (max-width: 960px) {
+  .storm {
+    grid-template-columns: 1fr;
+    padding: 30px 5%;
+    gap: 28px;
+  }
+  .storm h1 {
+    font-size: clamp(46px, 11vw, 76px);
+    margin: 16px 0;
+  }
+  .storm p {
+    margin-bottom: 18px;
+  }
+  .scene {
+    height: 320px;
+  }
+  .storm .row {
+    gap: 2px;
+  }
+  .storm .row button {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .workspace {
+    height: auto;
+    flex-direction: column;
+  }
+  .workspace .twin {
+    min-height: 36dvh;
+    flex: auto;
+  }
+  .workspace aside {
+    width: 100%;
+    overflow: visible;
+  }
+  .maps.double {
+    flex-direction: column;
+  }
+  nav.row {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+@media print {
+  .workspace {
+    height: auto;
+  }
+}
+
+@media (max-width: 740px) {
+  .atlas {
+    display: flex;
+    flex-direction: column;
+  }
+  .atlas label {
+    order: -1;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .atlas .between {
+    padding: 10px 16px;
+  }
+  .scene .maptag {
+    font-size: 11px;
+  }
+}
