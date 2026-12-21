@@ -1,6 +1,6 @@
 import os, sqlite3, time, secrets, hashlib, json, math, difflib, threading
 from pathlib import Path
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from contextvars import ContextVar
 from uuid import UUID
 import re
@@ -25,7 +25,7 @@ from futurelab import compare
 import kanpur
 import alerts
 from copilot import Ask, answer
-from vision import analyze, photo
+from vision import analyze, photo, voice_draft
 import evidence
 
 root = Path(__file__).resolve().parent
@@ -289,10 +289,9 @@ async def guard(req: Request, call):
     if hits[key] > 180:
         return JSONResponse({"detail": "Slow down"}, 429)
     if req.method == "POST":
-        if (
-            "content-length" not in req.headers
-            or int(req.headers.get("content-length", "0")) > 4700000
-        ):
+        if "content-length" not in req.headers or int(
+            req.headers.get("content-length", "0")
+        ) > (17000000 if req.url.path == "/api/v1/complaints" else 4700000):
             return JSONResponse({"detail": "Upload limit 3 MB"}, 413)
     # JWT shape selects an isolated data store. Supabase authenticates every such request.
     scope = req.headers.get("x-nagar-trial", "")
@@ -557,7 +556,25 @@ def media(cid: str, kind: str, u=User):
         return [{"url": evidence.signed(records[0]["body"]), "expiresIn": evidence.TTL}]
 
 
+class VoiceRequest(BaseModel):
+    text: str = Field("", max_length=1000)
+    audio: str = Field("", max_length=4200000)
+    consent: bool = False
+
+
+@api.post("/voice")
+def voice(b: VoiceRequest, u=User):
+    check(u["role"] == "citizen")
+    check(
+        b.consent and bool(b.audio) != bool(b.text.strip()),
+        "Choose a voice source and allow AI analysis",
+        422,
+    )
+    return voice_draft(b.text, b.audio, cats)
+
+
 class Report(BaseModel):
+    images: list[str] = Field(default_factory=list, max_length=4)
     x: float = Field(ge=80.26, le=80.40)
     y: float = Field(ge=26.425, le=26.535)
     category: str
@@ -580,17 +597,31 @@ def submit(b: Report, u=User):
         )
         if existing:
             return existing[0]
-    img, fp = photo(b.image)
-    assessment = analyze(img) if b.consent else None
+    originals = ([b.image] if b.image else []) + b.images
+    check(
+        len(originals) <= 4 and all(0 < len(x) <= 4133400 for x in originals),
+        "Attach up to four photos of 3 MB each",
+        422,
+    )
+    processed = [photo(x) for x in originals]
+    fp = processed[0][1] if processed else None
+    images = [x for x, _ in processed]
+    assessment = analyze(images) if b.consent and images else None
     cid = "KN-" + secrets.token_hex(4).upper()
-    with evidence_write(cid, "before", img, name) as stored, db() as q:
+    with ExitStack() as stack:
+        stored = {
+            kind: stack.enter_context(evidence_write(cid, kind, img, name))
+            for kind, img in zip(["before", "before2", "before3", "before4"], images)
+        }
+        q = stack.enter_context(db())
         existing = q(
             "select id from complaints where owner=? and request=?", name, b.request
         )
         if existing:
             if stored and not local_data():
-                evidence.remove(stored)
-                q("delete from evidence_permits where object_name=?", stored)
+                for path in stored.values():
+                    evidence.remove(path)
+                    q("delete from evidence_permits where object_name=?", path)
             return existing[0]
         dup = next(
             (
@@ -628,8 +659,8 @@ def submit(b: Report, u=User):
             dup,
             b.request,
         )
-        if stored:
-            link_media(q, cid, "before", stored)
+        for kind, path in stored.items():
+            link_media(q, cid, kind, path)
         history(q, cid, "Submitted", name)
         return dict(id=cid)
 

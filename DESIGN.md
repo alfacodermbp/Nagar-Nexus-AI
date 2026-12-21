@@ -16,3 +16,11 @@ The previous oversized slogan obscured the map and the long simulation form push
 4. A quiet paper estimate makes commitments legible. Orvo explores studio, editorial and technical directions separately.
 5. Segoe UI bold over ivory with indigo selected states for pricing. Orvo uses lavender rings, coral editorial type or a lime wireframe, all drawn in code.
 6. Update totals instantly and mark selected controls. Orvo is a design picker with illustrative controls.
+
+## Judge walkthrough
+1. Judges at 1440px and residents on 390px phones need to understand the problem and test one case.
+2. Lead with the storm scenario and the guided demo. Keep source notes and roles one jump away.
+3. Retain the geographic split and add a four-step illustrated workflow.
+4. Use a light civic desk with a graphite map and distinct coral warnings.
+5. Fog gray, warm peach and deep teal with Georgia and Segoe UI. Use live OSM geometry and Lucide icons.
+6. Surface listening, analysis, GPS, consent and error states inline. Keep auto-submit explicit and scoped to voice.

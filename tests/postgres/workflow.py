@@ -106,6 +106,7 @@ with (
             category="Road litter",
             description="Test report",
             image=photo,
+            images=[photo, photo, photo],
             request="test-postgres",
         ),
     )["id"]
@@ -130,8 +131,8 @@ with (
                 image=photo if status == "Completed" else None,
             ),
         )
-    assert len(objects) == 2
-    for kind in ["before", "after"]:
+    assert len(objects) == 5
+    for kind in ["before", "before2", "before3", "before4", "after"]:
         assert call("citizen", "media/" + cid + "/" + kind)[0]["expiresIn"] == 60
     assert call("admin", "complaints")["cases"][0]["status"] == "Resolved"
 print("PostgreSQL and API workflow passed with simulated Auth and Storage HTTP")

@@ -1,29 +1,61 @@
-# NAGAR NEXUS AI
-**Predict. Protect. Transform.** · Hack Uttar Pradesh 2026 · PS 04
+<div align="center">
+<img src="apps/web/public/mark.svg" width="64" alt="Nagar Nexus">
 
-Kanpur sanitation teams can follow an issue from a citizen's photograph to an approved collection task and a verified cleanup. The same unresolved cases affect a road-network simulation. Officers can ask which routes and hospital connections might recover if drains were cleared before rain.
+# Nagar Nexus AI
 
-[Three-minute demo](docs/DEMO_SCRIPT.md) · [Implementation status](IMPLEMENTATION_STATUS.md) · [Security](SECURITY.md) · [Data](datasets/README.md)
+**Which drain should Kanpur clear before the next storm?**
 
-![Kanpur interface](docs/kanpur.png)
+Hack Uttar Pradesh · PS 04 · Sanitation and road access
 
-## From a missed pickup to a dispatch decision
+[Try the demo](#try-the-demo) · [Run locally](#run-on-windows) · [Free API setup](docs/API_SETUP.md) · [Deployment](docs/DEPLOYMENT.md) · [Data sources](docs/DATA_PROVENANCE.md)
+</div>
 
-CityGraph links incidents to drains, roads and facilities. FutureLab compares no action, three greedy dispatch orders and two budget-constrained CP-SAT plans. The optimizer maximizes weighted service benefit subject to crew, shift, stop and cash limits. Optional per-ward service floors expose infeasible targets. In the [seeded benchmark](docs/BENCHMARKS.md), six jobs cost ₹2,532 versus ₹2,716 oldest-first. Risk is simulated.
+![Kanpur rainfall scenario and report entry points](docs/review/page-1440x900.png)
 
-```mermaid
+A missed pickup can leave waste in a drain. During heavy rain, a blocked drain can interrupt access to a hospital. Nagar Nexus connects the report, the crew assignment and the cleanup evidence so a city team can compare the consequences of acting now or waiting.
+
+## Try the demo
+
+[Run locally](#run-on-windows), open [the app](http://127.0.0.1:3000) and select **Launch demo**. Use sample photos. The guide lets you switch roles without creating accounts.
+
+1. **Citizen** — Open Report and describe a blocked drain. Add up to four photos, check the pin and submit. Copy the case ID.
+2. **Officer** — Verify the report in Cases. Explore CityGraph and compare interventions in FutureLab. Change rainfall and budget, then assign a crew.
+3. **Worker** — Start the job and attach a different cleanup photo. Try disconnecting, completing the job and reconnecting in the same tab.
+4. **Officer and citizen** — Review the evidence, confirm resolution and inspect the event trail in Replay.
+
+~~~mermaid
 flowchart LR
-  UI[Next.js] --> API[FastAPI]
-  API --> G[CityGraph and FutureLab]
-  API --> D[Trial SQLite]
-  API --> S[Supabase Auth, PostGIS and private evidence]
-  API --> P[Gemini and Open-Meteo]
-  UI --> M[Optional Mapbox]
-```
+  A[Voice, text or photos] --> B[Citizen report]
+  B --> C[Officer verification]
+  C --> D[Compare dispatch plans]
+  D --> E[Assign a worker]
+  E --> F[Cleanup evidence]
+  F --> G[Review and resolution]
+  G -->|Reopen| C
+~~~
 
-[Architecture](docs/ARCHITECTURE.md) · [Model](docs/ALGORITHMS.md) · [Sources](docs/DATA_PROVENANCE.md) · [Free API setup](docs/API_SETUP.md) · [Deployment](docs/DEPLOYMENT.md) · [Before](docs/before/kanpur.png) · [Mobile](docs/mobile.png)
+## What makes it different
 
-![Intervention comparison](docs/lab.png)
+| Compare interventions | Follow the work |
+| --- | --- |
+| ![FutureLab plan comparison](docs/lab.png) | ![Officer command center](docs/command.png) |
+| Compare six strategies under crew, budget and shift limits. | Inspect a case, assign responsibility and check the outcome. |
+
+In the [seeded benchmark](docs/BENCHMARKS.md), both plans covered six jobs. Oldest-first cost ₹2,716 and traveled 48.52 km. The optimized plan cost ₹2,532 and traveled 41.20 km. These are simulation results. The Kanpur map uses real geography, while closures, service impacts and demo cases are modeled. This project does not dispatch municipal crews.
+
+### Speak a report
+
+With [Gemini configured](docs/API_SETUP.md), allow AI analysis, confirm the issue pin and enable **Auto-submit** if desired. Speak in Hindi or English using a supported browser, or upload an MP3 or WAV up to 3 MB. An unclear recording stays in review. You can always type a report.
+
+Browser dictation uses the browser's speech service. Uploaded audio goes to Gemini for classification and is omitted from the case record. With consent, Gemini assesses the attached photos together. Keep faces and personal details out of evidence.
+
+<p align="center">
+<img src="docs/voice.png" width="30%" alt="Citizen report with two sample attachments">
+<img src="docs/worker.png" width="30%" alt="Field worker view">
+<img src="docs/resolved.png" width="30%" alt="Cleanup review">
+</p>
+
+[Three-minute walkthrough](docs/DEMO_SCRIPT.md) · [Architecture](docs/ARCHITECTURE.md) · [Algorithms](docs/ALGORITHMS.md) · [Security](SECURITY.md) · [Implementation status](IMPLEMENTATION_STATUS.md)
 
 ## Run on Windows
 
@@ -105,7 +137,7 @@ npm.cmd run build
 npm.cmd test
 ~~~
 
-Chrome tests launch isolated servers on 3021 and 8021, disable Gemini, save a separate ignored database and regenerate screenshots using staged UI captures as test photos. Keep the default API base for this run. Twelve backend tests and two browser scenarios passed locally. One Chrome navigation took 242 ms on loopback. This single observation is not a Lighthouse score. See [status](IMPLEMENTATION_STATUS.md) for unverified paths and remaining work.
+Chrome tests launch isolated servers on 3021 and 8021, disable Gemini, save a separate ignored database and regenerate screenshots using staged UI captures as test photos. Keep the default API base for this run. The voice scenario simulates speech recognition and model responses to exercise the consent and review controls. See [status](IMPLEMENTATION_STATUS.md) for unverified paths and remaining work.
 
 [Mobile](docs/mobile.png) · [Command](docs/command.png) · [Simulation](docs/scenario.png) · [Worker](docs/worker.png) · [Evidence](docs/resolved.png) · [Insights](docs/insights.png) · [Admin](docs/admin.png)
 

@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { Fleet, Street, Share, River, type Road } from "./field";
 import type { Position } from "./twin";
 import FieldPack from "./pack";
+import Report from "./report";
 import Copilot, { type Reply } from "./assistant";
 import { outbox, type Pending } from "./outbox";
 import dynamic from "next/dynamic";
@@ -15,7 +16,10 @@ import {
   CloudRain,
   LogOut,
   RefreshCw,
-  LocateFixed,
+  Mic,
+  Network,
+  Truck,
+  CheckCircle2,
   ChevronRight,
   PanelLeft,
   Download,
@@ -58,56 +62,134 @@ function Landing({
     };
   }, [rain]);
   return (
-    <section className="storm">
-      <article>
-        <div className="eyebrow">
-          <CloudRain /> KANPUR / STORM DESK
+    <>
+      <section className="storm">
+        <article>
+          <div className="eyebrow">
+            <CloudRain /> KANPUR / CIVIC OPERATIONS
+          </div>
+          <h1>
+            One missed pickup.
+            <br />
+            <em>What follows?</em>
+          </h1>
+          <p>
+            Uncollected waste can block drains and cut off roads. Nagar Nexus
+            connects citizen reports to crew assignments, so Kanpur teams can
+            plan before rain and verify each cleanup.
+          </p>
+          {demo && (
+            <button className="primary" onClick={demo}>
+              Launch demo <ArrowRight />
+            </button>
+          )}
+          <div className="row">
+            <button className="outline" onClick={() => go("citizen")}>
+              Citizen portal <ArrowUpRight />
+            </button>
+            <button onClick={() => go("officer")}>
+              Command center <ArrowUpRight />
+            </button>
+          </div>
+        </article>
+        <div className="atlas">
+          <div className="between">
+            Kanpur simulation <small>Coral lines mark closures</small>
+          </div>
+          <div className="scene">
+            <Twin hero plan={plan} />
+          </div>
+          <label>
+            Rainfall / {rain} mm{" "}
+            <strong>
+              {plan ? plan.closed.length + " road closures" : "Awaiting API"}
+            </strong>
+            <input
+              aria-label="Rainfall"
+              type="range"
+              max="150"
+              value={rain}
+              onChange={(e) => set(+e.target.value)}
+            />
+          </label>
         </div>
-        <h1>
-          One missed pickup.
-          <br />
-          <em>What follows?</em>
-        </h1>
-        <p>
-          Trace the path from uncollected waste to blocked drains and flooded
-          roads. Test a response before the rain arrives.
-        </p>
+      </section>
+      <section id="workflow" className="workflow">
+        <div className="eyebrow">HOW IT WORKS / 3-MINUTE TOUR</div>
+        <h2>Follow one report to resolution.</h2>
+        <div className="steps">
+          {[
+            {
+              icon: Mic,
+              label: "Report",
+              title: "Citizen",
+              text: "Speak in Hindi or English, confirm the pin and add photos. AI suggests a category.",
+            },
+            {
+              icon: Network,
+              label: "Prioritize",
+              title: "Officer",
+              text: "Verify the issue. Compare cost, coverage and road access in FutureLab before assigning a crew.",
+            },
+            {
+              icon: Truck,
+              label: "Clean up",
+              title: "Worker",
+              text: "Find a street route, record progress offline and attach a cleanup photo.",
+            },
+            {
+              icon: CheckCircle2,
+              label: "Verify",
+              title: "Officer + citizen",
+              text: "Review both sets of photos. The citizen confirms the fix or asks for another look.",
+            },
+          ].map(({ icon: Icon, label, title, text }, i) => (
+            <article key={label}>
+              <div className="between">
+                <Icon />
+                <small>
+                  0{i + 1} / {title}
+                </small>
+              </div>
+              <h3>{label}</h3>
+              <p>{text}</p>
+            </article>
+          ))}
+        </div>
         {demo && (
-          <button className="primary" onClick={demo}>
-            Launch Live Demo <ArrowRight />
-          </button>
+          <div className="tour">
+            <div>
+              <strong>Try the full workflow</strong>
+              <small>
+                Use Continue on the prefilled accounts. Switch roles in the
+                guide bar. Only use sample photos.
+              </small>
+            </div>
+            <button className="primary" onClick={demo}>
+              Start guided tour <ArrowRight />
+            </button>
+          </div>
         )}
-        <div className="row">
-          <button className="outline" onClick={() => go("citizen")}>
-            Citizen portal <ArrowUpRight />
-          </button>
-          <button onClick={() => go("officer")}>
-            Command center <ArrowUpRight />
-          </button>
+        <div id="sources">
+          <h3>What the map shows</h3>
+          <p>
+            Street routes use OpenStreetMap. Historical DataMeet wards cover
+            part of Kanpur. The rainfall slider changes a simulated grid. Its
+            red lines are hypothetical closures. They do not indicate current
+            road conditions.
+          </p>
+          <div className="row">
+            <a href="https://www.openstreetmap.org/copyright">
+              OpenStreetMap ↗
+            </a>
+            <a href="https://github.com/datameet/Municipal_Spatial_Data/tree/master/Kanpur">
+              DataMeet ↗
+            </a>
+            <a href="https://open-meteo.com/en/docs/flood-api">Open-Meteo ↗</a>
+          </div>
         </div>
-      </article>
-      <div className="atlas">
-        <div className="between">
-          Kanpur / grid model <small>SIMULATION</small>
-        </div>
-        <div className="scene">
-          <Twin hero plan={plan} />
-        </div>
-        <label>
-          Rainfall / {rain} mm{" "}
-          <strong>
-            {plan ? plan.closed.length + " road closures" : "Awaiting API"}
-          </strong>
-          <input
-            aria-label="Rainfall"
-            type="range"
-            max="150"
-            value={rain}
-            onChange={(e) => set(+e.target.value)}
-          />
-        </label>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 
@@ -239,7 +321,7 @@ export default function Page() {
   const [comparison, checkPhoto] = useState("");
   const trial = useRef(""),
     [judge, guide] = useState(false);
-  const [light, theme] = useState(false),
+  const [light, theme] = useState(true),
     [health, config] = useState<{
       demo: boolean;
       supabase: boolean;
@@ -267,10 +349,8 @@ export default function Page() {
     [after, A] = useState(true),
     [worker, U] = useState(""),
     [vehicle, V] = useState(1),
-    [priority, Y] = useState("Normal"),
-    [description, G] = useState("");
-  const token = useRef(""),
-    request = useRef("");
+    [priority, Y] = useState("Normal");
+  const token = useRef("");
   const sessionAuth = useRef<
     import("@supabase/supabase-js").SupabaseClient["auth"] | null
   >(null);
@@ -346,6 +426,7 @@ export default function Page() {
   function select(s: string) {
     draw(undefined);
     start(undefined);
+    U("");
     I(s);
     J({});
     checkPhoto("");
@@ -363,34 +444,6 @@ export default function Page() {
     rain: number;
     date: string;
   }>();
-  const [recording, listen] = useState(false);
-  function voice(lang: string) {
-    type Dictation = {
-      lang: string;
-      start: () => void;
-      onresult: (e: { results: { transcript: string }[][] }) => void;
-      onerror: () => void;
-      onend: () => void;
-    };
-    const browser = window as unknown as {
-      SpeechRecognition?: new () => Dictation;
-      webkitSpeechRecognition?: new () => Dictation;
-    };
-    const Speech = browser.SpeechRecognition || browser.webkitSpeechRecognition;
-    if (!Speech) return E("Voice unavailable. Type your report instead.");
-    const r = new Speech();
-    r.lang = lang;
-    const session = token.current;
-    r.onresult = (e) => {
-      if (token.current === session)
-        G((d) => (d + " " + e.results[0][0].transcript).trim().slice(0, 1000));
-    };
-    r.onerror = () =>
-      E("Could not transcribe speech. Type your report instead.");
-    r.onend = () => listen(false);
-    listen(true);
-    r.start();
-  }
   function exit() {
     if (busy) return;
     queued([]);
@@ -407,10 +460,9 @@ export default function Page() {
     select("");
     M(undefined);
     Q({});
-    G("");
+
     E("");
     U("");
-    request.current = "";
   }
   const role = data?.user.role,
     staff = role === "officer" || role === "admin";
@@ -488,10 +540,22 @@ export default function Page() {
   return (
     <main className={light ? "light" : ""}>
       <header>
-        <button className="brand" onClick={exit}>
+        <button
+          className="brand"
+          onClick={() => {
+            if (!data) window.scrollTo(0, 0);
+            else select("");
+          }}
+        >
           <img alt="" src="/mark.svg" />
           NAGAR NEXUS <b>AI</b>
         </button>
+        {!data && (
+          <div className="overviewLinks">
+            <a href="#workflow">How it works</a>
+            <a href="#sources">Map data</a>
+          </div>
+        )}
         <div className="row">
           <span className="city">
             <MapPin size={16} /> Kanpur, UP
@@ -501,7 +565,9 @@ export default function Page() {
           </button>
           {data ? (
             <>
-              <span>{data.user.id}</span>
+              <span className="identity" title={data.user.id}>
+                {data.user.id}
+              </span>
               <button aria-label="Sign out" onClick={exit}>
                 <LogOut />
               </button>
@@ -901,114 +967,18 @@ export default function Page() {
                         ))}
                     </>
                   )}
-                  {tab === "Report" && (
-                    <form
-                      className="stack"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        const fd = new FormData(e.currentTarget);
-                        act(async () => {
-                          request.current ||= crypto.randomUUID();
-                          const res = await api<{ id: string }>("/complaints", {
-                            x: pos[0],
-                            y: pos[1],
-                            category: fd.get("category"),
-                            description,
-                            image,
-                            request: request.current,
-                            consent: fd.has("consent"),
-                          });
-                          request.current = "";
-                          G("");
-                          await refresh();
-                          select(res.id);
-                        });
+                  {tab === "Report" && role === "citizen" && (
+                    <Report
+                      api={api}
+                      done={async (id) => {
+                        await refresh();
+                        select(id);
                       }}
-                    >
-                      <h2>Report an issue</h2>
-                      <small>
-                        Optional dictation may use your browser speech service.
-                      </small>
-                      <div className="row">
-                        {["en-IN", "hi-IN"].map((l) => (
-                          <button
-                            type="button"
-                            disabled={recording}
-                            key={l}
-                            className="outline"
-                            onClick={() => voice(l)}
-                          >
-                            {recording
-                              ? "Listening…"
-                              : l === "en-IN"
-                                ? "Dictate"
-                                : "हिंदी में बोलें"}
-                          </button>
-                        ))}
-                      </div>
-                      <label>
-                        Category
-                        <select name="category">
-                          {health?.categories.map((s) => (
-                            <option key={s}>{s}</option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>
-                        Description
-                        <textarea
-                          required
-                          minLength={4}
-                          maxLength={1000}
-                          value={description}
-                          onChange={(e) => G(e.target.value)}
-                          placeholder="What needs attention?"
-                        />
-                      </label>
-                      {file()}
-                      <label>
-                        <input type="checkbox" name="consent" /> Allow Gemini to
-                        inspect this photo. Avoid faces and addresses.
-                      </label>
-                      <small>Optional · manual review if unavailable</small>
-                      <p>Tap the map to place the white pin or use GPS.</p>
-                      <div className="row">
-                        {["Longitude", "Latitude"].map((s, i) => (
-                          <label key={s}>
-                            {s}
-                            <input
-                              type="number"
-                              step="any"
-                              required
-                              value={+pos[i].toFixed(6)}
-                              onChange={(e) =>
-                                X(
-                                  pos.map((v, j) =>
-                                    i === j ? +e.target.value : v,
-                                  ),
-                                )
-                              }
-                            />
-                          </label>
-                        ))}
-                      </div>
-                      <button
-                        type="button"
-                        className="outline"
-                        onClick={() =>
-                          navigator.geolocation.getCurrentPosition(
-                            (p) => X([p.coords.longitude, p.coords.latitude]),
-                            () => E("Location unavailable · select on map"),
-                          )
-                        }
-                      >
-                        <LocateFixed />
-                        Use GPS
-                      </button>
-                      <button className="primary" disabled={busy}>
-                        Submit report
-                      </button>
-                    </form>
+                      pos={pos}
+                      pin={X}
+                      categories={health?.categories || []}
+                      demo={!!local}
+                    />
                   )}
                   {tab === "Cases" &&
                     (c ? (
@@ -1077,7 +1047,14 @@ export default function Page() {
                             onClick={() =>
                               act(async () => {
                                 const imgs: Record<string, string> = {};
-                                for (const k of c.photos) {
+                                for (const k of [...c.photos].sort((a, b) =>
+                                  b.startsWith("before") ===
+                                  a.startsWith("before")
+                                    ? a.localeCompare(b)
+                                    : a === "after"
+                                      ? 1
+                                      : -1,
+                                )) {
                                   const record = (
                                     await api<
                                       { body?: string; url?: string }[]

@@ -290,3 +290,18 @@ def test_duty_alert_is_opt_in():
         assert alerts.deliver("KN-201", "Completed") == "accepted"
         assert send.call_args.kwargs["data"]["To"] == "whatsapp:+12025550102"
     assert client.get("ready").json()["streets"] > 10000
+
+
+def test_voice_consent_role_and_media_limits():
+    citizen = auth("citizen")
+    body = dict(text="Drain blocked", consent=True)
+    draft = dict(category="Blocked drain", description="Drain blocked", confident=True)
+    with patch("vision.generate", return_value=draft) as model:
+        assert client.post("voice", headers=auth("officer"), json=body).status_code == 403
+        assert client.post("voice", headers=citizen, json=dict(text="test")).status_code == 422
+        assert client.post("voice", headers=citizen, json=dict(audio=pic(), consent=True)).status_code == 422
+        model.assert_not_called()
+        assert client.post("voice", headers=citizen, json=body).json() == draft
+        model.assert_called_once()
+    invalid = dict(category="Blocked drain", description="Drain blocked", x=80.32, y=26.48, request="excess-media", images=[pic()] * 5)
+    assert client.post("complaints", headers=citizen, json=invalid).status_code == 422

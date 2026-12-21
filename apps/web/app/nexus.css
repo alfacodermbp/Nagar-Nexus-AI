@@ -251,3 +251,269 @@ nav.row {
 .scene .heroMap {
   min-height: 0;
 }
+
+main.light {
+  --bg: #f3f5f6;
+  --panel: #fff;
+  --text: #142635;
+  --muted: #495d6b;
+  --line: #d7dfe3;
+  --accent: #a44022;
+  --mint: #00685f;
+}
+.light .storm {
+  background: radial-gradient(ellipse at 0% 100%, #ffdfcc99, transparent 57%);
+}
+.light .primary {
+  background: #ffb58f;
+  color: #392019;
+}
+.light .primary:hover {
+  background: #ff9e75;
+}
+.light .atlas {
+  box-shadow: 0 22px 55px #11273618;
+}
+.light .on {
+  background: #ffe0cd;
+  color: #792a11;
+}
+.light .eyebrow {
+  color: #98512e;
+}
+.identity {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 18ch;
+  white-space: nowrap;
+}
+.overviewLinks {
+  display: flex;
+  gap: 32px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.overviewLinks a:hover,
+.workflow a:hover {
+  text-decoration: underline;
+}
+.storm {
+  min-height: 0;
+  padding: clamp(46px, 5vw, 84px) 5.5%;
+  gap: 3vw;
+}
+.storm h1 {
+  font-size: clamp(54px, 5.95vw, 128px);
+  margin: 25px 0;
+  line-height: 1.02;
+}
+.storm p {
+  font-size: clamp(17px, 1.28vw, 21px);
+  line-height: 1.55;
+}
+.atlas input {
+  accent-color: #bf542d;
+}
+.workflow {
+  padding: 5vw 5.5%;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  scroll-margin: 16px;
+}
+.workflow h2 {
+  font-size: clamp(34px, 3.8vw, 70px);
+  letter-spacing: -0.055em;
+  margin: 18px 0 42px;
+  line-height: 1.05;
+}
+.workflow h3 {
+  font-size: 25px;
+  letter-spacing: -0.04em;
+  font-weight: 650;
+  margin: 19px 0 8px;
+}
+.workflow p {
+  color: var(--muted);
+  line-height: 1.65;
+  max-width: 75ch;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3vw;
+}
+.steps article {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.steps svg {
+  color: var(--mint);
+  width: 27px;
+  height: 27px;
+}
+.steps small {
+  text-transform: uppercase;
+  font: 600 12px monospace;
+  letter-spacing: 1px;
+}
+.tour {
+  margin: 42px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 25px;
+}
+.light .tour,
+.light .voiceBox {
+  background: #fff0e7;
+}
+.tour strong {
+  font-size: 20px;
+}
+#sources {
+  padding: 22px 0;
+}
+#sources .row {
+  margin-top: 16px;
+  color: var(--mint);
+  font-weight: 600;
+}
+.report fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.voiceBox {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.voiceBox select {
+  width: auto;
+  flex: 1;
+}
+.report .check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.report input[type="checkbox"] {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: #087369;
+}
+.report input[type="file"] {
+  overflow: hidden;
+}
+.reportStatus:not(:empty) {
+  position: sticky;
+  bottom: 3px;
+  order: -1;
+  top: 0;
+  padding: 12px;
+  color: var(--text);
+  background: var(--panel);
+  border-left: 4px solid var(--accent);
+  z-index: 2;
+}
+.coords,
+.photoStrip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.photoStrip:empty {
+  display: none;
+}
+.photoStrip button {
+  position: relative;
+  padding: 0;
+  background: #102234;
+  color: white;
+  overflow: hidden;
+  font-size: 18px;
+}
+.photoStrip button img {
+  width: 75%;
+  height: 82px;
+  object-fit: cover;
+}
+@media (max-width: 960px) {
+  .overviewLinks {
+    gap: 16px;
+  }
+  .steps {
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+  }
+  .tour {
+    flex-wrap: wrap;
+  }
+  .storm {
+    padding: 36px 5%;
+    gap: 28px;
+  }
+}
+@media (max-width: 740px) {
+  .overviewLinks {
+    display: none;
+  }
+  .storm h1 {
+    font-size: clamp(43px, 12vw, 74px);
+    margin: 18px 0;
+  }
+  .storm p {
+    font-size: 16px;
+  }
+  .workflow {
+    padding: 42px 5%;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  .workflow h3 {
+    margin-top: 10px;
+  }
+  .tour {
+    padding: 18px;
+  }
+  .brand {
+    flex-shrink: 0;
+  }
+  .atlas label {
+    font-size: 14px;
+  }
+  .voiceBox {
+    padding: 12px;
+  }
+  .reportStatus:not(:empty) {
+    top: 8px;
+  }
+}
+@media (max-width: 365px) {
+  header .outline svg,
+  .storm .row svg {
+    display: none;
+  }
+  .brand {
+    font-size: 12px;
+  }
+  .storm .row button {
+    padding: 9px;
+  }
+  .brand img {
+    margin: 0;
+  }
+}
+
+.atlas > .between {
+  order: -5;
+  gap: 8px;
+  flex-wrap: wrap;
+}

@@ -23,6 +23,9 @@ test("Kanpur response loop", async ({ page }) => {
   await page.getByLabel("Rainfall", { exact: true }).fill("65");
   await page.getByText("29 road closures", { exact: true }).waitFor();
   await shot("kanpur");
+  await page
+    .getByRole("heading", { name: "Follow one report to resolution." })
+    .waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
   await shot("mobile");
   expect(
@@ -39,7 +42,7 @@ test("Kanpur response loop", async ({ page }) => {
     ).toBeLessThanOrEqual(width);
     await shot("storm-" + width);
   }
-  await click("Launch Live Demo");
+  await click("Launch demo");
   await click("Continue");
   await click("2 / officer");
   await click("Continue");
@@ -89,7 +92,11 @@ test("Kanpur response loop", async ({ page }) => {
   await page
     .getByLabel("Description")
     .fill("Market entrance drain covered with bags");
-  await page.locator("input[type=file]").setInputFiles("../../docs/mobile.png");
+  await page
+    .getByLabel("Evidence photos")
+    .setInputFiles(["../../docs/mobile.png", "../../docs/kanpur.png"]);
+  await expect(page.getByLabel("Remove photo 2")).toBeVisible();
+  await shot("voice");
   await click("Submit report");
   await page.getByText("Market entrance drain covered with bags").waitFor();
   const cid = (await page.locator("aside b").first().innerText()).split(" ")[0];
@@ -195,6 +202,7 @@ test("Kanpur response loop", async ({ page }) => {
   await page.locator("aside b").filter({ hasText: "Resolved" }).waitFor();
   await click("Review photographs");
   await page.getByAltText("after").waitFor();
+  await page.getByAltText("before2").waitFor();
   await page.getByText(/Different image files|Identical images/).waitFor();
   await shot("resolved");
   await click("Sign out");
@@ -231,4 +239,59 @@ test("pricing and Orvo comparison", async ({ page }) => {
   await expect(
     page.frameLocator("iframe:visible").first().locator("h1"),
   ).toContainText("idea");
+});
+
+test("Voice needs confirmation and stops on ambiguity", async ({ page }) => {
+  let confident = false;
+  await page.route("http://127.0.0.1:8000/**", async (r) => {
+    if (r.request().url().endsWith("/voice") && r.request().method() === "POST")
+      return r.fulfill({
+        json: {
+          category: "Blocked drain",
+          description: "Blocked drain near bus stand",
+          confident,
+        },
+        headers: { "Access-Control-Allow-Origin": "*" },
+      });
+    await r.fulfill({
+      response: await r.fetch({
+        url: r.request().url().replace(":8000", ":8021"),
+      }),
+    });
+  });
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "SpeechRecognition", {
+      value: class {
+        onresult?: (e: unknown) => void;
+        onend?: () => void;
+        start() {
+          setTimeout(() => {
+            this.onresult?.({ results: [[{ transcript: "Drain blocked" }]] });
+            this.onend?.();
+          }, 10);
+        }
+        abort() {}
+      },
+    }),
+  );
+  await page.goto("/");
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Citizen portal");
+  await click("Continue");
+  await click("Report");
+  await page.getByLabel(/Allow Gemini/).check();
+  await expect(page.getByLabel(/Auto-submit/)).toBeDisabled();
+  await page.getByLabel(/I confirm/).check();
+  await page.getByLabel(/Auto-submit/).check();
+  await click("Speak");
+  await expect(page.getByText(/Unclear issue/)).toBeVisible();
+  confident = true;
+  await click("Speak");
+  await expect(
+    page.getByText("Blocked drain near bus stand", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Submit report" })).toHaveCount(
+    0,
+  );
 });
