@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 import httpx
 from engine import wards, ward, index, Scenario, solve, model
 from futurelab import compare
+from copilot import Ask, answer
 from vision import analyze, photo
 import evidence
 
@@ -379,16 +380,24 @@ def identity(authorization: str = Header("")):
     else:
         check(has_auth, "Supabase sign-in unavailable", 401)
         try:
-            r = httpx.get(
-                project + "/auth/v1/user",
-                headers={
-                    "apikey": publishable,
-                    "Authorization": authorization,
-                },
-                timeout=6,
-            )
+            for attempt in range(2):
+                try:
+                    r = httpx.get(
+                        project + "/auth/v1/user",
+                        headers={
+                            "apikey": publishable,
+                            "Authorization": authorization,
+                        },
+                        timeout=16,
+                    )
+                    break
+                except httpx.TransportError:
+                    if attempt:
+                        raise
             r.raise_for_status()
             name = str(UUID(r.json()["id"]))
+        except httpx.TransportError:
+            raise HTTPException(503, "Authentication service unavailable") from None
         except Exception:
             raise HTTPException(401, "Cannot verify session")
     with db() as q:
@@ -804,7 +813,7 @@ def weather(u=User):
                 timezone="Asia/Kolkata",
                 forecast_days=1,
             ),
-            timeout=6,
+            timeout=16,
         )
         r.raise_for_status()
         payload = r.json()
@@ -857,6 +866,24 @@ def logout(authorization: str = Header(""), u=User):
     with db() as q:
         log(q, u["id"], "Sign out")
     return True
+
+
+@api.post("/copilot")
+def ask(b: Ask, u=User):
+    with db() as q:
+        rows = [c for c in cases(q) if visible(u, c)]
+        fleet = (
+            [
+                v["id"]
+                for v in q("select id from vehicles where available=1 order by id")
+            ]
+            if staff(u)
+            else []
+        )
+        workers = (
+            len(q("select id from profiles where role='worker'")) if staff(u) else 0
+        )
+    return answer(b, rows, fleet, workers, staff(u))
 
 
 app.include_router(api)

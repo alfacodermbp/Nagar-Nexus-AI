@@ -147,3 +147,11 @@ npm.cmd ci
 npm.cmd test
 node adapter.mjs
 ~~~
+
+## Field work and copilot
+
+Open assigned jobs online as a worker before leaving coverage. Start work, attach a cleanup image and complete the case offline. Keep the same tab open until the pending counter clears. Reconnect to trigger ordered replay or use Sync updates. The server checks visibility and valid transitions. If a case changed, verify the server state before discarding local work. The encryption key lasts for the tab session. Closing the tab can lose unsynced work. The service worker caches a public reconnect page only.
+
+Copilot answers questions about visible cases, ward counts, urgency and overdue work. Officers can set a budget and rainfall for a read-only dispatch comparison. Enable Gemini to classify the typed question. Case records stay on the server. Local rules handle missing credentials and provider failures. Follow-up questions inherit the ward until cleared.
+
+[Sample team pricing](http://127.0.0.1:3000/pricing.html) and [Orvo design picker](http://127.0.0.1:3000/orvo/style-explorer.html) are separate design studies. Gather and its prices are illustrative. No subscriptions are charged.

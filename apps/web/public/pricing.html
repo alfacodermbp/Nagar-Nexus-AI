@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Gather · Plan estimator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1180px;
+      padding: 28px 5%;
+      font:
+        16px/1.55 "Segoe UI",
+        sans-serif;
+      color: #252334;
+      background: #faf9f5;
+    }
+    header,
+    .bar,
+    section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    header b {
+      font-size: 24px;
+      letter-spacing: -1px;
+    }
+    header b:first-letter,
+    em {
+      color: #6146ce;
+    }
+    h1 {
+      font-size: clamp(40px, 5vw, 76px);
+      line-height: 1.03;
+      letter-spacing: -0.058em;
+      margin: 58px 0 16px;
+    }
+    em {
+      font-family: Georgia;
+      font-weight: 400;
+    }
+    small,
+    p {
+      color: #625e70;
+    }
+    .bar {
+      flex-wrap: wrap;
+      margin: 32px 0;
+    }
+    button,
+    input {
+      font: inherit;
+      font-weight: 600;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: white;
+      border: 1px solid #dedce6;
+      color: inherit;
+      cursor: pointer;
+    }
+    input {
+      width: 85px;
+    }
+    button[aria-pressed="true"] {
+      background: #5e43cb;
+      color: white;
+      border-color: transparent;
+    }
+    section {
+      align-items: stretch;
+    }
+    article {
+      flex: 1;
+      background: white;
+      border: 1px solid #dedce6;
+      padding: 24px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .team {
+      background: #eeebff;
+      border: 2px solid #6d53d9;
+    }
+    h2 {
+      margin: 0;
+    }
+    h2 small {
+      font-size: 12px;
+      float: right;
+      color: #5237b5;
+      padding: 8px 0;
+    }
+    strong {
+      font-size: 42px;
+      letter-spacing: -2px;
+    }
+    ul {
+      padding: 0;
+      list-style: none;
+      flex: 1;
+      line-height: 2;
+    }
+    li:before {
+      content: "✓  ";
+      color: #6343ce;
+    }
+    output {
+      display: block;
+      padding: 20px;
+      background: #252334;
+      color: white;
+      margin: 18px 0;
+      border-radius: 14px;
+    }
+    details {
+      padding: 15px 0;
+      border-bottom: 1px solid #ddd;
+    }
+    summary {
+      cursor: pointer;
+    }
+    @media (max-width: 800px) {
+      section {
+        flex-direction: column;
+      }
+      article {
+        padding: 20px;
+      }
+      button {
+        font-size: 14px;
+      }
+      h1 {
+        margin-top: 30px;
+      }
+    }
+    article:not(.team) {
+      border-color: transparent;
+    }
+    strong {
+      font-weight: 500;
+    }
+    @media (max-width: 800px) {
+      output {
+        position: sticky;
+        top: 8px;
+        padding: 14px;
+        z-index: 1;
+      }
+    }
+  </style>
+  <header><b>✳ Gather</b><small>Workspace planning / USD</small></header>
+  <h1>A shared space for <em>your team.</em></h1>
+  <p>
+    Plan projects, review files and make decisions together. Estimate the cost
+    for everyone in your workspace.
+  </p>
+  <div class="bar">
+    <label
+      >Team size <input id="seats" type="number" min="1" max="999" value="5"
+    /></label>
+    <div>
+      <button id="m">Monthly</button> <button id="y">Yearly · save 20%</button>
+    </div>
+  </div>
+  <output aria-live="polite"></output>
+  <section>
+    <article class="">
+      <h2>Free</h2>
+      <p>For a first project</p>
+      <div><strong></strong> / seat / month</div>
+      <small class="rate"></small>
+      <ul>
+        <li>3 shared projects</li>
+        <li>Task boards</li>
+        <li>7-day history</li>
+      </ul>
+      <button class="pick">Select Free</button>
+    </article>
+    <article class="team">
+      <h2>Team<small>RECOMMENDED</small></h2>
+      <p>For daily collaboration</p>
+      <div><strong></strong> / seat / month</div>
+      <small class="rate"></small>
+      <ul>
+        <li>Unlimited projects</li>
+        <li>Shared docs & approvals</li>
+        <li>Guest reviewers</li>
+        <li>90-day history</li>
+      </ul>
+      <button class="pick">Select Team</button>
+    </article>
+    <article class="">
+      <h2>Business</h2>
+      <p>For multiple departments</p>
+      <div><strong></strong> / seat / month</div>
+      <small class="rate"></small>
+      <ul>
+        <li>Everything in Team</li>
+        <li>Single sign-on</li>
+        <li>Audit logs</li>
+        <li>Priority support</li>
+      </ul>
+      <button class="pick">Select Business</button>
+    </article>
+  </section>
+
+  <details>
+    <summary>How does yearly billing work?</summary>
+    Annual plans are paid upfront for twelve months at a 20% discount.
+  </details>
+  <details>
+    <summary>Do guests count as seats?</summary>
+    Read-only guest reviewers are free on Team and Business.
+  </details>
+  <p>
+    Illustrative pricing only. This calculator doesn’t create a subscription.
+  </p>
+  <script>
+    let annual = true,
+      chosen = 1;
+    const seats = document.querySelector("#seats"),
+      m = document.querySelector("#m"),
+      y = document.querySelector("#y");
+    function render() {
+      let n = +seats.value;
+      m.ariaPressed = String(!annual);
+      y.ariaPressed = String(annual);
+      let valid = seats.value && seats.validity.valid;
+      document.querySelectorAll("article").forEach((a, i) => {
+        let cost = [0, 10, 20][i] * (annual ? 0.8 : 1),
+          total =
+            "$" +
+            (cost * n * (annual ? 12 : 1)).toLocaleString("en-US") +
+            (annual ? " / year" : " / month");
+        a.querySelector("strong").textContent = "$" + cost;
+        a.querySelector(".rate").textContent = valid
+          ? total
+          : "Enter 1–999 seats";
+        const pick = a.querySelector("button");
+        pick.ariaPressed = String(chosen === i);
+        pick.textContent =
+          (chosen === i ? "Selected " : "Select ") +
+          ["Free", "Team", "Business"][i];
+        a.querySelector("button").onclick = () => {
+          chosen = i;
+          render();
+        };
+        if (chosen === i)
+          document.querySelector("output").textContent = valid
+            ? ["Free", "Team", "Business"][i] + " · " + n + " seats · " + total
+            : "Enter a whole number from 1 to 999";
+      });
+    }
+    m.onclick = () => {
+      annual = false;
+      render();
+    };
+    y.onclick = () => {
+      annual = true;
+      render();
+    };
+    seats.oninput = render;
+    render();
+  </script>
+</html>

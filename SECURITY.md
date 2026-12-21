@@ -11,3 +11,5 @@ Before a pilot, rotate shared credentials, disable demo mode, restrict signups, 
 ## Trial isolation and evidence
 
 X-Nagar-Trial is a random demo namespace, never an identity. Local login still requires credentials. Hosted JWTs cannot use the header. Each new trial consumes disk until its local database is removed. Keep demo and hybrid modes on loopback. Do not enter personal information. Review photographs only in an authorized session. Matching SHA-256 hashes flag exact reuse, and different files still require visual review. Rotate any server credential already pasted into chat.
+
+The worker queue stores AES-GCM ciphertext in IndexedDB with a fresh IV per save. The key is in sessionStorage and subject to same-origin script access. Sync or discard before signing out on shared devices. Clear site data after use to remove abandoned ciphertext. API responses, signed media and bearer tokens are excluded from service worker caching. Gemini question classification requires opt-in. Never type secrets into questions.

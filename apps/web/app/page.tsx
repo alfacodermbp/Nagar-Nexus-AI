@@ -1,5 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import Copilot, { type Reply } from "./assistant";
+import { outbox, type Pending } from "./outbox";
 import dynamic from "next/dynamic";
 import {
   ArrowUpRight,
@@ -179,6 +181,55 @@ const steps: Record<string, string[]> = {
 };
 const roles = ["citizen", "officer", "worker", "admin"];
 export default function Page() {
+  const [queue, queued] = useState<Pending[]>([]),
+    [offline, disconnect] = useState(false);
+  const owner = useRef(""),
+    syncButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const online = () => {
+      disconnect(false);
+      syncButton.current?.click();
+    };
+    const lost = () => disconnect(true);
+    if (!navigator.onLine) lost();
+    window.addEventListener("online", online);
+    window.addEventListener("offline", lost);
+    return () => {
+      window.removeEventListener("online", online);
+      window.removeEventListener("offline", lost);
+    };
+  }, []);
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    if (queue.length) window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [queue.length]);
+  async function flush() {
+    let pending = queue;
+    const server = await api<Data>("/complaints");
+    for (const item of queue) {
+      const row = server.cases.find((c) => c.id === item.id);
+      if (!row)
+        throw Error(
+          "Assignment changed. Review the queue before discarding it.",
+        );
+      if (row.status !== item.status) {
+        if (
+          row.status !==
+          (item.status === "Completed" ? "In Progress" : "Assigned")
+        )
+          throw Error("Case changed. Refresh and review before discarding.");
+        await api("/complaints/" + item.id + "/status", item);
+        row.status = item.status;
+      }
+      pending = pending.slice(1);
+      queued(await outbox(owner.current, pending));
+    }
+    await refresh();
+  }
   const [comparison, checkPhoto] = useState("");
   const trial = useRef(""),
     [judge, guide] = useState(false);
@@ -254,6 +305,18 @@ export default function Page() {
     const session = sessionAuth.current;
     const next = await api<Data>("/complaints");
     if (session === sessionAuth.current && token.current) {
+      if (next.user.role === "worker") {
+        owner.current =
+          (sessionAuth.current ? "hosted" : trial.current || "demo") +
+          ":" +
+          next.user.id;
+        const unsent = await outbox(owner.current);
+        queued(unsent);
+        if ("serviceWorker" in navigator)
+          void navigator.serviceWorker
+            .register("/worker-sw.js")
+            .catch(() => {});
+      }
       D(next);
       M(undefined);
     }
@@ -322,6 +385,8 @@ export default function Page() {
   }
   function exit() {
     if (busy) return;
+    queued([]);
+    owner.current = "";
     if (sessionAuth.current) {
       void sessionAuth.current.signOut({ scope: "local" }).catch(() => {});
       sessionAuth.current = null;
@@ -355,7 +420,9 @@ export default function Page() {
               : c[k as keyof Case] === v),
       ),
     ) || [];
-  const c = data?.cases.find((x) => x.id === id);
+  const record = data?.cases.find((x) => x.id === id);
+  const pending = queue.filter((x) => x.id === id).at(-1);
+  const c = record && pending ? { ...record, status: pending.status } : record;
   const active = filtered.filter(
     (x) => !["Resolved", "Rejected"].includes(x.status),
   );
@@ -634,6 +701,39 @@ export default function Page() {
         </>
       ) : (
         <>
+          {role === "worker" && (
+            <div className="row guide" role="status">
+              {offline ? "Offline · Keep this tab open" : "Field mode"} ·{" "}
+              {queue.length} pending
+              {queue.length > 0 && (
+                <>
+                  <button
+                    disabled={busy}
+                    ref={syncButton}
+                    onClick={() => act(flush)}
+                  >
+                    Sync updates
+                  </button>
+                  <button
+                    disabled={busy}
+                    onClick={() => {
+                      if (confirm("Discard all unsent updates and photos?"))
+                        void act(async () => {
+                          queued(await outbox(owner.current, []));
+                          if (navigator.onLine) await refresh();
+                        });
+                    }}
+                  >
+                    Discard queue
+                  </button>
+                  <small>
+                    Keep this tab open until synced. Sign back in here if
+                    needed.
+                  </small>
+                </>
+              )}
+            </div>
+          )}
           <nav className="row">
             <button aria-label="Toggle panel" onClick={() => H(!side)}>
               <PanelLeft />
@@ -653,6 +753,7 @@ export default function Page() {
                 : role === "worker"
                   ? ["Route"]
                   : []),
+              "Copilot",
               "Schedule",
               "Updates",
               ...(role === "admin" ? ["Admin"] : []),
@@ -722,6 +823,13 @@ export default function Page() {
               />
               {side && (
                 <aside className="stack" key={tab + id}>
+                  {tab === "Copilot" && (
+                    <Copilot
+                      staff={staff}
+                      open={select}
+                      ask={(body) => api<Reply>("/copilot", body)}
+                    />
+                  )}
                   {tab === "Updates" && (
                     <>
                       <h2>Case updates</h2>
@@ -1058,6 +1166,33 @@ export default function Page() {
                               disabled={busy}
                               onClick={() =>
                                 act(async () => {
+                                  if (role === "worker") {
+                                    if (status === "Completed" && !image)
+                                      throw Error("Add cleanup evidence");
+                                    const item = { id, status, note, image };
+                                    if (navigator.onLine && !queue.length) {
+                                      try {
+                                        await api(
+                                          "/complaints/" + id + "/status",
+                                          item,
+                                        );
+                                        select(id);
+                                        await refresh();
+                                        return;
+                                      } catch (err) {
+                                        if (!(err instanceof TypeError))
+                                          throw err;
+                                      }
+                                    }
+                                    queued(
+                                      await outbox(owner.current, [
+                                        ...queue,
+                                        item,
+                                      ]),
+                                    );
+                                    select(id);
+                                    return;
+                                  }
                                   await api("/complaints/" + id + "/status", {
                                     status,
                                     note,

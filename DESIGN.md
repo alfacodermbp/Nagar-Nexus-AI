@@ -8,3 +8,11 @@
 
 ## Comparison
 The previous oversized slogan obscured the map and the long simulation form pushed results below the fold. Storm Desk offers the most readable controls and a distinctive question-led entry. Night Atlas prioritizes immersion but places important actions over textured map details. Civic Ledger gives a clear planning narrative and strong daylight contrast with less room for detailed operational controls. All three are lightweight vector compositions. Keep Ledger's warm background in light mode and Atlas's edge-to-edge workspace. Preserve the original mark. No previous DESIGN.md was present.
+
+## Pricing and Orvo studies
+1. Team leads compare costs at 1440px and confirm on phone. Orvo founders choose a design on desktop.
+2. Pricing leads with Team and its seat total. Orvo leads with a build prompt, an expert pairing or an editable preview.
+3. Three familiar tiers share a seat counter. Orvo compares working HTML studies at the same viewport.
+4. A quiet paper estimate makes commitments legible. Orvo explores studio, editorial and technical directions separately.
+5. Segoe UI bold over ivory with indigo selected states for pricing. Orvo uses lavender rings, coral editorial type or a lime wireframe, all drawn in code.
+6. Update totals instantly and mark selected controls. Orvo is a design picker with illustrative controls.

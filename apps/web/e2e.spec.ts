@@ -43,6 +43,10 @@ test("Kanpur response loop", async ({ page }) => {
   await click("Continue");
   await click("2 / officer");
   await click("Continue");
+  await click("Copilot");
+  await click("Compare wards");
+  await click("Ask");
+  await page.getByText(/Open by ward/).waitFor();
   await click("FutureLab");
   await click("Compare plans");
   await page
@@ -131,10 +135,15 @@ test("Kanpur response loop", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await login("Staff sign in");
   await open();
+  await page.context().setOffline(true);
   await click("In Progress");
   await page.locator("input[type=file]").setInputFiles("../../docs/kanpur.png");
   await shot("worker");
   await click("Completed");
+  await page.getByText(/2 pending/).waitFor();
+  await page.context().setOffline(false);
+  await page.getByText(/0 pending/).waitFor();
+  await expect(page.getByLabel("Refresh")).toBeEnabled();
   await page.locator("aside b").filter({ hasText: "Completed" }).waitFor();
   await click("Sign out");
   await login("Command center");
@@ -172,5 +181,19 @@ test("Kanpur response loop", async ({ page }) => {
     await page.evaluate(
       () => performance.getEntriesByType("navigation")[0].duration,
     ),
+  );
+});
+
+test("pricing and Orvo comparison", async ({ page }) => {
+  await page.goto("/pricing.html");
+  await page.getByLabel("Team size").fill("3");
+  await page.getByRole("button", { name: "Monthly" }).click();
+  await expect(page.locator("output")).toContainText("$30");
+  await page.getByText("Select Business").click();
+  await expect(page.locator("output")).toContainText("$60");
+  await page.goto("/orvo/style-explorer.html");
+  await expect(page.locator("iframe:visible")).toHaveCount(3);
+  await expect(page.frameLocator("iframe:visible").first().locator("h1")).toContainText(
+    "idea",
   );
 });

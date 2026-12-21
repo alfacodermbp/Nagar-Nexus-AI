@@ -225,3 +225,19 @@ def test_lab_scope_and_constraints():
                     plan["risk"]["Waterlogging"],
                     plan["utility"],
                 )
+
+
+def test_copilot():
+    user = auth("worker")
+    assert client.post("copilot", json={"question": "urgent"}).status_code >= 400
+    a = client.post("copilot", headers=user, json={"question": "plan dispatch"}).json()
+    assert "Only officers" in a["summary"]
+    allowed = {r["id"] for r in client.get("complaints", headers=user).json()["cases"]}
+    assert set(a["refs"]) <= allowed
+    reply = client.post(
+        "copilot",
+        headers=auth("officer"),
+        json={"question": "plan dispatch in Kakadeo", "budget": 0, "cloud": True},
+    ).json()
+    assert reply["ward"] == "Kakadeo" and "0 jobs" in reply["summary"]
+    assert reply["provider"].startswith("Local")

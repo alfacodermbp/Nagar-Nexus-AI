@@ -12,3 +12,6 @@ test-results/
 docs/review/*-review.webp
 docs/review/report.json
 docs/explore/report.json
+
+docs/pricing/report.json
+docs/orvo/report.json

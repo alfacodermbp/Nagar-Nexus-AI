@@ -33,14 +33,20 @@ def request(method, path, **kwargs):
     if "content" in kwargs:
         headers["Content-Type"] = "image/jpeg"
     try:
-        response = httpx.request(
-            method,
-            origin + "/storage/v1/" + path,
-            headers=headers,
-            timeout=12,
-            follow_redirects=False,
-            **kwargs,
-        )
+        for attempt in range(2):
+            try:
+                response = httpx.request(
+                    method,
+                    origin + "/storage/v1/" + path,
+                    headers=headers,
+                    timeout=12,
+                    follow_redirects=False,
+                    **kwargs,
+                )
+                break
+            except httpx.TransportError:
+                if attempt or not path.startswith("object/sign/"):
+                    raise
         response.raise_for_status()
         return response
     except httpx.HTTPError:
