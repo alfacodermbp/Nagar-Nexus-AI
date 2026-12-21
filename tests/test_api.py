@@ -85,7 +85,7 @@ def test_identity():
     )
     a = auth("citizen")
     assert client.post("roles/citizen/admin", headers=a).status_code == 403
-    main.sessions[a["Authorization"][7:]] = ("citizen", 0)
+    main.sessions[("", a["Authorization"][7:])] = ("citizen", 0)
     assert client.get("complaints", headers=a).status_code == 401
 
 
@@ -187,3 +187,41 @@ def test_supabase_preview_isolated(monkeypatch):
         )
         remote.return_value.raise_for_status.side_effect = ValueError()
         assert client.get("complaints", headers=headers).status_code == 401
+
+
+def test_lab_scope_and_constraints():
+    scope = {"x-nagar-trial": "a" * 32}
+    r = client.post(
+        "auth/login", headers=scope, json=dict(name="officer", password="Kanpur!2026")
+    )
+    assert r.status_code == 200
+    h = {**scope, "Authorization": "Bearer " + r.json()["token"]}
+    assert (
+        client.get("complaints", headers={**h, "x-nagar-trial": "b" * 32}).status_code
+        >= 400
+    )
+    assert client.post("futurelab", headers=auth("worker"), json={}).status_code == 403
+    for payload in (
+        {"budget": 0},
+        {"vehicles": 0},
+        {"budget": 3000, "rain": 55},
+        {"delay": 140},
+    ):
+        out = client.post("futurelab", headers=h, json=payload)
+        assert out.status_code == 200
+        lab = out.json()
+        assert lab["graph"]["edges"]
+        for name, plan in lab["plans"].items():
+            assert plan["cost"] <= payload.get("budget", 3000)
+            assert plan["used"] <= payload.get("vehicles", 2)
+            assert plan["finish"] <= 120
+            assert len(set(j["id"] for j in plan["selected"])) == len(plan["selected"])
+            if payload.get("rain"):
+                print(
+                    name,
+                    len(plan["selected"]),
+                    plan["cost"],
+                    plan["km"],
+                    plan["risk"]["Waterlogging"],
+                    plan["utility"],
+                )

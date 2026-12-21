@@ -1,6 +1,6 @@
 import math
 import networkx as nx
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from ortools.constraint_solver import pywrapcp, routing_enums_pb2
 
 wards = ["Kakadeo", "Swaroop Nagar", "Fazalganj", "Civil Lines"]
@@ -32,6 +32,22 @@ def index(metrics, weights=(30, 25, 20, 15, 10)):
 
 
 class Scenario(BaseModel):
+    budget: int = Field(3000, ge=0, le=1000000)
+    minimum: int = Field(25, ge=0, le=100)
+    delay: int = Field(0, ge=0, le=480)
+    drainage: int = Field(100, ge=10, le=300)
+    risk_weight: int = Field(40, ge=0, le=500)
+    urgency_weight: int = Field(70, ge=0, le=500)
+    closed_edges: list[tuple[int, int]] = Field(default_factory=list, max_length=84)
+
+    @field_validator("closed_edges")
+    @classmethod
+    def valid_roads(cls, edges):
+        for i, j in edges:
+            if not (0 <= i < j < 49 and (j - i == 7 or (j - i == 1 and j % 7))):
+                raise ValueError("Unknown road")
+        return sorted(set(edges))
+
     rain: int = Field(60, ge=0, le=300)
     blockage: int = Field(45, ge=0, le=100)
     waste: int = Field(60, ge=0, le=100)
@@ -55,7 +71,7 @@ def model(s, cases, after):
         + 0.35 * waste
         + 5 * sum(c["category"] == "Blocked drain" for c in cases),
     ) * (1 - s.drains / 100 if after else 1)
-    flood = min(100, s.rain / 100 * (35 + 0.8 * block))
+    flood = min(100, s.rain / s.drainage * (35 + 0.8 * block))
     g = nx.Graph()
     g.add_nodes_from(range(49))
     closed = []
@@ -63,7 +79,11 @@ def model(s, cases, after):
         for j in [i + 1, i + 7]:
             if j >= 49 or j == i + 1 and j % 7 == 0:
                 continue
-            if len(closed) < s.closures or flood > 40 + (i * 17 + j * 7) % 74:
+            if (
+                (i, j) in s.closed_edges
+                or len(closed) < s.closures
+                or flood > 40 + (i * 17 + j * 7) % 74
+            ):
                 closed.append([point(i), point(j)])
             else:
                 d = 1990 if j == i + 1 else 1668

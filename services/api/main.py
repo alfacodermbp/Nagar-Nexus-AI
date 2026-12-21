@@ -13,6 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, Field
 import httpx
 from engine import wards, ward, index, Scenario, solve, model
+from futurelab import compare
 from vision import analyze, photo
 import evidence
 
@@ -27,6 +28,7 @@ has_auth = bool(
     re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", project)
     and publishable.startswith("sb_publishable_")
 )
+trial = ContextVar("trial", default="")
 cloud_identity = ContextVar("cloud_identity", default=False)
 
 
@@ -62,7 +64,9 @@ def db():
     with lock:
         if local_data():
             path = os.getenv("NAGAR_DB", str(root / "demo.db"))
-            if cloud_identity.get():
+            if trial.get():
+                path += ".judge." + trial.get() + ".db"
+            elif cloud_identity.get():
                 path += "." + hashlib.sha256(project.encode()).hexdigest()[:16] + ".db"
             c = sqlite3.connect(path)
             c.row_factory = sqlite3.Row
@@ -280,6 +284,14 @@ async def guard(req: Request, call):
         ):
             return JSONResponse({"detail": "Upload limit 3 MB"}, 413)
     # JWT shape selects an isolated data store. Supabase authenticates every such request.
+    scope = req.headers.get("x-nagar-trial", "")
+    if scope and (
+        not demo
+        or not re.fullmatch("[a-f0-9]{32}", scope)
+        or "." in req.headers.get("authorization", "")
+    ):
+        return JSONResponse({"detail": "Invalid demo scope"}, 403)
+    trial_token = trial.set(scope)
     authorization = evidence.session.set(req.headers.get("authorization", ""))
     context = cloud_identity.set(
         not demo or req.headers.get("authorization", "").count(".") == 2
@@ -289,6 +301,7 @@ async def guard(req: Request, call):
     finally:
         cloud_identity.reset(context)
         evidence.session.reset(authorization)
+        trial.reset(trial_token)
     res.headers.update(
         {
             "Cache-Control": "no-store",
@@ -305,7 +318,7 @@ app.add_middleware(
         os.getenv("ALLOWED_ORIGINS") or "http://localhost:3000,http://127.0.0.1:3000"
     ).split(","),
     allow_methods=["GET", "POST"],
-    allow_headers=["authorization", "content-type"],
+    allow_headers=["authorization", "content-type", "x-nagar-trial"],
 )
 
 
@@ -329,6 +342,15 @@ class Login(BaseModel, extra="forbid"):
 @api.post("/auth/{mode}")
 def login(mode: str, b: Login):
     check(demo and not cloud_identity.get() and mode in ["login", "register"])
+    if trial.get():
+        check(
+            mode == "login"
+            and b.name in {"citizen", "worker", "officer", "admin"}
+            and b.password == "Kanpur!2026",
+            "Use a seeded account",
+            403,
+        )
+        init()
     h = digest(b.name, b.password)
     with db() as q:
         if mode == "register":
@@ -343,7 +365,7 @@ def login(mode: str, b: Login):
             401,
         )
         token = secrets.token_urlsafe(32)
-        sessions[token] = (b.name, time.time() + 7200)
+        sessions[(trial.get(), token)] = (b.name, time.time() + 7200)
         log(q, b.name, mode)
         return {"token": token}
 
@@ -352,7 +374,7 @@ def identity(authorization: str = Header("")):
     check(authorization.startswith("Bearer "), "Sign in required", 401)
     token = authorization[7:]
     if not cloud_identity.get() and demo:
-        name, end = sessions.get(token, ("", 0))
+        name, end = sessions.get((trial.get(), token), ("", 0))
         check(end > time.time(), "Session expired", 401)
     else:
         check(has_auth, "Supabase sign-in unavailable", 401)
@@ -435,19 +457,45 @@ def health():
 @api.get("/complaints")
 def dashboard(u=User):
     with db() as q:
-        rows = cases(q)
-        result = []
-        for c in rows:
-            if not visible(u, c):
-                continue
-            c["history"] = q(
-                "select status,note,at from complaint_status_history where id=? order by at",
-                c["id"],
+        rows = (
+            cases(q)
+            if staff(u)
+            else q(
+                (
+                    "select * from complaints where worker=? order by created desc"
+                    if u["role"] == "worker"
+                    else "select * from complaints where owner=? order by created desc"
+                ),
+                u["id"],
             )
-            c["photos"] = [
-                a["kind"]
-                for a in q("select kind from complaint_media where id=?", c["id"])
-            ]
+        )
+        result = []
+        by_id = {c["id"]: c for c in rows}
+        for c in rows:
+            c.update(history=[], photos=[])
+        if rows:
+            condition = (
+                ""
+                if staff(u)
+                else (
+                    " where c.worker=?" if u["role"] == "worker" else " where c.owner=?"
+                )
+            )
+            args = [] if staff(u) else [u["id"]]
+            for h in q(
+                "select h.id,h.status,h.note,h.at from complaint_status_history h join complaints c on c.id=h.id"
+                + condition
+                + " order by h.at",
+                *args,
+            ):
+                by_id[h.pop("id")]["history"].append(h)
+            for f in q(
+                "select m.id,m.kind from complaint_media m join complaints c on c.id=m.id"
+                + condition,
+                *args,
+            ):
+                by_id[f["id"]]["photos"].append(f["kind"])
+        for c in rows:
             for k in ["owner", "request", "fingerprint", "location"]:
                 c.pop(k, None)
             if not staff(u):
@@ -640,6 +688,43 @@ def update(cid: str, b: Update, u=User):
         return dict(status=t)
 
 
+@api.post("/futurelab")
+def futurelab(b: Scenario, u=User):
+    check(staff(u))
+    with db() as q:
+        rows = [
+            c
+            for c in cases(q)
+            if c["status"]
+            not in ("Resolved", "Rejected", "Completed", "Citizen Verification")
+        ]
+        fleet = [
+            v["id"] for v in q("select id from vehicles where available=1 order by id")
+        ]
+        b.workers = min(
+            b.workers, len(q("select id from profiles where role='worker'"))
+        )
+    result = compare(b, rows, fleet)
+    with db() as q:
+        q(
+            "insert into simulation_runs values(?,?,?,?)",
+            u["id"],
+            b.model_dump_json(),
+            json.dumps(result),
+            now(),
+        )
+        log(q, u["id"], "FutureLab comparison")
+    return result
+
+
+@api.post("/preview")
+def preview(b: Scenario):
+    _, state = model(
+        b, [{"category": "Missed collection"}, {"category": "Blocked drain"}], False
+    )
+    return state
+
+
 @api.post("/simulation/run")
 def run(b: Scenario, u=User):
     check(staff(u) or u["role"] == "worker")
@@ -768,7 +853,7 @@ def fleet_update(vid: int, available: bool, u=User):
 @api.post("/logout")
 def logout(authorization: str = Header(""), u=User):
     if demo:
-        sessions.pop(authorization[7:], None)
+        sessions.pop((trial.get(), authorization[7:]), None)
     with db() as q:
         log(q, u["id"], "Sign out")
     return True
