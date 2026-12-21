@@ -155,11 +155,3 @@ Open assigned jobs online as a worker before leaving coverage. Start work, attac
 Copilot answers questions about visible cases, ward counts, urgency and overdue work. Officers can set a budget and rainfall for a read-only dispatch comparison. Enable Gemini to classify the typed question. Case records stay on the server. Local rules handle missing credentials and provider failures. Follow-up questions inherit the ward until cleared.
 
 [Sample team pricing](http://127.0.0.1:3000/pricing.html) and [Orvo design picker](http://127.0.0.1:3000/orvo/style-explorer.html) are separate design studies. Gather and its prices are illustrative. No subscriptions are charged.
-
-## Orvo Studio · direction 02
-
-Open [Orvo Studio](http://127.0.0.1:3000/orvo) with the local API and web server running. Select Try a demo to open Fern & Field (expand project details), Launch List (check off tasks) or Pocket Ledger (change expenses to recalculate the USD total). Reset demo restores the example.
-
-Start a project accepts a name, type and brief. Gemini generates copy and sample entries within one of three templates. The local template option needs no AI. Edit project fields and switch preview widths. Save locally keeps one draft in this browser. Preview interactions are temporary. Export HTML downloads a self-contained website or app. Expert desk downloads a text brief for manual handoff.
-
-The public draft route has per-process limits of five requests a minute and thirty an hour. Set a provider budget and shared quotas before exposing it at scale. No public hosting, accounts or live expert matching are included.
