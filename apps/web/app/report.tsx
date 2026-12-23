@@ -27,6 +27,28 @@ async function read(f: File) {
     r.readAsDataURL(f);
   });
 }
+// Budget the base64 JSON for all four photos below the function request limit.
+async function preparePhoto(file: File) {
+  const source = await read(file);
+  if (source.length < 980000) return source;
+  const bitmap = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw Error("Please select a smaller photo.");
+    for (const edge of [1280, 1024, 768, 512]) {
+      const scale = Math.min(1, edge / Math.max(bitmap.width, bitmap.height));
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const encoded = canvas.toDataURL("image/jpeg", 0.82);
+      if (encoded.length < 980000) return encoded;
+    }
+    throw Error("Please select a smaller photo.");
+  } finally {
+    bitmap.close();
+  }
+}
 export default function Report({
   api,
   done,
@@ -274,7 +296,8 @@ export default function Report({
                   )
                 )
                   throw Error("Use JPEG, PNG or WebP.");
-                const extra = await Promise.all(files.map(read));
+                const extra = [];
+                for (const file of files) extra.push(await preparePhoto(file));
                 set([...images, ...extra]);
               });
             }}

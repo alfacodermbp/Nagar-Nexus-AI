@@ -5,6 +5,7 @@ const allowed = new Set([
   "NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN",
 ]);
 for (const [name, value] of Object.entries(process.env)) {
+  if (process.env.VERCEL && /^NEXT_PUBLIC_VERCEL_[A-Z0-9_]+$/.test(name)) continue;
   if (!name.startsWith("NEXT_PUBLIC_") || !value) continue;
   if (
     !allowed.has(name) ||
@@ -14,12 +15,14 @@ for (const [name, value] of Object.entries(process.env)) {
     (name.endsWith("_KEY") && !/^sb_publishable_[\w-]+$/.test(value))
   ) {
     throw new Error(
-      "Unsafe public environment variable. Check frontend configuration.",
+      "Unsafe public environment variable: " + name + ". Check frontend configuration.",
     );
   }
 }
 export default {
   devIndicators: false,
+  allowedDevOrigins: ["127.0.0.1"],
+  env: { NAGAR_SAME_ORIGIN: process.env.VERCEL ? "yes" : "no" },
   poweredByHeader: false,
   async headers() {
     return [

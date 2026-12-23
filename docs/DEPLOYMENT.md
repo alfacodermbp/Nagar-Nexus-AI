@@ -1,8 +1,18 @@
 # Deployment boundary
 
-Local hybrid application only. See README for installation. Use host 127.0.0.1 on ports 3000 and 8000. The local demo contains known login credentials and persists trial databases. Keep it off the public internet.
+For local hybrid development, use the two app servers. See README for installation. Use host 127.0.0.1 on ports 3000 and 8000. The local demo contains known login credentials and persists trial databases. Keep it off the public internet.
 
-For a hosted pilot, provision an isolated Supabase project, review and apply migrations in order, verify the private bucket and RLS, and configure the scoped runtime login with TLS. Disable demo mode, set explicit HTTPS origins and public API base, and build the frontend with public values only. Retest authentication, authorization, storage and signed URL expiry. Configure quotas, backups, retention and monitoring before real use. No public deployment or Docker validation has been performed.
+For a hosted pilot, provision an isolated Supabase project, review and apply migrations in order, verify the private bucket and RLS, and configure the scoped runtime login with TLS. Disable demo mode, set explicit HTTPS origins and public API base, and build the frontend with public values only. Retest authentication, authorization, storage and signed URL expiry. Configure quotas, backups, retention and monitoring before real use. Docker validation is separate from the Vercel rollout.
+
+## Vercel Hobby
+
+Deploy from the repository root with [Vercel Services](https://vercel.com/docs/services). The Next.js web service owns the catch-all route. FastAPI handles /api/* with its existing /api/v1 prefix. The browser uses the same origin. The dynamic /ready handler calls /api/v1/ready via Vercel's NAGAR_API_URL binding. Leave that variable unset in the dashboard.
+
+Use Python 3.12. Set APP_ENV=production, ALLOWED_ORIGINS to the public HTTPS origin, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and the scoped pooler DATABASE_URL. Add GEMINI_API_KEY and GEMINI_MODEL for AI. Store database and model credentials as sensitive variables. Only NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY and the optional NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN go to the browser. Restrict the Mapbox public token to approved origins. Set the Supabase Auth site URL to the deployed HTTPS origin before enabling email confirmations. Never upload the admin key.
+
+Use vercel dev --local to test both services. Check /, /ready and /api/v1/health after deployment. Verify requests to /api/v1/complaints without a session return 401. Hosted deployments use Supabase exclusively. Run the seeded role-switching guide locally.
+
+The optional scripts/check_hosted_photos.py test resets passwords for three explicit synthetic accounts, temporarily assigns staff roles and retains a resolved case. Use the local ignored .env with SUPABASE_SECRET_KEY and FIXTURE_CITIZEN, FIXTURE_OFFICER and FIXTURE_WORKER set to the approved test addresses. Keep this script off the deployment. Recheck roles if interrupted.
 
 ## Production Compose
 

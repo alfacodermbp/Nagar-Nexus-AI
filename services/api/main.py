@@ -31,6 +31,8 @@ import evidence
 root = Path(__file__).resolve().parent
 load_dotenv(root.parent.parent / ".env", interpolate=False)
 mode = os.getenv("APP_ENV", "demo")
+if os.getenv("VERCEL_ENV") in {"preview", "production"} and mode != "production":
+    raise RuntimeError("Set APP_ENV=production for persistent Supabase storage")
 demo = mode in ("demo", "hybrid")
 hosted = mode != "demo"
 project = (os.getenv("SUPABASE_URL") or "").rstrip("/")

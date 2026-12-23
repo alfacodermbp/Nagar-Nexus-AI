@@ -7,7 +7,7 @@
 
 Hack Uttar Pradesh · PS 04 · Sanitation and road access
 
-[Try the demo](#try-the-demo) · [Run locally](#run-on-windows) · [Free API setup](docs/API_SETUP.md) · [Deployment](docs/DEPLOYMENT.md) · [Data sources](docs/DATA_PROVENANCE.md)
+[Open live site](https://nagar-nexus-ai.vercel.app) · [Try the local demo](#try-the-demo) · [Run locally](#run-on-windows) · [Free API setup](docs/API_SETUP.md) · [Deployment](docs/DEPLOYMENT.md) · [Data sources](docs/DATA_PROVENANCE.md)
 </div>
 
 ![Kanpur rainfall scenario and report entry points](docs/review/page-1440x900.png)
@@ -15,6 +15,8 @@ Hack Uttar Pradesh · PS 04 · Sanitation and road access
 A missed pickup can leave waste in a drain. During heavy rain, a blocked drain can interrupt access to a hospital. Nagar Nexus connects the report, the crew assignment and the cleanup evidence so a city team can compare the consequences of acting now or waiting.
 
 ## Try the demo
+
+On the [live site](https://nagar-nexus-ai.vercel.app), move the rainfall slider to explore a modeled scenario. Use Citizen portal to register or sign in through Supabase. Hosted reports persist. The seeded accounts and guided role switches are available locally only.
 
 [Run locally](#run-on-windows), open [the app](http://127.0.0.1:3000) and select **Launch demo**. Use sample photos. The guide lets you switch roles without creating accounts.
 

@@ -14,7 +14,6 @@
   "keywords": [],
   "author": "",
   "license": "UNLICENSED",
-  "type": "commonjs",
   "dependencies": {
     "@playwright/test": "^1.66.1",
     "@supabase/supabase-js": "^2.120.1",

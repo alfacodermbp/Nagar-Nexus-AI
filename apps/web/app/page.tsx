@@ -200,7 +200,10 @@ const Twin = dynamic(() => import("./twin"), {
 });
 const Trends = dynamic(() => import("./trend"), { ssr: false });
 const base =
-  (process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000") + "/api/v1";
+  (process.env.NAGAR_SAME_ORIGIN === "yes"
+    ? ""
+    : process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000") +
+  "/api/v1";
 type Case = Pin & {
   ward: string;
   status: string;
@@ -371,7 +374,15 @@ export default function Page() {
       method: body ? "POST" : "GET",
       body: body ? JSON.stringify(body) : undefined,
     });
-    if (!r.ok) throw Error((await r.json()).detail || "Request failed");
+    if (!r.ok) {
+      const body = await r.json().catch(() => null);
+      throw Error(
+        body?.detail ||
+          (r.status === 413
+            ? "Upload too large. Try smaller photos."
+            : "Request failed. Please retry."),
+      );
+    }
     return r.json();
   }
   async function act(fn: () => Promise<void>) {
@@ -411,7 +422,7 @@ export default function Page() {
     fetch(base + "/health")
       .then((r) => r.json())
       .then(config)
-      .catch(() => E("API offline · start FastAPI and reload"));
+      .catch(() => E("Service unavailable. Please reload and try again."));
   }, []);
   const [useHosted, hosted] = useState(false);
   const local = health?.demo && !useHosted;

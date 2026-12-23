@@ -2,6 +2,8 @@
 !.env.example
 *.db*
 .venv/
+.vercel/
+.vercel-old-python/
 __pycache__/
 node_modules/
 .next/
