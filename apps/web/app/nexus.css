@@ -517,3 +517,6 @@ main.light {
   gap: 8px;
   flex-wrap: wrap;
 }
+
+
+.storm .tourLink { display:inline-flex; align-items:center; gap:4px; color:var(--mint); font-size:14px; text-decoration:underline; text-underline-offset:4px; }

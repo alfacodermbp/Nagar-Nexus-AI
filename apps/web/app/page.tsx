@@ -86,6 +86,14 @@ function Landing({
             {busy ? "Opening demo…" : "Launch demo"} <ArrowRight />
           </button>
           <small>No login · Four roles · Sample data only</small>
+          <a
+            className="tourLink"
+            href="/ps04-tour.mp4"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Watch the 2:24 walkthrough <ArrowUpRight size={15} />
+          </a>
           <div className="row">
             <button className="outline" onClick={() => go("citizen")}>
               Citizen portal <ArrowUpRight />
@@ -360,7 +368,8 @@ export default function Page() {
     [origin, start] = useState<Point>(),
     [positions, showPositions] = useState<Position[]>([]);
   const [comparison, checkPhoto] = useState("");
-  const demoOwner = useRef(""),
+  const guideRequests = useRef<AbortController | null>(null),
+    demoOwner = useRef(""),
     trial = useRef(""),
     [judge, guide] = useState(false);
   const [light, theme] = useState(true),
@@ -397,6 +406,8 @@ export default function Page() {
     import("@supabase/supabase-js").SupabaseClient["auth"] | null
   >(null);
   async function api<T>(path: string, body?: unknown): Promise<T> {
+    if (judge && !trial.current)
+      throw new DOMException("Guide closed", "AbortError");
     const auth = sessionAuth.current;
     if (auth && token.current) {
       const { data, error } = await auth.getSession();
@@ -405,6 +416,10 @@ export default function Page() {
       token.current = data.session.access_token;
     }
     const r = await fetch(base + path, {
+      signal:
+        trial.current && path !== "/guide/end"
+          ? guideRequests.current?.signal
+          : undefined,
       headers: {
         "Content-Type": "application/json",
         ...(trial.current ? { "X-Nagar-Trial": trial.current } : {}),
@@ -515,6 +530,8 @@ export default function Page() {
         demoOwner.current = crypto.randomUUID();
         trial.current = (await api<{ session: string }>("/guide", {})).session;
       }
+      guideRequests.current?.abort();
+      guideRequests.current = new AbortController();
       token.current = "guide-" + r;
       try {
         await refresh();
@@ -546,6 +563,8 @@ export default function Page() {
       void sessionAuth.current.signOut({ scope: "local" }).catch(() => {});
       sessionAuth.current = null;
     } else if (trial.current) {
+      guideRequests.current?.abort();
+      guideRequests.current = null;
       void api("/guide/end", {}).catch(() => {});
       void outbox(demoOwner.current + ":worker", []).catch(() => {});
       demoOwner.current = "";

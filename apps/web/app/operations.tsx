@@ -329,7 +329,7 @@ export default function Operations(props: Props) {
             });
         }
       }
-      if (staff && tab !== 0 && !lite) {
+      if (!cancel() && staff && tab !== 0 && !lite) {
         const e = await get<EventRow[]>("/events");
         if (!cancel()) E(e);
       }
