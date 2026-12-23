@@ -21,6 +21,7 @@ try {
     "migrations/003_user_storage.sql",
     "migrations/004_field_positions.sql",
     "migrations/005_report_photos.sql",
+    "migrations/006_operations.sql",
     "seed/demo.sql",
     "policy_test.sql",
   ]) {

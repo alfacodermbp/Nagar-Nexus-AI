@@ -27,6 +27,8 @@ import alerts
 from copilot import Ask, answer
 from vision import analyze, photo, voice_draft
 import evidence
+import signals, operations, sys
+from typing import Literal
 
 root = Path(__file__).resolve().parent
 load_dotenv(root.parent.parent / ".env", interpolate=False)
@@ -177,6 +179,7 @@ def history(q, cid, status, user, note=""):
         secrets.token_hex(12),
     )
     log(q, user, cid + " " + status)
+    signals.change(q, cid, status, local_data())
 
 
 cats = [
@@ -188,6 +191,9 @@ cats = [
     "Blocked drain",
     "Foul smell",
     "Street cleaning",
+    "Road damage",
+    "Public transit",
+    "Other civic issue",
 ]
 roles = ["citizen", "worker", "officer", "admin"]
 
@@ -196,7 +202,11 @@ def init():
     if not demo:
         return
     with db() as q:
-        for sql in (root / "schema.sql").read_text().split(";"):
+        for sql in (
+            (root / "schema.sql").read_text()
+            + ";"
+            + (root / "operations.sql").read_text()
+        ).split(";"):
             if sql.strip():
                 q(sql)
         if cloud_identity.get():
@@ -291,7 +301,7 @@ async def guard(req: Request, call):
     if hits[key] > 180:
         return JSONResponse({"detail": "Slow down"}, 429)
     if req.method == "POST":
-        if "content-length" not in req.headers or int(
+        if not req.headers.get("content-length", "").isdigit() or int(
             req.headers.get("content-length", "0")
         ) > (17000000 if req.url.path == "/api/v1/complaints" else 4700000):
             return JSONResponse({"detail": "Upload limit 3 MB"}, 413)
@@ -417,7 +427,12 @@ def identity(authorization: str = Header("")):
                 "insert into profiles(id,role) values(?,'citizen') on conflict do nothing",
                 name,
             )
-        return q("select id,role from profiles where id=?", name)[0]
+        user = q("select id,role from profiles where id=?", name)[0]
+        if user["role"] == "officer":
+            scope = q("select ward from operator_wards where actor=?", name)
+            if scope:
+                user["scope"] = scope[0]["ward"]
+        return user
 
 
 User = Depends(identity)
@@ -428,7 +443,9 @@ def staff(u):
 
 
 def visible(u, c):
-    return staff(u) or (c["worker"] if u["role"] == "worker" else c["owner"]) == u["id"]
+    if staff(u):
+        return signals.permitted(u, c["ward"])
+    return (c["worker"] if u["role"] == "worker" else c["owner"]) == u["id"]
 
 
 def cases(q):
@@ -489,11 +506,15 @@ def dashboard(u=User):
                 u["id"],
             )
         )
+        rows = [r for r in rows if visible(u, r)]
         result = []
         by_id = {c["id"]: c for c in rows}
         for c in rows:
             c.update(history=[], photos=[])
         if rows:
+            for a in q("select id,quality,channel,deadline,lang from case_intake"):
+                if a["id"] in by_id:
+                    by_id[a["id"]].update(a)
             condition = (
                 ""
                 if staff(u)
@@ -508,12 +529,16 @@ def dashboard(u=User):
                 + " order by h.at",
                 *args,
             ):
+                if h["id"] not in by_id:
+                    continue
                 by_id[h.pop("id")]["history"].append(h)
             for f in q(
                 "select m.id,m.kind from complaint_media m join complaints c on c.id=m.id"
                 + condition,
                 *args,
             ):
+                if f["id"] not in by_id:
+                    continue
                 by_id[f["id"]]["photos"].append(f["kind"])
         for c in rows:
             for k in ["owner", "request", "fingerprint", "location"]:
@@ -537,7 +562,7 @@ def dashboard(u=User):
             else [],
             scores=scores(rows) if staff(u) else [],
             trend=q("select * from cleanliness_scores order by at desc limit 100")
-            if staff(u)
+            if staff(u) and not u.get("scope")
             else [],
             audit=q("select * from audit_logs order by at desc limit 50")
             if u["role"] == "admin"
@@ -576,6 +601,8 @@ def voice(b: VoiceRequest, u=User):
 
 
 class Report(BaseModel):
+    channel: Literal["Web", "Voice", "Transit"] = "Web"
+    language: Literal["en", "hi"] = "en"
     images: list[str] = Field(default_factory=list, max_length=4)
     x: float = Field(ge=80.26, le=80.40)
     y: float = Field(ge=26.425, le=26.535)
@@ -663,6 +690,13 @@ def submit(b: Report, u=User):
         )
         for kind, path in stored.items():
             link_media(q, cid, kind, path)
+        signals.intake(
+            q,
+            cid,
+            "Transit" if b.category == "Public transit" else b.channel,
+            b.language,
+            "Selected pin",
+        )
         history(q, cid, "Submitted", name)
         return dict(id=cid)
 
@@ -716,6 +750,15 @@ def update(cid: str, b: Update, tasks: BackgroundTasks, u=User):
         if t in ["Rejected", "Disputed", "Reopened"]:
             check(b.note.strip(), "Explain the decision", 422)
         if t == "Verified":
+            check(
+                not q(
+                    "select id from drone_inspections where cid=? and state='Pending'",
+                    cid,
+                ),
+                "Review the inspection first",
+                409,
+            )
+        if t == "Verified":
             check(b.priority in ["High", "Normal"])
             q("update complaints set priority=? where id=?", b.priority, cid)
         if t == "Assigned":
@@ -744,22 +787,15 @@ def update(cid: str, b: Update, tasks: BackgroundTasks, u=User):
                 score["score"],
                 now(),
             )
-    if (
-        not demo
-        and t in ("Assigned", "Completed", "Resolved", "Escalated")
-        and os.getenv("NAGAR_ALERT_CHANNEL") in ("sms", "whatsapp")
-    ):
-        tasks.add_task(alert_desk, cid, t)
+        if (
+            not local_data()
+            and t in ("Assigned", "Completed", "Resolved", "Escalated")
+            and os.getenv("ALERT_DELIVERY_MODE") == "consented-desk"
+            and not c["owner"].startswith("ivr:")
+        ):
+            operations.enqueue(q, cid, t, c["ward"])
+            tasks.add_task(operations.deliver, sys.modules[__name__])
     return dict(status=t)
-
-
-def alert_desk(cid, t):
-    result = alerts.deliver(cid, t)
-    try:
-        with db() as q:
-            log(q, "duty alerts", f"{cid} {t} · {result}")
-    except Exception:
-        print("Duty alert audit unavailable", flush=True)
 
 
 @api.get("/ready")
@@ -780,7 +816,8 @@ def futurelab(b: Scenario, u=User):
         rows = [
             c
             for c in cases(q)
-            if c["status"]
+            if visible(u, c)
+            and c["status"]
             not in ("Resolved", "Rejected", "Completed", "Citizen Verification")
         ]
         fleet = [
@@ -798,6 +835,8 @@ def futurelab(b: Scenario, u=User):
             json.dumps(result),
             now(),
         )
+        if not u.get("scope"):
+            result["transit"] = operations.transit.disruption(q, b, rows, True)
         log(q, u["id"], "FutureLab comparison")
     return result
 
@@ -863,7 +902,10 @@ def run(b: Scenario, u=User):
 def change(name: str, role: str, u=User):
     check(u["role"] == "admin" and name != u["id"] and role in roles)
     with db() as q:
-        check(q("select id from profiles where id=?", name))
+        check(
+            not name.startswith("ivr:")
+            and q("select id from profiles where id=?", name)
+        )
         q("update profiles set role=? where id=?", role, name)
         log(q, u["id"], name + " → " + role)
     return True
@@ -1018,7 +1060,9 @@ def positions(u=User):
     with db() as q:
         q("delete from field_positions where at<?", now() - 300000000)
         return q(
-            "select f.id,c.vehicle,f.x,f.y,f.accuracy,f.at from field_positions f join complaints c on c.id=f.id and c.worker=f.worker where c.status in ('Assigned','In Progress') order by f.at desc"
+            "select f.id,c.vehicle,f.x,f.y,f.accuracy,f.at from field_positions f join complaints c on c.id=f.id and c.worker=f.worker where c.status in ('Assigned','In Progress') and (?='' or c.ward=?) order by f.at desc",
+            u.get("scope", ""),
+            u.get("scope", ""),
         )
 
 
@@ -1062,4 +1106,5 @@ def river(u=User):
         raise HTTPException(503, "River forecast unavailable") from None
 
 
+operations.install(sys.modules[__name__])
 app.include_router(api)
