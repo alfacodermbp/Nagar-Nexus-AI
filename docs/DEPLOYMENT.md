@@ -36,3 +36,8 @@ Keep credentials in the Vercel production environment. No operator importer, pho
 ## Public guided demo
 
 Apply 007_judge_sessions.sql after 006. Keep APP_ENV=production on Vercel. The guide stores server-generated snapshots in nagar.judge_sessions, accessible through nexus_api. Each tab holds its random session handle in memory. End guide requests deletion. Abandoned sessions expire after 90 minutes and are purged on the next launch. Capacity is 100 active sessions and 3 MB compressed per session. Use sample photos only. Real accounts, provider webhooks, telemetry ingestion and delivery are separate.
+
+
+## Camera release
+
+Apply 008_sky.sql before the camera API. Its optional rollback at supabase/rollback/008_sky.sql removes camera records and should only be run after backing up evidence and reverting the API. Ship services/api/can_v1.npz with the Python function. The optional training and bridge environments stay off Vercel. The generated judge footage and captioned walkthrough are browser assets. To recapture after a local production build on Windows, install Playwright FFmpeg from apps/web and run node scripts/tour.mjs from the repository root. The script uses test-only servers on loopback ports 3022 and 8022.

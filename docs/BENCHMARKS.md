@@ -25,3 +25,10 @@ Final local run: nine API tests passed in 7.23 seconds, one Chrome workflow pass
 ## PS 04 local calculation sample
 
 On the development Windows machine, 100 one-call timeit runs at synthetic timestamp 1740000000 measured the four-bus board at 0.73 ms median and 1.37 ms p95. One match on the first trip took 0.086 ms median and 0.159 ms p95. These exclude HTTP, authentication, rendering and database time. Reproduce with transit.board(None, 1740000000) and transit.match on the first trip and bus returned by transit.synthetic for that timestamp. With rain 0 and closed edge 21–22 on route 04, the fallback via grid row 14–20 adds 11.1 modeled minutes. There is no calibration against observed Kanpur bus speeds.
+
+
+## Sky can-v1 evaluation
+
+[Machine-readable run](../ml/evaluation/report.json) and [training procedure](../ml/README.md). Twenty-two CPU training epochs used 800 generated scenes, 160 validation scenes and 200 held-out generated scenes. At score 0.85 and IoU 0.5 the synthetic test recorded 100 true positives, zero false positives and zero missed targets. Median detector runtime was 2.40 ms and p95 was 3.43 ms on the development laptop. These are warm, local 640 × 360 detector measurements. They exclude upload and database latency.
+
+All examples share a procedural generator with a narrow color and shape distribution. The perfect synthetic result does not estimate real-world performance or hazard prevalence. No physical flight, emergency detection or real-world accuracy claim is made. OpenCV decoded the first eight frames of the generated recording with a detection in each. The automated browser scenario checks Web Audio oscillator starts, not physical speaker output.

@@ -2,9 +2,9 @@
 
 ## PS 04 release
 
-The [coverage matrix](README.md#ps-04-coverage) and [operational limits](docs/PS04.md) distinguish measured behavior from simulations. Migration 006 adds 16 private tables with RLS, device and event spatial indexes and a ward-aware evidence rule. Existing demo credentials stay local. The public preview uses generated timetables. The officer simulator and keypad are available in the local guided trial.
+The [coverage matrix](README.md#ps-04-coverage) and [operational limits](docs/PS04.md) distinguish measured behavior from simulations. The public guided demo supports all four roles. Migration 008 adds private camera sessions, samples and reviewed findings. See [model limitations](ml/README.md) and [worker behavior](docs/PS04.md). Migration 006 adds 16 private tables with RLS, device and event spatial indexes and a ward-aware evidence rule. Existing demo credentials stay local. The public preview uses generated timetables. The officer simulator and keypad are available in the public guided trial.
 
-Verified locally with 24 Python tests, PostgreSQL migration and policy checks, the adapter round trip, TypeScript, lint, production build and four Playwright scenarios. Physical telemetry, live GTFS, PSTN calls and external deliveries remain unverified. Review SECURITY.md before handling sensitive data.
+Verified locally with 27 Python tests, PostgreSQL migration and policy checks, the adapter round trip, TypeScript, lint, production build and five Playwright scenarios. Physical telemetry, live GTFS, PSTN calls and external deliveries remain unverified. Review SECURITY.md before handling sensitive data.
 
 ## Upgrade matrix
 

@@ -7,7 +7,7 @@
 
 Hack Uttar Pradesh · PS 04 · Sanitation and road access
 
-[Open live site](https://nagar-nexus-ai.vercel.app) · [Try the demo](#try-the-demo) · [Run locally](#run-on-windows) · [Free API setup](docs/API_SETUP.md) · [Deployment](docs/DEPLOYMENT.md) · [Data sources](docs/DATA_PROVENANCE.md)
+[Watch the captioned tour](https://nagar-nexus-ai.vercel.app/ps04-tour.mp4) · [Open live site](https://nagar-nexus-ai.vercel.app) · [Try the demo](#try-the-demo) · [Run locally](#run-on-windows) · [Free API setup](docs/API_SETUP.md) · [Deployment](docs/DEPLOYMENT.md) · [Data sources](docs/DATA_PROVENANCE.md)
 </div>
 
 ![Kanpur rainfall scenario and report entry points](docs/review/page-1440x900.png)
@@ -22,13 +22,19 @@ A missed pickup can leave waste in a drain. During heavy rain, a blocked drain c
 | --- | --- | --- |
 | Spatial web | Kanpur map, CityGraph dependencies and rainfall controls | OSM geography with a modeled closure grid |
 | Waste routing | FutureLab, equity floors, officer assignment and offline cleanup | [Six-strategy comparison](docs/lab.png) |
-| Nexus Sky | Read-only MAVLink adapter, mission playback, battery trends and case-linked observations | [Simulated inspection](docs/ps04/sky.png) |
+| Nexus Sky | Passive telemetry, mission playback, frame inference, case-linked evidence and staff alarms | [Camera review](docs/ps04/camera.png) |
 | Nexus Transit | Schedule and realtime import, stop search, arrivals, headways and detours | [Synthetic bus routes](docs/ps04/transit.png) |
 | Nexus Setu | Bilingual keypad, reference and PIN lookup, confirmation or dispute | [Local phone simulator](docs/ps04/setu.png). PSTN opt-in |
 | Nexus Signal | Ward and access channel counts, SLA, resolution percentiles and clusters | [Officer analytics](docs/ps04/signal.png) |
 | Nexus Alert | Review, assignment, escalation, resolution and delivery trail | [Internal inbox](docs/ps04/alert.png). External sends off by default |
 
 ![Inspection fleet and linked officer review](docs/ps04/sky.png)
+
+## Sky camera and hazard review
+
+![Camera analyzing the recorded synthetic red can in the judge sandbox](docs/ps04/camera.png)
+
+Launch demo → 4 / admin → Command Center → Drone Intelligence. Run simulation, enable sound, then start analysis. Wait for three matching frames. Acknowledge the suspected litter alert and inspect the crop before linking evidence. For a full walkthrough see [PS 04](docs/PS04.md). The [training run](ml/README.md) supports a staged red can only. The browser plays synthetic footage while the Python model evaluates each sample. No claim of real-world detection accuracy or physical flight is made.
 
 ## Try the demo
 
@@ -207,3 +213,14 @@ Officers and workers can open a case and tap the map to choose a road origin or 
 Copilot answers questions about visible cases, ward counts, urgency and overdue work. Officers can set a budget and rainfall for a read-only dispatch comparison. Enable Gemini to classify the typed question. Case records stay on the server. Local rules handle missing credentials and provider failures. Follow-up questions inherit the ward until cleared.
 
 [Sample team pricing](http://127.0.0.1:3000/pricing.html) and [Orvo design picker](http://127.0.0.1:3000/orvo/style-explorer.html) are separate design studies. Gather and its prices are illustrative. No subscriptions are charged.
+
+
+## Credits and submission notes
+
+[Hack Uttar Pradesh PS 04 and event rules](https://unstop.com/hackathons/hack-uttar-pradesh-2026-riwa-creatives-1817499/amp). This is a civic prototype for evaluation, independent of municipal services. The team should verify its participation dates with the organizers. The repository history is retained.
+
+- UI and testing use [Next.js](https://nextjs.org/), [React](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), [Lucide](https://lucide.dev/), [Tailwind CSS](https://tailwindcss.com/), [Motion](https://motion.dev/), [Recharts](https://recharts.org/) and [Playwright](https://playwright.dev/). [Web manifest](apps/web/package.json).
+- Services use [FastAPI](https://fastapi.tiangolo.com/), [Pydantic](https://docs.pydantic.dev/), [Psycopg](https://www.psycopg.org/), [PostGIS](https://postgis.net/), [Supabase Auth and Storage](https://supabase.com/), [NetworkX](https://networkx.org/), [OR-Tools](https://developers.google.com/optimization), [Python](https://www.python.org/), [SQLite](https://sqlite.org/) and [Vercel](https://vercel.com/). [Runtime dependencies](services/api/requirements.txt).
+- Model training and media processing use [PyTorch](https://pytorch.org/), [NumPy](https://numpy.org/), [Pillow](https://python-pillow.org/), [OpenCV](https://opencv.org/), [pyvirtualcam](https://github.com/letmaik/pyvirtualcam) and [FFmpeg](https://ffmpeg.org/). Telemetry and transit adapters support [pymavlink](https://github.com/ArduPilot/pymavlink) and [GTFS Realtime](https://gtfs.org/).
+- Optional integrations include [Gemini](https://ai.google.dev/), [Mapbox](https://www.mapbox.com/), [Open-Meteo](https://open-meteo.com/), [OpenStreetMap](https://www.openstreetmap.org/copyright) and [DataMeet](https://datameet.org/). See [data attribution](docs/DATA_PROVENANCE.md) and [API setup](docs/API_SETUP.md).
+- Camera ingestion, edge processing and event separation were informed by [OpenVisualCloud Smart-City-Sample](https://github.com/OpenVisualCloud/Smart-City-Sample) and the [smart-city topic](https://github.com/topics/smart-city). The project uses its own code and generated recording. [TACO](https://github.com/pedropro/TACO) informed the optional importer. [Training provenance and rights](ml/datasets/README.md).
