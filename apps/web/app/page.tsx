@@ -1,4 +1,5 @@
 "use client";
+import { GlobalAlerts } from "./sky-camera";
 import { useState, useEffect, useRef } from "react";
 import { Fleet, Street, Share, River, type Road } from "./field";
 import type { Position } from "./twin";
@@ -421,6 +422,13 @@ export default function Page() {
             : "Request failed. Please retry."),
       );
     }
+    if (path === "/alerts/stream") {
+      const row = (await r.text())
+        .split("\n")
+        .find((x) => x.startsWith("data: "));
+      if (!row) throw Error("Alert feed unavailable");
+      return JSON.parse(row.slice(6));
+    }
     return r.json();
   }
   async function act(fn: () => Promise<void>) {
@@ -671,6 +679,9 @@ export default function Page() {
           )}
         </div>
       </header>
+      {staff && (
+        <GlobalAlerts key={role} api={api} open={() => T("Alert Center")} />
+      )}
       {judge && (
         <div className="row guide">
           <strong>Demo · 90 min</strong>
@@ -976,9 +987,12 @@ export default function Page() {
               · {role} {busy ? "· Working…" : ""}
             </small>
           </nav>
-          {["Command Center", "Smart Transit", "Phone Services"].includes(
-            tab,
-          ) ? (
+          {[
+            "Alert Center",
+            "Command Center",
+            "Smart Transit",
+            "Phone Services",
+          ].includes(tab) ? (
             <Operations
               key={tab + role}
               api={api}

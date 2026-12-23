@@ -6,11 +6,11 @@ import {
   Radio,
   Bell,
   Activity,
-  Volume2,
   MapPin,
   RefreshCw,
   ArrowUpRight,
 } from "lucide-react";
+import { Camera } from "./sky-camera";
 import Twin from "./twin";
 import "./operations.css";
 
@@ -52,6 +52,7 @@ type Frame = {
   flags: string[];
 };
 type Fleet = {
+  simulation?: { state: string };
   devices: Frame[];
   history: Frame[];
   inspections: {
@@ -246,19 +247,6 @@ function Bars({
     </section>
   );
 }
-function tone() {
-  const a = new AudioContext(),
-    osc = a.createOscillator(),
-    g = a.createGain();
-  osc.connect(g);
-  g.connect(a.destination);
-  osc.frequency.value = 640;
-  g.gain.value = 0.08;
-  g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + 0.35);
-  osc.start();
-  osc.stop(a.currentTime + 0.4);
-  osc.onended = () => void a.close();
-}
 function speak(call: Call) {
   if ("speechSynthesis" in window) {
     speechSynthesis.cancel();
@@ -279,13 +267,13 @@ export default function Operations(props: Props) {
   const [fleet, F] = useState<Fleet>(),
     [device, D] = useState(""),
     [frame, seek] = useState(-1),
-    [running, run] = useState(false),
     [ground, G] = useState(false);
   const [board, B] = useState<Board>(),
     [route, R] = useState(""),
     [stop, S] = useState(""),
     [query, Q] = useState(""),
     [location, locate] = useState<number[]>(),
+    [include_sky, assess] = useState(false),
     [rain, rainfall] = useState(55),
     [impact, I] = useState<Impact>(),
     [trail, path] = useState<Vehicle[]>([]);
@@ -295,7 +283,6 @@ export default function Operations(props: Props) {
     [events, E] = useState<EventRow[]>([]);
   const [inbox, N] = useState<Inbox>(),
     [notes, reason] = useState<Record<string, string>>({}),
-    [sound, audio] = useState(false),
     [notify, push] = useState(false);
   const [call, C] = useState<Call>(),
     [digits, press] = useState(""),
@@ -313,7 +300,6 @@ export default function Operations(props: Props) {
         if (!cancel()) B(b);
       }
       if (tab === 1) {
-        if (running) await get("/drones/simulate", { count: 1 });
         const f = await get<Fleet>(
           "/drones?device=" + encodeURIComponent(ground ? "Field" : device),
         );
@@ -337,7 +323,6 @@ export default function Operations(props: Props) {
         );
         seen.current = new Set(n.items.map((x) => x.id));
         if (fresh) {
-          if (sound) tone();
           if (notify && Notification.permission === "granted")
             new Notification(fresh.origin + " · " + fresh.title, {
               body: fresh.ward,
@@ -349,7 +334,7 @@ export default function Operations(props: Props) {
         if (!cancel()) E(e);
       }
     },
-    [tab, device, days, filter, sound, notify, lite, staff, running, ground],
+    [tab, device, days, filter, notify, lite, staff, ground],
   );
   useEffect(() => {
     let dead = false;
@@ -361,7 +346,10 @@ export default function Operations(props: Props) {
         if (!dead) error((e as Error).message);
       } finally {
         if (!dead && !lite && tab !== 4)
-          timer = setTimeout(cycle, running ? 2500 : tab === 0 ? 10000 : 15000);
+          timer = setTimeout(
+            cycle,
+            tab === 1 ? 3000 : tab === 0 ? 10000 : 15000,
+          );
       }
     }
     void cycle();
@@ -369,7 +357,7 @@ export default function Operations(props: Props) {
       dead = true;
       clearTimeout(timer);
     };
-  }, [load, lite, tab, running]);
+  }, [load, lite, tab]);
   useEffect(
     () => () => {
       window.speechSynthesis?.cancel();
@@ -475,7 +463,6 @@ export default function Operations(props: Props) {
                   error("");
                   say("");
                   choose(i);
-                  run(false);
                 }}
               >
                 <Icon />
@@ -502,7 +489,6 @@ export default function Operations(props: Props) {
                   checked={lite}
                   onChange={(e) => {
                     light(e.target.checked);
-                    run(false);
                   }}
                 />{" "}
                 Low bandwidth
@@ -655,6 +641,17 @@ export default function Operations(props: Props) {
                     </button>
                   </div>
                   <label>
+                    <input
+                      type="checkbox"
+                      checked={include_sky}
+                      onChange={(e) => {
+                        assess(e.target.checked);
+                        I(undefined);
+                      }}
+                    />{" "}
+                    Include approved Sky findings
+                  </label>
+                  <label>
                     Rainfall · {rain} mm
                     <input
                       type="range"
@@ -672,7 +669,12 @@ export default function Operations(props: Props) {
                     onClick={() =>
                       action(async () => {
                         path([]);
-                        I(await api<Impact>("/transit/disruptions", { rain }));
+                        I(
+                          await api<Impact>("/transit/disruptions", {
+                            rain,
+                            include_sky,
+                          }),
+                        );
                       })
                     }
                   >
@@ -790,6 +792,28 @@ export default function Operations(props: Props) {
       )}
       {tab === 1 && fleet && (
         <>
+          <Camera
+            api={api}
+            demo={demo}
+            device={ground ? "" : p?.device || ""}
+            cid={selected?.id || ""}
+            cases={available}
+            select={select}
+            refresh={refresh}
+            open={open}
+            lite={lite}
+            simulation={demo && !scoped ? fleet.simulation?.state : undefined}
+            busy={busy}
+            command={(cmd) =>
+              action(async () => {
+                await api("/drones/control", { action: cmd });
+                seek(-1);
+                D("SIM-01");
+                G(false);
+                F(await api<Fleet>("/drones?device=SIM-01"));
+              })
+            }
+          />
           <div className="opGrid">
             <div className="stack">
               <section className="panel stack">
@@ -801,26 +825,6 @@ export default function Operations(props: Props) {
                       {fleet.devices.length === 1 ? "device" : "devices"}
                     </small>
                   </div>
-                  {demo && !scoped && (
-                    <button
-                      className="primary"
-                      disabled={busy || lite}
-                      onClick={() =>
-                        action(async () => {
-                          if (!running) {
-                            await api("/drones/simulate", { count: 26 });
-                            seek(-1);
-                            D("SIM-01");
-                            G(false);
-                            await load();
-                          }
-                          run(!running);
-                        })
-                      }
-                    >
-                      {running ? "Pause simulation" : "Run simulation"}
-                    </button>
-                  )}
                 </div>
                 <div className="row">
                   {fleet.devices.map((d) => (
@@ -840,7 +844,7 @@ export default function Operations(props: Props) {
                     className={ground ? "on" : "outline"}
                     onClick={() => {
                       G(true);
-                      run(false);
+
                       seek(-1);
                     }}
                   >
@@ -889,7 +893,6 @@ export default function Operations(props: Props) {
                         max={Math.max(0, frames.length - 1)}
                         value={frame < 0 ? frames.length - 1 : frame}
                         onChange={(e) => {
-                          run(false);
                           seek(+e.target.value);
                         }}
                       />
@@ -925,7 +928,7 @@ export default function Operations(props: Props) {
                       ? "Ground observation · choose a case to attach evidence."
                       : "No packets yet. " +
                         (demo
-                          ? "Run the local simulation or select Field inspection."
+                          ? "Start the simulator or select Field inspection."
                           : "Waiting for an authorized device.")}
                   </small>
                 )}
@@ -1144,19 +1147,6 @@ export default function Operations(props: Props) {
                   <option key={w}>{w}</option>
                 ))}
             </select>
-            <button onClick={() => tone()}>
-              <Volume2 />
-              Test sound
-            </button>
-            <button
-              className="outline"
-              onClick={() => {
-                if (!sound) tone();
-                audio(!sound);
-              }}
-            >
-              {sound ? "Mute alerts" : "Enable sound"}
-            </button>
             {"Notification" in window && (
               <button
                 className="outline"
@@ -1258,7 +1248,8 @@ export default function Operations(props: Props) {
             <section className="panel stack">
               <h3>Delivery history</h3>
               <small>
-                Sound and browser notifications work while this view is open.
+                Sound follows you across staff pages. Browser notifications
+                require this view.
               </small>
               {inbox.attempts.map((a, i) => (
                 <div className="opItem" key={i}>

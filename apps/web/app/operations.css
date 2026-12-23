@@ -256,3 +256,139 @@
     gap: 12px;
   }
 }
+
+.skyAlerts {
+  background: var(--panel);
+  padding: 4px 16px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.skyAlerts input[type="range"] {
+  width: 78px;
+  accent-color: var(--mint);
+}
+.skyAlerts button {
+  font-size: 12px;
+  min-height: 32px;
+}
+.skyAlerts .skyToast {
+  position: fixed;
+  z-index: 600;
+  bottom: 18px;
+  right: 18px;
+  max-width: 90vw;
+  background: #113e3d;
+  color: white;
+  border-left: 5px solid #ffb895;
+  padding: 18px;
+  box-shadow: 0 12px 36px #00182233;
+}
+.skyDesk {
+  display: grid;
+  grid-template-columns: minmax(230px, 1fr) minmax(320px, 2fr) minmax(
+      210px,
+      1fr
+    );
+  gap: 14px;
+}
+.skyDesk .stack {
+  min-width: 0;
+  justify-content: flex-start;
+  align-self: stretch;
+  gap: 12px;
+}
+.skyDesk select,
+.skyDesk input,
+.skyDesk label {
+  min-width: 0;
+  width: 100%;
+  display: block;
+}
+.skyDesk select {
+  margin-top: 4px;
+}
+.skyDesk .eyebrow {
+  font-size: 11px;
+  color: var(--mint);
+  letter-spacing: 0.09em;
+}
+.skyDesk .row {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.skyDesk button {
+  font-size: 13px;
+  padding: 9px 11px;
+}
+.skyDesk summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+.skyScreen {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: #b9dcd9;
+  background: radial-gradient(ellipse at center, #153647, #071924);
+}
+.skyScreen span {
+  position: absolute;
+  font-size: 14px;
+}
+.skyScreen canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: contain;
+}
+.skyCrop {
+  height: 100px;
+  width: 100%;
+  object-fit: contain;
+  background: #102634;
+  border-radius: 10px;
+}
+.skyPlots {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.skyPlots svg {
+  display: block;
+  width: 100%;
+  max-height: 45px;
+  color: var(--mint);
+}
+.skyPlots strong {
+  display: block;
+  font-size: 21px;
+}
+@media (max-width: 1010px) {
+  .skyDesk {
+    grid-template-columns: minmax(215px, 1fr) minmax(0, 2fr);
+  }
+  .skyDesk > .stack:nth-child(3) {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 680px) {
+  .skyDesk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .skyAlerts {
+    gap: 2px;
+    padding: 3px 6px;
+  }
+  .skyAlerts button {
+    padding: 5px;
+  }
+  .skyPlots {
+    gap: 6px;
+  }
+  .skyPlots small {
+    font-size: 11px;
+  }
+}

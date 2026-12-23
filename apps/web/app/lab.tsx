@@ -121,13 +121,14 @@ export function Lab({
 }: {
   rows: EventCase[];
   run: (
-    s: typeof defaults & { closed_edges: number[][] },
+    s: typeof defaults & { closed_edges: number[][]; include_sky: boolean },
   ) => Promise<LabResult>;
   open: (id: string, v?: number) => void;
   busy: boolean;
   view: string;
 }) {
-  const [inputs, set] = useState(defaults),
+  const [include_sky, toggleSky] = useState(false),
+    [inputs, set] = useState(defaults),
     [result, save] = useState<LabResult>(),
     [strategy, pick] = useState("Optimized"),
     [split, compare] = useState(false),
@@ -168,7 +169,7 @@ export function Lab({
       (n.id + " " + n.kind).toLowerCase().includes(search.toLowerCase()),
     ) || [];
   const preview = async () => {
-    const out = await run({ ...inputs, closed_edges: edges });
+    const out = await run({ ...inputs, include_sky, closed_edges: edges });
     save(out);
     seek(2);
     play(false);
@@ -293,6 +294,17 @@ export function Lab({
           >
             <details>
               <summary>Scenario inputs</summary>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={include_sky}
+                  onChange={(e) => {
+                    toggleSky(e.target.checked);
+                    save(undefined);
+                  }}
+                />{" "}
+                Prioritize cases with approved Sky evidence in this scenario
+              </label>
               <div className="filters">
                 {keys.map((k, i) => (
                   <label key={k}>

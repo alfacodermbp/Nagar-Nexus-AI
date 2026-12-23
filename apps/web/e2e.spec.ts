@@ -376,3 +376,79 @@ test("PS04 keypad to inspection, buses, signals and alarms", async ({
   await shot("alert-mobile");
   expect(errors).toEqual([]);
 });
+
+test("Sky camera, global sound, navigation and case review", async ({
+  page,
+}) => {
+  await page.route("http://127.0.0.1:8000/**", async (r) => {
+    const response = await r.fetch({
+      url: r.request().url().replace(":8000", ":8021"),
+    });
+    await r.fulfill({ response });
+  });
+  await page.addInitScript(() => {
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) {
+      document.documentElement.dataset.beeps = String(
+        Number(document.documentElement.dataset.beeps || 0) + 1,
+      );
+      return start.call(this, when);
+    };
+  });
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).first().click();
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto("/");
+  await click("Launch demo");
+  await click("4 / admin");
+  await click("Command Center");
+  await click("Drone Intelligence");
+  await click("Run simulation");
+  await click("Citizen Grievances");
+  await page.waitForTimeout(2400);
+  await click("Drone Intelligence");
+  await page.getByText("Simulator · Running").waitFor();
+  expect(await page.locator("html").getAttribute("data-beeps")).toBeNull();
+  await click("Enable sound");
+  await click("Start analysis");
+  await page.getByRole("button", { name: "Link evidence" }).waitFor();
+  await page.getByAltText("Cropped candidate for litter review").waitFor();
+  await expect
+    .poll(() => page.locator("html").getAttribute("data-beeps"), {
+      timeout: 16000,
+    })
+    .not.toBe("1");
+  await page.locator(".skyToast").waitFor({ state: "hidden", timeout: 15000 });
+  await page
+    .locator(".skyDesk")
+    .screenshot({ path: "../../docs/ps04/camera.png" });
+  await click("Stop analysis");
+  await click("Link evidence");
+  await page.getByText(/matches · Approved/).waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page
+    .locator(".skyDesk")
+    .screenshot({ path: "../../docs/ps04/camera-mobile.png" });
+  expect(
+    await page.evaluate(() => document.body.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await click("Pause simulation");
+  await click("Resume simulation");
+  await click("Stop simulation");
+  await click("Reset simulation");
+  await page.getByLabel("Inspection source").selectOption("MP4");
+  await page.locator('.skyDesk input[type="file"]').setInputFiles({
+    name: "bad.mp4",
+    mimeType: "video/mp4",
+    buffer: Buffer.from("corrupt"),
+  });
+  await click("Start analysis");
+  await page
+    .getByRole("alert")
+    .filter({ hasText: /corrupt|source|supported/i })
+    .first()
+    .waitFor();
+  const ended = page.waitForResponse((r) => r.url().endsWith("/guide/end"));
+  await click("End guide");
+  expect((await ended).ok()).toBeTruthy();
+});
