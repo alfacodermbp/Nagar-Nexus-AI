@@ -7,3 +7,8 @@ The service rectangle covers 80.26–80.40 E and 26.425–26.535 N. This covers 
 * [Open-Meteo forecast](https://open-meteo.com/en/docs) and [GloFAS discharge](https://open-meteo.com/en/docs/flood-api) are separate models. The latter is a three-day regional discharge forecast at the returned model grid cell. It is not a flood warning or street inundation prediction.
 * The 7×7 simulation, road closure thresholds, synthetic depot, scenario facilities, estimated costs, simulated vehicles and training reports are illustrative. CityGraph and FutureLab do not infer underground drains from missing OSM geometry. Real case routing uses directed Dijkstra on the separate OSM street graph with one-way handling and a maximum 500 m endpoint snap. It lacks turn restrictions, roadworks, live traffic and guaranteed truck clearance.
 * Worker GPS requires consent and an active assignment. It describes a device, not verified truck telemetry. The officer view polls every 30 seconds. Expired positions are purged on subsequent reads or writes. Stop and completion remove the stored fix. Production schedules show only database slots explicitly prefixed with `Verified:`. Authenticate the source before importing any schedules.
+
+
+## PS 04
+
+The fixture in datasets/transit-demo is an invented two-line, four-trip network on the existing modeled grid. No Kanpur transport operator has supplied an official timetable. The moving demonstration uses repeated 180-second links, staggered departures and one modeled delay. SIM-01 is a deterministic parametric trace. No physical drone flight occurred. The four Setu zones and landmark categories are demonstration codes. They are not official ward numbers or caller GPS. Historical geography and weather sources are unchanged.

@@ -14,6 +14,22 @@ Hack Uttar Pradesh · PS 04 · Sanitation and road access
 
 A missed pickup can leave waste in a drain. During heavy rain, a blocked drain can interrupt access to a hospital. Nagar Nexus connects the report, the crew assignment and the cleanup evidence so a city team can compare the consequences of acting now or waiting.
 
+## PS 04 coverage
+
+[Open the public transit simulation](https://nagar-nexus-ai.vercel.app/#city-preview) · [Judge walkthrough](docs/DEMO_SCRIPT.md) · [API and architecture](docs/PS04.md) · [Benchmarks](docs/BENCHMARKS.md)
+
+| Challenge | Working path | Evidence and limits |
+| --- | --- | --- |
+| Spatial web | Kanpur map, CityGraph dependencies and rainfall controls | OSM geography with a modeled closure grid |
+| Waste routing | FutureLab, equity floors, officer assignment and offline cleanup | [Six-strategy comparison](docs/lab.png) |
+| Nexus Sky | Read-only MAVLink adapter, mission playback, battery trends and case-linked observations | [Simulated inspection](docs/ps04/sky.png) |
+| Nexus Transit | Schedule and realtime import, stop search, arrivals, headways and detours | [Synthetic bus routes](docs/ps04/transit.png) |
+| Nexus Setu | Bilingual keypad, reference and PIN lookup, confirmation or dispute | [Local phone simulator](docs/ps04/setu.png). PSTN opt-in |
+| Nexus Signal | Ward and access channel counts, SLA, resolution percentiles and clusters | [Officer analytics](docs/ps04/signal.png) |
+| Nexus Alert | Review, assignment, escalation, resolution and delivery trail | [Internal inbox](docs/ps04/alert.png). External sends off by default |
+
+![Inspection fleet and linked officer review](docs/ps04/sky.png)
+
 ## Try the demo
 
 On the [live site](https://nagar-nexus-ai.vercel.app), move the rainfall slider to explore a modeled scenario. Use Citizen portal to register or sign in through Supabase. Hosted reports persist. The seeded accounts and guided role switches are available locally only.

@@ -9,3 +9,6 @@
 ## Planning path
 
 The public preview accepts scenario inputs and models two fixed synthetic incidents. The officer-only FutureLab handler reads active cases and available teams, builds CityGraph, evaluates six alternatives, and saves the inputs and result in simulation_runs with an audit event. The UI opens the existing case for individual approval. Replay consumes the role-filtered event history. Guided trials separate SQLite files and session tokens by trial ID. Hosted authentication cannot select a trial.
+
+
+See [PS 04 data flow and APIs](PS04.md) for asynchronous notifications, location quality, passive inspection, transit import and phone callbacks. The service boundary remains web → api. The optional ingestion tools run on an operator machine.

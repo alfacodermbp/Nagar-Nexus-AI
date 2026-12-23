@@ -20,3 +20,8 @@ Final local run: nine API tests passed in 7.23 seconds, one Chrome workflow pass
 ## Local concurrent smoke check
 
 `python scripts/loadcheck.py` ran 120 mixed dashboard, scenario and street routing requests through eight concurrent threads using a fresh local SQLite dataset. Zero failures, 57.3 requests/s, median 134.7 ms, p95 591.6 ms. No network, TLS, Supabase traffic or external provider latency in this check. Perform separate authorized staging load tests before choosing production capacity.
+
+
+## PS 04 local calculation sample
+
+On the development Windows machine, 100 one-call timeit runs at synthetic timestamp 1740000000 measured the four-bus board at 0.73 ms median and 1.37 ms p95. One match on the first trip took 0.086 ms median and 0.159 ms p95. These exclude HTTP, authentication, rendering and database time. Reproduce with transit.board(None, 1740000000) and transit.match on the first trip and bus returned by transit.synthetic for that timestamp. With rain 0 and closed edge 21–22 on route 04, the fallback via grid row 14–20 adds 11.1 modeled minutes. There is no calibration against observed Kanpur bus speeds.

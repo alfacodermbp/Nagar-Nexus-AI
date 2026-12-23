@@ -7,3 +7,6 @@ FutureLab removes forced and flood-sensitive links before routing. Waterlogging 
 Each reachable job uses a separate round trip at 18 km/h plus 10 minutes, ₹250 plus ₹25/km, rounded up. CP-SAT chooses at most one truck per job within total budget, per-truck time and capacity and available crew. Utility sums 100 plus weighted severity and high priority, plus 60 near a facility, minus rounded metres/500 and floor(cost/30). Equity adds a rounded-up minimum per ward with demand. Infeasible plans are flagged. A feasible solution within 0.6 seconds may be suboptimal. Search is combinatorial with one Boolean per job and truck. Only the latest 80 jobs enter the solver. Extra demand stays in the coverage denominator.
 
 FIFO, nearest and priority each try the least loaded feasible vehicle in order. Compare against no action. The separate Simulate tool supports multi-stop routing. Neither planner authorizes assignments.
+
+
+The [PS 04 calculation notes](PS04.md#calculations-and-assumptions) cover interpolation, projection, diversions, stale data, event grouping, density clustering and channel-aware selection before the 80-stop cap.

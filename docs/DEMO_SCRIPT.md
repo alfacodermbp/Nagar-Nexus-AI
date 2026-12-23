@@ -1,4 +1,17 @@
-# Three-minute walkthrough
+# PS 04 judge route
+
+Use local APP_ENV=demo. No paid account is needed. Use synthetic data only. On the public site choose **Explore bus simulation** to see routes without a login.
+
+1. Move the rainfall slider from dry to heavy rain. Launch demo, Continue, then **Try keypad**. Turn on Read aloud if the browser supports it.
+2. Start the simulated call. Press 2 for English or 1 for Hindi. Press 1 to report, 3 for a drain, 3 for Fazalganj and 1 for the market. Pick six private test digits. Press 1 to confirm. Save the eight-digit reference separately. This is a zone marker.
+3. Switch to officer and Continue. Open **Command Center → Drone Intelligence**. Run simulation. Choose the new case and enter a note about the drain. Add a staged photograph if desired. Submit for review, approve the observation and inspect mission replay. Pause before switching.
+4. Open **Smart Transit**. Choose the market line, vary rainfall and check road access. Review the modeled diversion or disconnected result. Try **Use forecast** when online. Examine Alert Center, test sound, acknowledge an alert and assign it with a team name.
+5. In Cases, open the phone report. Verify the landmark manually. Select Under Review then Verified. Use CityGraph and FutureLab, compare the equity and cost plans, then return to Cases and assign a worker. Make sure to use the worker account available in the guide.
+6. Switch to worker, start the job and complete it with a different staged photo. The offline queue can be tested here. Return as officer, check the evidence and choose Citizen Verification.
+7. Switch to citizen and call again. Choose a language, then 2. Enter the saved reference and PIN. Press 1 to confirm or 2 to dispute. In the officer Command Center, check Citizen Grievances for IVR adoption, confirmation and response time. End guide. A fresh launch creates a different trial.
+
+## Short sanitation walkthrough
+
 
 1. Change rainfall from 0 to 65 mm. Show how the modeled access changes. Select Launch demo and Continue. Use only staged photos.
 2. Report a missed pickup. Note the case ID. Choose 2 / officer and Continue. Review and verify it.

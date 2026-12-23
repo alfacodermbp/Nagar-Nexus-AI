@@ -1,5 +1,11 @@
 # Implementation status
 
+## PS 04 release
+
+The [coverage matrix](README.md#ps-04-coverage) and [operational limits](docs/PS04.md) distinguish measured behavior from simulations. Migration 006 adds 16 private tables with RLS, device and event spatial indexes and a ward-aware evidence rule. Existing demo credentials stay local. The public preview uses generated timetables. The officer simulator and keypad are available in the local guided trial.
+
+Verified locally with 24 Python tests, PostgreSQL migration and policy checks, the adapter round trip, TypeScript, lint, production build and four Playwright scenarios. Physical telemetry, live GTFS, PSTN calls and external deliveries remain unverified. Review SECURITY.md before handling sensitive data.
+
 ## Upgrade matrix
 
 |Area|Status|Boundary|
@@ -28,7 +34,7 @@
 - [ ] Docker configuration, CI and public deployment have not run. Docker was unavailable. No public deployment. No Lighthouse run.
 
 ## Remaining production work
-- [ ] Add officer ward scopes at both API and SQL layers, multi-city selection, attachment versioning and deletion, pagination, distributed quotas, alert delivery and managed retention.
+- [ ] Extend ward scoping to multi-city governance. Add attachment versioning, full pagination, managed retention and independent queues.
 - [ ] Replace illustrative network, wards, hospitals, hazards and schedules with licensed validated data. OSM street routing and historical ward lookup are implemented. No elevation pipeline or historical ML training. Model outputs and vehicle playback are simulated.
 - [ ] Distinguish collection rounds from complaint tasks, implement live dispatch ETA and independent schedule compliance, configurable automatic escalation, real-time updates and human-approved assignment of whole tours.
 - [ ] Add public anonymized clusters, dedicated text and evidence comparison services, AI summaries, officer correction of machine labels, richer interactive demo guidance. Current approval uses manual priority and notes. PDF uses browser print.

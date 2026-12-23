@@ -25,3 +25,10 @@ The YAML parser and native builds passed locally. Docker, public DNS, proxy, loa
 ## Kanpur release
 
 Apply migration 004_field_positions.sql once after migration 003. Use /api/v1/ready for database and schema readiness. Host the API and frontend at separate HTTPS origins. Keep app secrets out of Next build arguments. Set resource quotas and a retention task for expired positions on an idle system. Run tests/postgres, pytest, the browser tests and scripts/verify.py. Production Docker contexts include the compressed graph and exclude the unrelated pricing and Orvo studies. A Docker engine and deployment host are still required to validate the container rollout.
+
+
+## PS 04 rollout
+
+Apply 006_operations.sql after 005. The new SQL tables, indexes, scoped grants and the updated private-evidence function must be available before rolling out FastAPI. An unscoped officer retains city access. An administrator with database owner rights can restrict a particular officer by inserting their profile ID and exact ward name in nagar.operator_wards. The application role has read-only access to that table. Check ward boundaries before onboarding staff. Verify anonymous requests to /api/v1/alerts and /api/v1/drones return 401. The public /api/v1/preview/transit endpoint always generates simulation data. For rollback restore the previous application release and leave additive data in place.
+
+Keep credentials in the Vercel production environment. No operator importer, phone line, SMS gateway or persistent worker runs on Vercel by default. A scheduled integration host is required for unattended polling and retries. Review retention, backup, aggregate thresholds, alerts and the security register before a pilot.
