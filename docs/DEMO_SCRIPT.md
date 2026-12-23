@@ -1,10 +1,12 @@
 # PS 04 judge route
 
-Use local APP_ENV=demo. No paid account is needed. Use synthetic data only. On the public site choose **Explore bus simulation** to see routes without a login.
+Open [Nagar Nexus AI](https://nagar-nexus-ai.vercel.app) and choose **Launch demo**. No login or setup is needed. Use sample data only. Keep this tab open for the 90-minute session. Switch roles using the guide bar.
 
-1. Move the rainfall slider from dry to heavy rain. Launch demo, Continue, then **Try keypad**. Turn on Read aloud if the browser supports it.
+For a quick check, review KN-203 as citizen, assign KN-205 as officer, start KN-201 as worker, then toggle vehicle 2 as admin before assigning it.
+
+1. Move the rainfall slider from dry to heavy rain. Choose **Try keypad**. Turn on Read aloud if the browser supports it.
 2. Start the simulated call. Press 2 for English or 1 for Hindi. Press 1 to report, 3 for a drain, 3 for Fazalganj and 1 for the market. Pick six private test digits. Press 1 to confirm. Save the eight-digit reference separately. This is a zone marker.
-3. Switch to officer and Continue. Open **Command Center → Drone Intelligence**. Run simulation. Choose the new case and enter a note about the drain. Add a staged photograph if desired. Submit for review, approve the observation and inspect mission replay. Pause before switching.
+3. Switch to officer. Open **Command Center → Drone Intelligence**. Run simulation. Choose the new case and enter a note about the drain. Add a staged photograph if desired. Submit for review, approve the observation and inspect mission replay. Pause before switching.
 4. Open **Smart Transit**. Choose the market line, vary rainfall and check road access. Review the modeled diversion or disconnected result. Try **Use forecast** when online. Examine Alert Center, test sound, acknowledge an alert and assign it with a team name.
 5. In Cases, open the phone report. Verify the landmark manually. Select Under Review then Verified. Use CityGraph and FutureLab, compare the equity and cost plans, then return to Cases and assign a worker. Make sure to use the worker account available in the guide.
 6. Switch to worker, start the job and complete it with a different staged photo. The offline queue can be tested here. Return as officer, check the evidence and choose Citizen Verification.
@@ -13,11 +15,11 @@ Use local APP_ENV=demo. No paid account is needed. Use synthetic data only. On t
 ## Short sanitation walkthrough
 
 
-1. Change rainfall from 0 to 65 mm. Show how the modeled access changes. Select Launch demo and Continue. Use only staged photos.
-2. Report a missed pickup. Note the case ID. Choose 2 / officer and Continue. Review and verify it.
+1. Change rainfall from 0 to 65 mm. Show how the modeled access changes. Select Launch demo. Use only staged photos.
+2. Report a missed pickup. Note the case ID. Choose 2 / officer. Review and verify it.
 3. Run CityGraph, trace the report to its drain and junction, then open FutureLab. Set rainfall and budget under Scenario inputs, compare plans and play through alternatives. Choose Equity and inspect deferred jobs. The solver only recommends work.
 4. Assign the verified report through Cases. Switch to worker to progress the task and upload a different cleanup photo. Return as officer to review both images. Switch to citizen to confirm resolution. Use Replay as officer to inspect the event trail.
-5. End guide. Launching again creates a fresh local database. Old trials stay on disk.
+5. End guide. Launching again creates a new session with fresh data.
 
 ## Pitch
 

@@ -278,6 +278,8 @@ def install(m):
             )
             require(slot or not b.image, "Four photos already attached", 409)
         img, _ = m.photo(b.image)
+        if img and b.consent:
+            m.guide.budget(m)
         ai = m.analyze([img]) if img and b.consent else None
         with m.evidence_write(b.cid, slot, img, u["id"]) as stored, m.db() as q:
             verify(q)
@@ -428,7 +430,8 @@ def install(m):
         with m.db() as q:
             sky.fleet(q, u)
             s.signal(q, u, 30, "", m.local_data())
-            tasks.add_task(deliver, m)
+            if not m.local_data():
+                tasks.add_task(deliver, m)
             return s.inbox(q, u)
 
     @api.post("/alerts/acknowledge")

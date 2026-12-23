@@ -43,9 +43,7 @@ test("Kanpur response loop", async ({ page }) => {
     await shot("storm-" + width);
   }
   await click("Launch demo");
-  await click("Continue");
   await click("2 / officer");
-  await click("Continue");
   await click("Copilot");
   await click("Compare wards");
   await click("Ask");
@@ -72,6 +70,10 @@ test("Kanpur response loop", async ({ page }) => {
     .waitFor();
   await click("Replay");
   await page.getByLabel("Event filter").waitFor();
+  await click("3 / worker");
+  await click("4 / admin");
+  await click("Admin");
+  await page.getByText("Fleet availability").waitFor();
   await click("End guide");
   await page.setViewportSize({ width: 390, height: 844 });
   const login = async (n: string) => {
@@ -322,7 +324,6 @@ test("PS04 keypad to inspection, buses, signals and alarms", async ({
   page.on("pageerror", (e) => errors.push(e.name));
   await page.goto("/");
   await click("Launch demo");
-  await click("Continue");
   await click("Try keypad");
   await click("Start simulated call");
   await click("2");
@@ -336,7 +337,6 @@ test("PS04 keypad to inspection, buses, signals and alarms", async ({
       .click();
   await page.getByText(/Save your reference/).waitFor();
   await click("2 / officer");
-  await click("Continue");
   await click("Command Center");
   await page.getByText("ARRIVALS AT").waitFor();
   await shot("transit-mobile");

@@ -27,7 +27,7 @@ import alerts
 from copilot import Ask, answer
 from vision import analyze, photo, voice_draft
 import evidence
-import signals, operations, sys
+import signals, operations, sys, guide
 from typing import Literal
 
 root = Path(__file__).resolve().parent
@@ -48,7 +48,7 @@ cloud_identity = ContextVar("cloud_identity", default=False)
 
 
 def local_data():
-    return not hosted or (demo and not cloud_identity.get())
+    return bool(guide.path.get()) or not hosted or (demo and not cloud_identity.get())
 
 
 if hosted and not has_auth:
@@ -79,7 +79,9 @@ def db():
     with lock:
         if local_data():
             path = os.getenv("NAGAR_DB", str(root / "demo.db"))
-            if trial.get():
+            if guide.path.get():
+                path = guide.path.get()
+            elif trial.get():
                 path += ".judge." + trial.get() + ".db"
             elif cloud_identity.get():
                 path += "." + hashlib.sha256(project.encode()).hexdigest()[:16] + ".db"
@@ -199,7 +201,7 @@ roles = ["citizen", "worker", "officer", "admin"]
 
 
 def init():
-    if not demo:
+    if not demo and not guide.path.get():
         return
     with db() as q:
         for sql in (
@@ -209,7 +211,7 @@ def init():
         ).split(";"):
             if sql.strip():
                 q(sql)
-        if cloud_identity.get():
+        if cloud_identity.get() and not guide.path.get():
             for i, w in enumerate(wards):
                 q(
                     "insert or ignore into collection_schedules values(?,?)",
@@ -224,7 +226,7 @@ def init():
                 "insert into profiles values(?,?,?)",
                 name,
                 name.rstrip("23"),
-                digest(name, "Kanpur!2026"),
+                None if guide.path.get() else digest(name, "Kanpur!2026"),
             )
         for i, w in enumerate(wards):
             q(
@@ -307,6 +309,14 @@ async def guard(req: Request, call):
             return JSONResponse({"detail": "Upload limit 3 MB"}, 413)
     # JWT shape selects an isolated data store. Supabase authenticates every such request.
     scope = req.headers.get("x-nagar-trial", "")
+    if re.fullmatch("[a-f0-9]{64}", scope):
+        return await guide.dispatch(sys.modules[__name__], req, call, scope)
+    if req.url.path.rstrip("/") == "/api/v1/guide":
+        hits[("launch", key)] += 1
+        if scope or hits[("launch", key)] > 12:
+            return JSONResponse(
+                {"detail": "Please wait before starting another demo."}, 429
+            )
     if scope and (
         not demo
         or not re.fullmatch("[a-f0-9]{32}", scope)
@@ -395,6 +405,10 @@ def login(mode: str, b: Login):
 def identity(authorization: str = Header("")):
     check(authorization.startswith("Bearer "), "Sign in required", 401)
     token = authorization[7:]
+    if guide.path.get():
+        name = token.removeprefix("guide-")
+        check(name in roles)
+        return {"id": name, "role": name}
     if not cloud_identity.get() and demo:
         name, end = sessions.get((trial.get(), token), ("", 0))
         check(end > time.time(), "Session expired", 401)
@@ -482,6 +496,11 @@ def scores(rows):
     return out
 
 
+@api.post("/guide")
+def start_guide():
+    return guide.create(sys.modules[__name__])
+
+
 @api.get("/health")
 def health():
     return dict(
@@ -549,6 +568,7 @@ def dashboard(u=User):
                 c.pop("duplicate")
             result.append(c)
         return dict(
+            asOf=now() // 1000,
             user=u,
             cases=result,
             schedules=q("select * from collection_schedules")
@@ -599,6 +619,7 @@ def voice(b: VoiceRequest, u=User):
         "Choose a voice source and allow AI analysis",
         422,
     )
+    guide.budget(sys.modules[__name__])
     return voice_draft(b.text, b.audio, cats)
 
 
@@ -637,6 +658,8 @@ def submit(b: Report, u=User):
     processed = [photo(x) for x in originals]
     fp = processed[0][1] if processed else None
     images = [x for x, _ in processed]
+    if b.consent and images:
+        guide.budget(sys.modules[__name__])
     assessment = analyze(images) if b.consent and images else None
     cid = "KN-" + secrets.token_hex(4).upper()
     with ExitStack() as stack:
@@ -904,6 +927,7 @@ def run(b: Scenario, u=User):
 
 @api.post("/roles/{name}/{role}")
 def change(name: str, role: str, u=User):
+    check(not guide.path.get() or name not in roles)
     check(u["role"] == "admin" and name != u["id"] and role in roles)
     with db() as q:
         check(
@@ -1005,6 +1029,8 @@ def ask(b: Ask, u=User):
         workers = (
             len(q("select id from profiles where role='worker'")) if staff(u) else 0
         )
+    if b.cloud:
+        guide.budget(sys.modules[__name__])
     return answer(b, rows, fleet, workers, staff(u))
 
 

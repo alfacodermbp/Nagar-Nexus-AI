@@ -7,7 +7,7 @@
 
 Hack Uttar Pradesh · PS 04 · Sanitation and road access
 
-[Open live site](https://nagar-nexus-ai.vercel.app) · [Try the local demo](#try-the-demo) · [Run locally](#run-on-windows) · [Free API setup](docs/API_SETUP.md) · [Deployment](docs/DEPLOYMENT.md) · [Data sources](docs/DATA_PROVENANCE.md)
+[Open live site](https://nagar-nexus-ai.vercel.app) · [Try the demo](#try-the-demo) · [Run locally](#run-on-windows) · [Free API setup](docs/API_SETUP.md) · [Deployment](docs/DEPLOYMENT.md) · [Data sources](docs/DATA_PROVENANCE.md)
 </div>
 
 ![Kanpur rainfall scenario and report entry points](docs/review/page-1440x900.png)
@@ -32,9 +32,9 @@ A missed pickup can leave waste in a drain. During heavy rain, a blocked drain c
 
 ## Try the demo
 
-On the [live site](https://nagar-nexus-ai.vercel.app), move the rainfall slider to explore a modeled scenario. Use Citizen portal to register or sign in through Supabase. Hosted reports persist. The seeded accounts and guided role switches are available locally only.
+On the [live site](https://nagar-nexus-ai.vercel.app), move the rainfall slider to explore a modeled scenario. Use Citizen portal to register or sign in through Supabase. Hosted reports persist.
 
-[Run locally](#run-on-windows), open [the app](http://127.0.0.1:3000) and select **Launch demo**. Use sample photos. The guide lets you switch roles without creating accounts.
+Open [the live app](https://nagar-nexus-ai.vercel.app) and select **Launch demo**. Use sample photos. The guide lets you switch roles without creating accounts.
 
 1. **Citizen** — Open Report and describe a blocked drain. Add up to four photos, check the pin and submit. Copy the case ID.
 2. **Officer** — Verify the report in Cases. Explore CityGraph and compare interventions in FutureLab. Change rainfall and budget, then assign a crew.

@@ -31,9 +31,11 @@ const Replay = dynamic(() => import("./lab").then((m) => m.Replay));
 function Landing({
   go,
   demo,
+  busy,
 }: {
+  busy: boolean;
   go: (role: string) => void;
-  demo?: () => void;
+  demo: () => void;
 }) {
   const [explore, showTransit] = useState(false);
   const [rain, set] = useState(65),
@@ -79,22 +81,10 @@ function Landing({
             connects citizen reports to crew assignments, so Kanpur teams can
             plan before rain and verify each cleanup.
           </p>
-          {!demo && (
-            <button
-              className="primary"
-              onClick={() => {
-                showTransit(true);
-                document.getElementById("city-preview")?.scrollIntoView();
-              }}
-            >
-              Explore bus simulation <ArrowRight />
-            </button>
-          )}
-          {demo && (
-            <button className="primary" onClick={demo}>
-              Launch demo <ArrowRight />
-            </button>
-          )}
+          <button className="primary" disabled={busy} onClick={demo}>
+            {busy ? "Opening demo…" : "Launch demo"} <ArrowRight />
+          </button>
+          <small>No login · Four roles · Sample data only</small>
           <div className="row">
             <button className="outline" onClick={() => go("citizen")}>
               Citizen portal <ArrowUpRight />
@@ -168,21 +158,18 @@ function Landing({
             </article>
           ))}
         </div>
-        {demo && (
-          <div className="tour">
-            <div>
-              <strong>Try the full workflow</strong>
-              <small>
-                Use Continue on the prefilled accounts. Switch roles in the
-                guide bar. Try keypad as a citizen, then open Command Center as
-                an officer. Only use sample photos.
-              </small>
-            </div>
-            <button className="primary" onClick={demo}>
-              Start guided tour <ArrowRight />
-            </button>
+        <div className="tour">
+          <div>
+            <strong>Try the full workflow</strong>
+            <small>
+              Switch roles in the guide bar. Try keypad as a citizen, then open
+              Command Center as an officer. Only use sample photos.
+            </small>
           </div>
-        )}
+          <button className="primary" disabled={busy} onClick={demo}>
+            Start guided tour <ArrowRight />
+          </button>
+        </div>
         <div id="city-preview" className="tour">
           <div>
             <strong>From blocked drain to bus delay</strong>
@@ -267,6 +254,7 @@ type Case = Pin & {
 };
 type Person = { id: string; role: string; scope?: string };
 type Data = {
+  asOf: number;
   user: Person;
   cases: Case[];
   schedules: { ward: string; slot: string }[];
@@ -371,7 +359,8 @@ export default function Page() {
     [origin, start] = useState<Point>(),
     [positions, showPositions] = useState<Position[]>([]);
   const [comparison, checkPhoto] = useState("");
-  const trial = useRef(""),
+  const demoOwner = useRef(""),
+    trial = useRef(""),
     [judge, guide] = useState(false);
   const [light, theme] = useState(true),
     [health, config] = useState<{
@@ -445,15 +434,19 @@ export default function Page() {
       B(false);
     }
   }
-  const [asOf, setTime] = useState(0);
+  const asOf = data?.asOf ?? 0;
   async function refresh() {
-    setTime(Date.now());
-    const session = sessionAuth.current;
+    const session = sessionAuth.current,
+      current = token.current;
     const next = await api<Data>("/complaints");
-    if (session === sessionAuth.current && token.current) {
+    if (
+      session === sessionAuth.current &&
+      token.current &&
+      (session || current === token.current)
+    ) {
       if (next.user.role === "worker") {
         owner.current =
-          (sessionAuth.current ? "hosted" : trial.current || "demo") +
+          (sessionAuth.current ? "hosted" : demoOwner.current || "demo") +
           ":" +
           next.user.id;
         const unsent = await outbox(owner.current);
@@ -474,7 +467,7 @@ export default function Page() {
       .catch(() => E("Service unavailable. Please reload and try again."));
   }, []);
   const [useHosted, hosted] = useState(false);
-  const local = health?.demo && !useHosted;
+  const local = judge || (health?.demo && !useHosted);
   function portalFor(r: string) {
     hosted(false);
     P(r);
@@ -504,6 +497,39 @@ export default function Page() {
     rain: number;
     date: string;
   }>();
+  function demoRole(r: string) {
+    if (busy) return;
+    void act(async () => {
+      const previous = token.current;
+      if (!trial.current) {
+        sessionAuth.current = null;
+        token.current = "";
+        demoOwner.current = crypto.randomUUID();
+        trial.current = (await api<{ session: string }>("/guide", {})).session;
+      }
+      token.current = "guide-" + r;
+      try {
+        await refresh();
+      } catch (err) {
+        token.current = previous;
+        if (!judge) {
+          trial.current = "";
+          demoOwner.current = "";
+        }
+        throw err;
+      }
+      hosted(false);
+      guide(true);
+      P("");
+      Q({});
+      select("");
+      setForecast(undefined);
+      if (r !== "worker") {
+        owner.current = "";
+        queued([]);
+      }
+    });
+  }
   function exit() {
     if (busy) return;
     queued([]);
@@ -511,6 +537,12 @@ export default function Page() {
     if (sessionAuth.current) {
       void sessionAuth.current.signOut({ scope: "local" }).catch(() => {});
       sessionAuth.current = null;
+    } else if (trial.current) {
+      void api("/guide/end", {}).catch(() => {});
+      void outbox(demoOwner.current + ":worker", []).catch(() => {});
+      demoOwner.current = "";
+      guide(false);
+      trial.current = "";
     } else if (token.current) void api("/logout", {}).catch(() => {});
     setForecast(undefined);
     X([80.32, 26.48]);
@@ -641,7 +673,17 @@ export default function Page() {
       </header>
       {judge && (
         <div className="row guide">
-          Isolated demo{" "}
+          <strong>Demo · 90 min</strong>
+          <small>
+            {
+              {
+                citizen: "Review KN-203 or file a report",
+                officer: "Assign KN-205 or review new reports",
+                worker: "Start KN-201 or finish KN-202",
+                admin: "Open Admin to manage vehicle 2 or worker2",
+              }[role || "citizen"]
+            }
+          </small>
           {role === "citizen" && (
             <button onClick={() => T("Phone Services")}>Try keypad</button>
           )}
@@ -650,27 +692,17 @@ export default function Page() {
               Explore city services
             </button>
           )}
-          {["citizen", "officer", "worker"].map((r, i) => (
+          {roles.map((r, i) => (
             <button
               key={r}
               disabled={busy}
               className={role === r ? "on" : ""}
-              onClick={() => {
-                exit();
-                portalFor(r);
-              }}
+              onClick={() => demoRole(r)}
             >
               {i + 1} / {r}
             </button>
           ))}
-          <button
-            disabled={busy}
-            onClick={() => {
-              exit();
-              trial.current = "";
-              guide(false);
-            }}
-          >
+          <button disabled={busy} onClick={exit}>
             End guide
           </button>
         </div>
@@ -684,15 +716,8 @@ export default function Page() {
         <>
           <Landing
             go={portalFor}
-            demo={
-              health?.demo
-                ? () => {
-                    trial.current = crypto.randomUUID().replaceAll("-", "");
-                    guide(true);
-                    portalFor("citizen");
-                  }
-                : undefined
-            }
+            busy={busy}
+            demo={() => demoRole("citizen")}
           />
           {portal && (
             <div className="veil">
@@ -847,16 +872,18 @@ export default function Page() {
             <div className="row guide" role="status">
               {offline ? "Offline · Keep this tab open" : "Field mode"} ·{" "}
               {queue.length} pending
-              {!judge && (
-                <FieldPack
-                  jobs={data.cases}
-                  owner={(local ? "demo" : "hosted") + ":" + data.user.id}
-                  queue={queue}
-                  restore={async (items) =>
-                    queued(await outbox(owner.current, items))
-                  }
-                />
-              )}
+              <FieldPack
+                jobs={data.cases}
+                owner={
+                  judge
+                    ? "guide:worker"
+                    : (local ? "demo" : "hosted") + ":" + data.user.id
+                }
+                queue={queue}
+                restore={async (items) =>
+                  queued(await outbox(owner.current, items))
+                }
+              />
               {queue.length > 0 && (
                 <>
                   <button
@@ -937,13 +964,15 @@ export default function Page() {
               <RefreshCw />
             </button>
             <small>
-              {health?.demo
-                ? useHosted
-                  ? health.hosted
-                    ? "SUPABASE · HOSTED"
-                    : "SUPABASE · LOCAL DATA"
-                  : "SEED"
-                : "LIVE DB"}{" "}
+              {judge
+                ? "GUIDED DEMO"
+                : health?.demo
+                  ? useHosted
+                    ? health.hosted
+                      ? "SUPABASE · HOSTED"
+                      : "SUPABASE · LOCAL DATA"
+                    : "SEED"
+                  : "LIVE DB"}{" "}
               · {role} {busy ? "· Working…" : ""}
             </small>
           </nav>
@@ -951,7 +980,7 @@ export default function Page() {
             tab,
           ) ? (
             <Operations
-              key={tab}
+              key={tab + role}
               api={api}
               role={data.user.role}
               demo={!!local}
@@ -1680,7 +1709,10 @@ export default function Page() {
                         <label key={p.id}>
                           {p.id}
                           <select
-                            disabled={p.id === data.user.id}
+                            disabled={
+                              p.id === data.user.id ||
+                              (judge && roles.includes(p.id))
+                            }
                             value={p.role}
                             onChange={(e) => {
                               const r = e.target.value;
