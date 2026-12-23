@@ -449,7 +449,9 @@ def visible(u, c):
 
 
 def cases(q):
-    return q("select * from complaints order by created desc")
+    return q(
+        "select c.*,i.channel from complaints c left join case_intake i on c.id=i.id order by c.created desc"
+    )
 
 
 def scores(rows):
@@ -826,6 +828,7 @@ def futurelab(b: Scenario, u=User):
         b.workers = min(
             b.workers, len(q("select id from profiles where role='worker'"))
         )
+    rows = signals.equitable_order(rows)
     result = compare(b, rows, fleet)
     with db() as q:
         q(
@@ -877,6 +880,7 @@ def run(b: Scenario, u=User):
         if u["role"] == "worker":
             b.vehicles = b.workers = min(1, b.vehicles, b.workers)
     result = {}
+    active = signals.equitable_order(active)
     for k in ["before", "after"]:
         graph, state = model(b, active, k == "after")
         plan = solve(graph, b, active[:80])

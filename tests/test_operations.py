@@ -1,7 +1,6 @@
 from test_api import client, main, pic
 import os, json, pytest, io, zipfile, uuid
 from unittest.mock import patch
-from fastapi import HTTPException
 import sky, transit, signals, operations
 from engine import Scenario, model, point
 
@@ -16,7 +15,8 @@ def users():
         )
         return dict(h, Authorization="Bearer " + r.json()["token"])
 
-    return list(map(login, ["citizen", "officer", "worker", "admin"]))
+    with patch.object(main, "hits", main.Counter()):
+        yield list(map(login, ["citizen", "officer", "worker", "admin"]))
 
 
 def send(h, path, b=None, status=200):
@@ -165,3 +165,17 @@ def test_limits_and_retry():
         )
     assert not main.visible({"role": "officer", "scope": "A"}, {"ward": "B"})
     assert signals.cluster([dict(x=80.31, y=26.48, ward="A")] * 3)[0]["count"] == 3
+
+
+def test_routing_cap_preserves_phone_access():
+    rows = [
+        dict(ward="A", priority="Normal", channel="Web", created=i, id=str(i))
+        for i in range(100)
+    ]
+    rows += [
+        dict(ward=w, priority="Normal", channel="IVR", created=200, id=w)
+        for w in ("A", "B")
+    ]
+    order = signals.equitable_order(rows)
+    assert {r["id"] for r in order[:3]} == {"A", "B", "0"}
+    assert len({r["id"] for r in order}) == len(rows)

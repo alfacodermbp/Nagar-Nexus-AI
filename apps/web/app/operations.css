@@ -1,0 +1,258 @@
+.ops {
+  max-width: 1450px;
+  margin: auto;
+  padding: 12px clamp(16px, 3vw, 48px) 52px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.ops h2 {
+  font-size: clamp(26px, 3vw, 40px);
+  line-height: 1.1;
+}
+.ops h3 {
+  font-size: 20px;
+  letter-spacing: -0.035em;
+  font-weight: 650;
+}
+.opTitle,
+.ops .between {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.opTitle .eyebrow {
+  font-size: 11px;
+  color: var(--mint);
+  margin: 0 0 8px;
+  text-transform: uppercase;
+}
+.opTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.opTabs button {
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  padding: 12px;
+}
+.opTabs button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.opGrid,
+.phoneGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(315px, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+.ops .twin {
+  flex: auto;
+  min-height: clamp(310px, 47vh, 570px);
+  border-radius: 10px;
+  height: clamp(310px, 47vh, 570px);
+}
+.ops :is(.panel, .stack, .row, .between),
+.ops :is(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+.ops :is(input[type="range"], input[type="file"], textarea, meter) {
+  width: 100%;
+}
+.ops :is(input, textarea, select, button) {
+  min-height: 40px;
+}
+.ops input[type="checkbox"] {
+  min-height: auto;
+  accent-color: var(--mint);
+}
+.ops .row select {
+  width: auto;
+}
+.ops .stack {
+  gap: 12px;
+}
+.ops .panel {
+  padding: clamp(14px, 1.6vw, 24px);
+}
+.ops small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.ops .outline,
+.ops .primary {
+  justify-content: center;
+}
+.ops .opItem {
+  border-top: 1px solid var(--line);
+  padding: 10px 0 0;
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  gap: 4px;
+}
+.opMetrics,
+.opCharts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.opMetrics > div,
+.opChart {
+  padding: 15px 20px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.opMetrics b {
+  display: block;
+  font-size: 28px;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.opCharts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.opChart svg {
+  color: var(--mint);
+  margin-top: 10px;
+}
+.opChart:nth-child(2) svg {
+  color: var(--accent);
+}
+.ops .opSeverity,
+.opWarn {
+  font-weight: 650;
+  color: var(--mint);
+}
+.ops .opSeverity:is([data-level="Critical"], [data-level="High"]),
+.opWarn {
+  color: var(--accent);
+}
+.phoneGrid {
+  max-width: 920px;
+  margin: 0 auto;
+  grid-template-columns: minmax(320px, 390px) minmax(0, 1fr);
+  gap: clamp(22px, 5vw, 70px);
+}
+.phoneGrid ol {
+  list-style: decimal;
+  padding-left: 1.5em;
+}
+.phoneGrid li {
+  padding: 8px 0;
+}
+.phoneScreen {
+  background: #102838;
+  color: #f5f8fb;
+  padding: 20px;
+  border-radius: 12px;
+  min-height: 130px;
+  font-size: 17px;
+}
+.phoneScreen div {
+  color: peachpuff;
+  letter-spacing: 0.18em;
+  font-size: 22px;
+}
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.pad button {
+  justify-content: center;
+  background: var(--bg);
+  font-size: 21px;
+  min-height: 50px;
+}
+.pad button:hover {
+  background: var(--line);
+}
+.ops summary {
+  cursor: pointer;
+}
+@media (max-width: 840px) {
+  .opGrid,
+  .phoneGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .opMetrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .opMetrics > div,
+  .opChart {
+    padding: 12px;
+  }
+  .opTabs button {
+    font-size: 13px;
+    padding: 7px;
+    gap: 4px;
+  }
+  .opCharts {
+    grid-template-columns: 1fr;
+  }
+  .opChart svg {
+    height: 40px;
+    width: 100%;
+  }
+  .ops .twin {
+    height: 300px;
+    min-height: 300px;
+  }
+  .phoneGrid {
+    width: 100%;
+  }
+  .opTitle .row {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 840px) {
+  main:has(.ops) nav.row,
+  main:has(.ops) .guide,
+  .ops .opTabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow: auto;
+    white-space: nowrap;
+    padding: 5px 10px;
+    gap: 4px;
+  }
+  main:has(.ops) nav.row button,
+  main:has(.ops) .guide button,
+  .ops .opTabs button {
+    flex: none;
+  }
+  .ops .twin .tools {
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 3px;
+  }
+  .ops .twin .tools button {
+    min-height: 36px;
+    padding: 7px;
+  }
+  .ops .opBus > div.stack {
+    display: contents;
+  }
+  .ops .opBus > div.stack:last-child > section:first-child {
+    order: -1;
+  }
+  .ops .opBus > div.stack:first-child > section:nth-child(2) {
+    order: 2;
+  }
+  .ops .opBus > div.stack:last-child > section:nth-child(2) {
+    order: 1;
+  }
+  .ops {
+    gap: 12px;
+  }
+}

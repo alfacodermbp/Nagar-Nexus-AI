@@ -48,8 +48,19 @@ def audit():
             "GEMINI_API_KEY",
             "TWILIO_AUTH_TOKEN",
             "NAGAR_DUTY_PHONE",
+            "SKY_DEVICE_KEY",
+            "TRANSIT_IMPORT_KEY",
+            "EXOTEL_API_TOKEN",
+            "EXOTEL_API_KEY",
+            "EXOTEL_WEBHOOK_PASSWORD",
+            "GTFS_STATIC_URL",
+            "GTFS_REALTIME_URL",
         ]
     ]
+    import json
+
+    for cfg in json.loads(server.get("SKY_DEVICES") or "{}").values():
+        private.append(cfg.get("key"))
     if private[0]:
         private.append(unquote(urlsplit(private[0]).password or ""))
     secrets = [s.encode() for s in private if s]

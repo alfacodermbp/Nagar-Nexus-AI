@@ -134,7 +134,13 @@ def change(q, cid, status, is_local):
         "select c.*,i.channel,i.quality,i.ref from complaints c left join case_intake i on c.id=i.id where c.id=?",
         cid,
     )[0]
-    origin = "Simulated" if is_local else "Reported"
+    origin = (
+        "Simulated"
+        if is_local
+        else "Provider test"
+        if c["owner"].startswith("ivr:test:")
+        else "Reported"
+    )
     event(
         q,
         c["channel"] or "Web",
@@ -206,7 +212,7 @@ def signal(q, u, days=30, ward="", local=True):
         if h["id"] in ids:
             d = ids[h["id"]]
             d.setdefault(h["status"], h["at"])
-            if h["status"] != "Submitted":
+            if h["status"] not in ("Submitted", "Voice note"):
                 d.setdefault("response", h["at"])
             if h["status"] == "Escalated":
                 d["escalations"] = d.get("escalations", 0) + 1
@@ -233,7 +239,7 @@ def signal(q, u, days=30, ward="", local=True):
                     else "SLA breached",
                     c["ward"],
                     c["id"],
-                    origin,
+                    "Provider test" if c["owner"].startswith("ivr:test:") else origin,
                     "High",
                 )
     times.sort()
@@ -350,3 +356,27 @@ def inbox(q, u):
             w,
         ),
     )
+
+
+def equitable_order(rows):
+    """Rotate wards and access channels before applying the routing cap."""
+    if len(rows) <= 80:
+        return rows
+    from collections import defaultdict, deque
+
+    by_ward = defaultdict(lambda: defaultdict(deque))
+    for c in sorted(
+        rows, key=lambda c: (c["priority"] != "High", c["created"], c["id"])
+    ):
+        by_ward[c["ward"]]["phone" if c.get("channel") == "IVR" else "other"].append(c)
+    groups = deque(deque(cs.values()) for cs in by_ward.values())
+    result = []
+    while groups:
+        district = groups.popleft()
+        queue = district.popleft()
+        result.append(queue.popleft())
+        if queue:
+            district.append(queue)
+        if district:
+            groups.append(district)
+    return result

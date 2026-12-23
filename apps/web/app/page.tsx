@@ -35,6 +35,7 @@ function Landing({
   go: (role: string) => void;
   demo?: () => void;
 }) {
+  const [explore, showTransit] = useState(false);
   const [rain, set] = useState(65),
     [plan, save] = useState<Plan>();
   useEffect(() => {
@@ -78,6 +79,17 @@ function Landing({
             connects citizen reports to crew assignments, so Kanpur teams can
             plan before rain and verify each cleanup.
           </p>
+          {!demo && (
+            <button
+              className="primary"
+              onClick={() => {
+                showTransit(true);
+                document.getElementById("city-preview")?.scrollIntoView();
+              }}
+            >
+              Explore bus simulation <ArrowRight />
+            </button>
+          )}
           {demo && (
             <button className="primary" onClick={demo}>
               Launch demo <ArrowRight />
@@ -162,13 +174,46 @@ function Landing({
               <strong>Try the full workflow</strong>
               <small>
                 Use Continue on the prefilled accounts. Switch roles in the
-                guide bar. Only use sample photos.
+                guide bar. Try keypad as a citizen, then open Command Center as
+                an officer. Only use sample photos.
               </small>
             </div>
             <button className="primary" onClick={demo}>
               Start guided tour <ArrowRight />
             </button>
           </div>
+        )}
+        <div id="city-preview" className="tour">
+          <div>
+            <strong>From blocked drain to bus delay</strong>
+            <p>
+              Residents can report by phone. Officers can link inspection
+              photos, test diversions and track cleanup. Explore two simulated
+              bus routes without signing in.
+            </p>
+          </div>
+          <button
+            aria-expanded={explore}
+            className="outline"
+            onClick={() => showTransit(!explore)}
+          >
+            {explore ? "Close transit" : "Preview transit"}
+          </button>
+        </div>
+        {explore && (
+          <Operations
+            api={async <T,>() => {
+              const r = await fetch(base + "/preview/transit");
+              if (!r.ok) throw Error("Simulation unavailable");
+              return r.json() as Promise<T>;
+            }}
+            role="visitor"
+            demo={false}
+            cases={[]}
+            open={() => {}}
+            refresh={async () => {}}
+            start="Smart Transit"
+          />
         )}
         <div id="sources">
           <h3>What the map shows</h3>
@@ -198,6 +243,7 @@ const Twin = dynamic(() => import("./twin"), {
   ssr: false,
   loading: () => <div className="animate-pulse">Loading Kanpur…</div>,
 });
+const Operations = dynamic(() => import("./operations"), { ssr: false });
 const Trends = dynamic(() => import("./trend"), { ssr: false });
 const base =
   (process.env.NAGAR_SAME_ORIGIN === "yes"
@@ -205,6 +251,9 @@ const base =
     : process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000") +
   "/api/v1";
 type Case = Pin & {
+  quality?: string;
+  channel?: string;
+  deadline?: number;
   ward: string;
   status: string;
   created: number;
@@ -216,7 +265,7 @@ type Case = Pin & {
   worker: string;
   vehicle: number;
 };
-type Person = { id: string; role: string };
+type Person = { id: string; role: string; scope?: string };
 type Data = {
   user: Person;
   cases: Case[];
@@ -498,7 +547,7 @@ export default function Page() {
     (x) => !["Resolved", "Rejected"].includes(x.status),
   );
   const overdue = (x: Case) =>
-    asOf - x.created / 1000 > 86400000 &&
+    asOf > (x.deadline ?? x.created + 86400000000) / 1000 &&
     !["Resolved", "Rejected"].includes(x.status);
   const plan = after ? sim?.after : sim?.before;
   function file() {
@@ -593,6 +642,14 @@ export default function Page() {
       {judge && (
         <div className="row guide">
           Isolated demo{" "}
+          {role === "citizen" && (
+            <button onClick={() => T("Phone Services")}>Try keypad</button>
+          )}
+          {staff && (
+            <button onClick={() => T("Command Center")}>
+              Explore city services
+            </button>
+          )}
           {["citizen", "officer", "worker"].map((r, i) => (
             <button
               key={r}
@@ -835,9 +892,16 @@ export default function Page() {
             </button>
             {[
               "Cases",
-              ...(role === "citizen" ? ["Report"] : []),
+              ...(role === "citizen"
+                ? [
+                    "Report",
+                    "Smart Transit",
+                    ...(local ? ["Phone Services"] : []),
+                  ]
+                : []),
               ...(staff
                 ? [
+                    "Command Center",
                     "FutureLab",
                     "CityGraph",
                     "Pulse",
@@ -883,7 +947,21 @@ export default function Page() {
               · {role} {busy ? "· Working…" : ""}
             </small>
           </nav>
-          {staff && ["FutureLab", "CityGraph", "Pulse"].includes(tab) ? (
+          {["Command Center", "Smart Transit", "Phone Services"].includes(
+            tab,
+          ) ? (
+            <Operations
+              key={tab}
+              api={api}
+              role={data.user.role}
+              demo={!!local}
+              cases={data.cases}
+              open={select}
+              refresh={refresh}
+              start={tab}
+              scoped={!!data.user.scope}
+            />
+          ) : staff && ["FutureLab", "CityGraph", "Pulse"].includes(tab) ? (
             <Lab
               key={tab + asOf}
               view={tab}
@@ -1004,6 +1082,12 @@ export default function Page() {
                           {c.worker && " · " + c.worker + " / V" + c.vehicle}
                         </small>
                         <p>{c.description}</p>
+                        {c.channel && (
+                          <small>
+                            {c.channel} · {c.quality}{" "}
+                            {c.deadline ? " · SLA " + stamp(c.deadline) : ""}
+                          </small>
+                        )}
                         <Share id={c.id} status={record?.status || c.status} />
                         {(staff || role === "worker") && (
                           <>

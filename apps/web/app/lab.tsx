@@ -81,6 +81,7 @@ type Group = {
   missed: number;
 };
 export type LabResult = {
+  transit?: { changes: Record<string, { extra: number | null }> };
   plans: Record<string, Outcome>;
   runtime: number;
   source: string;
@@ -376,6 +377,20 @@ export function Lab({
               <small>
                 {result.source} · {ist(result.at)} IST · {result.runtime} ms
               </small>
+              {result.transit && (
+                <p>
+                  Modeled bus impacts ·{" "}
+                  {Object.entries(result.transit.changes)
+                    .map(
+                      ([id, r]) =>
+                        id +
+                        (r.extra === null
+                          ? " disconnected"
+                          : " +" + r.extra + " min"),
+                    )
+                    .join(" / ") || "No interruptions"}
+                </p>
+              )}
               {result.overflow > 0 && (
                 <strong>
                   {result.overflow} older cases beyond the 80-stop limit

@@ -30,8 +30,8 @@ def simulation(index, at):
         device="SIM-01",
         mission="Drain-04",
         at=at,
-        x=80.33 + 0.004 * math.cos(a),
-        y=26.48 + 0.002 * math.sin(a),
+        x=80.33 + 0.0016 * math.cos(a),
+        y=26.48 + 0.0009 * math.sin(a),
         altitude=30 + 7 * math.cos(2 * a),
         speed=4 + 2 * math.sin(a),
         battery=max(12, 92 - index % 26 * 3),
@@ -42,7 +42,7 @@ def simulation(index, at):
 
 
 def status(p, t):
-    age = (t - p["received"]) / SECOND
+    age = (t - min(p["received"], p.get("at", p["received"]))) / SECOND
     return (
         "Disconnected"
         if age > 90 or not p["heartbeat"]
@@ -53,7 +53,7 @@ def status(p, t):
 
 
 def zone(p):
-    center = json.loads(os.getenv("SKY_SIM_ZONE", "[80.334,26.48,140]"))
+    center = json.loads(os.getenv("SKY_SIM_ZONE", "[80.3316,26.48,65]"))
     return distance([p.x, p.y], center) < center[2]
 
 
@@ -125,8 +125,7 @@ def ingest(q, p, origin, t=None):
     if not old or old["mission"] != p.mission:
         event(q, "Sky", "Mission started", p.device, w, origin, x=p.x, y=p.y)
     q(
-        "delete from drone_telemetry where device=? and (at<? or (at<? and (cast(at/1000000 as bigint)%30)<>0))",
-        p.device,
+        "delete from drone_telemetry where at<? or (at<? and cast(at/1000000 as bigint)<>30*cast(at/30000000 as bigint))",
         t - 86400 * SECOND,
         t - 1800 * SECOND,
     )

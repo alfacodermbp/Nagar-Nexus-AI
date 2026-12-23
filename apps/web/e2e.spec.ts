@@ -295,3 +295,84 @@ test("Voice needs confirmation and stops on ambiguity", async ({ page }) => {
     0,
   );
 });
+
+test("PS04 keypad to inspection, buses, signals and alarms", async ({
+  page,
+}) => {
+  await page.route("http://127.0.0.1:8000/**", async (r) => {
+    const response = await r.fetch({
+      url: r.request().url().replace(":8000", ":8021"),
+    });
+    await r.fulfill({ response });
+  });
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).first().click();
+  const shot = async (name: string) => {
+    await page.waitForTimeout(350);
+    expect(
+      await page.evaluate(() => document.body.scrollWidth),
+    ).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await page.screenshot({
+      path: "../../docs/ps04/" + name + ".png",
+      fullPage: true,
+    });
+  };
+  page.setDefaultTimeout(11000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.name));
+  await page.goto("/");
+  await click("Launch demo");
+  await click("Continue");
+  await click("Try keypad");
+  await click("Start simulated call");
+  await click("2");
+  await page.getByText(/1 report, 2 track/).waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot("setu");
+  for (const digit of "13314205191")
+    await page
+      .locator(".pad")
+      .getByRole("button", { name: digit, exact: true })
+      .click();
+  await page.getByText(/Save your reference/).waitFor();
+  await click("2 / officer");
+  await click("Continue");
+  await click("Command Center");
+  await page.getByText("ARRIVALS AT").waitFor();
+  await shot("transit-mobile");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await click("Check road access");
+  await page.getByText(/Modeled waterlogging/).waitFor();
+  await shot("transit");
+  await click("Drone Intelligence");
+  await click("Run simulation");
+  await page.getByLabel("Mission replay").waitFor();
+  await page
+    .getByLabel("Observation")
+    .fill("Plastic bags beside a blocked drain");
+  await click("Submit for review");
+  await click("Approve observation");
+  await page
+    .getByText(/· Approved/)
+    .first()
+    .waitFor();
+  await shot("sky");
+  await click("Pause simulation");
+  await page.getByLabel("Mission replay").fill("10");
+  await page.getByText(/SKY.*Replayed/).waitFor();
+  await click("Citizen Grievances");
+  await page.getByText("IVR", { exact: true }).waitFor();
+  await shot("signal");
+  await click("Alert Center");
+  await click("Test sound");
+  await click("Acknowledge");
+  await page
+    .getByText(/Acknowledged ·/)
+    .first()
+    .waitFor();
+  await shot("alert");
+  await page.getByLabel("Low bandwidth").check();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot("alert-mobile");
+  expect(errors).toEqual([]);
+});

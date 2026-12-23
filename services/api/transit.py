@@ -4,9 +4,9 @@ import csv, io, math, json, time, datetime, zipfile
 from collections import defaultdict
 import networkx as nx
 from pydantic import BaseModel, Field, model_validator
-from engine import point, Scenario, model, snap
+from engine import point, model, snap
 from kanpur import distance
-from signals import require, now, SECOND, alarm
+from signals import alarm
 
 
 class Trip(BaseModel):
@@ -304,9 +304,6 @@ def match(trip, b, t):
 
 def detour(g, shape):
     nodes = [snap(dict(x=x, y=y)) for x, y in shape]
-    baseline = nx.Graph()
-    for a, b in zip(nodes, nodes[1:]):
-        baseline.add_edge(a, b)
     if all(a == b or g.has_edge(a, b) for a, b in zip(nodes, nodes[1:])):
         return None
     try:
@@ -321,7 +318,7 @@ def detour(g, shape):
 
 def board(q, t=None):
     t = t or int(time.time())
-    stored = q("select * from transit_feeds where id='schedule'")
+    stored = q("select * from transit_feeds where id='schedule'") if q else []
     feed = Feed.model_validate_json(stored[0]["payload"]) if stored else synthetic(t)
     trips = {r.id: r for r in feed.trips}
     vehicles = [match(trips[b.trip], b, t) for b in feed.buses]
@@ -346,6 +343,8 @@ def board(q, t=None):
         )
         for a, b in zip(fleet, fleet[1:]):
             a["headway"] = round((b["metres"] - a["metres"]) / max(1, a["speed"]))
+    for stop in stops.values():
+        stop["times"].sort(key=lambda entry: entry[1])
     return dict(
         routes=routes,
         vehicles=vehicles,

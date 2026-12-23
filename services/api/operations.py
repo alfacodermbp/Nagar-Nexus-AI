@@ -1,6 +1,5 @@
 """PS04 routes. Shares the existing authentication, trial context and transactions."""
 
-from contextlib import ExitStack
 import json, os, secrets, time
 from typing import Literal
 from fastapi import Request, Header, Query, BackgroundTasks
@@ -11,7 +10,7 @@ from engine import Scenario
 import signals as s
 from signals import require, uid, now, permitted
 import transit, sky, setu, alerts
-from kanpur import distance, ward
+from kanpur import distance
 
 
 class Change(BaseModel):
@@ -188,6 +187,7 @@ def install(m):
         )
         require(not b.device.startswith("SIM-") or origin == "Simulated")
         with m.db() as q:
+            s.limit(q, "device-" + b.device, 65)
             return sky.ingest(q, b, origin)
 
     @api.post("/drones/simulate")
@@ -331,6 +331,10 @@ def install(m):
             )
             m.log(q, u["id"], "Approved inspection " + key)
             return {"approved": True}
+
+    @api.get("/preview/transit")
+    def public_transit():
+        return transit.board(None)
 
     @api.post("/transit/import")
     def feed(b: transit.Feed, x_feed_key: str = Header("")):

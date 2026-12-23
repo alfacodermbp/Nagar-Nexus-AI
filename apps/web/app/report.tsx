@@ -95,6 +95,7 @@ export default function Report({
       wait("");
     }
   }
+  const voice = useRef(false);
   async function submit(description: string, kind: string) {
     if (!valid || (!demo && !locationOK))
       throw Error("Confirm the issue location first.");
@@ -103,6 +104,8 @@ export default function Report({
     wait("Submitting report…");
     request.current ||= crypto.randomUUID();
     const { id } = await api<{ id: string }>("/complaints", {
+      channel: voice.current ? "Voice" : "Web",
+      language: language.startsWith("hi") ? "hi" : "en",
       x: pos[0],
       y: pos[1],
       category: kind,
@@ -120,6 +123,7 @@ export default function Report({
     }
   }
   async function assist(transcript: string, file?: File) {
+    voice.current = true;
     if (!consent) {
       edit(transcript);
       return;

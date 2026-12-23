@@ -1,4 +1,4 @@
-"""Authorized operator CLI. File replay and serial/UDP input are receive-only."""
+"""Authorized operator CLI. File replay and local UDP input are receive-only."""
 
 import sys, os, time, argparse
 from pathlib import Path
@@ -53,6 +53,9 @@ def fetch(name):
 
 
 def main():
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env", interpolate=False)
     p = argparse.ArgumentParser()
     p.add_argument("mode", choices=["simulate", "replay", "mavlink", "gtfs"])
     p.add_argument("--origin", default="http://127.0.0.1:8000")

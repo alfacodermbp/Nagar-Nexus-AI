@@ -6,7 +6,7 @@ from xml.etree import ElementTree as XML
 from fastapi import Response
 from engine import wards
 from signals import uid, now, SECOND, require, limit, intake
-import transit
+import transit, httpx
 
 zones = [(80.302, 26.483), (80.347, 26.49), (80.314, 26.459), (80.36, 26.466)]
 categories = [
@@ -18,6 +18,14 @@ categories = [
     "Other civic issue",
 ]
 prompts = {
+    "consent": (
+        "Press 1 to let Twilio record a 15 second issue description and Gemini summarize it for case staff. Avoid personal details. We request deletion after processing. Press 2 to skip.",
+        "पंद्रह सेकंड का संदेश रिकॉर्ड करने और जेमिनी से सार बनाने की सहमति के लिए 1, छोड़ने के लिए 2 दबाएँ। निजी जानकारी न दें।",
+    ),
+    "record": (
+        "Speak after the beep. Press hash to finish.",
+        "बीप के बाद बोलें। समाप्त करने के लिए हैश दबाएँ।",
+    ),
     "lang": (
         "हिंदी के लिए 1 दबाएँ. Press 2 for English.",
         "हिंदी के लिए 1 दबाएँ. Press 2 for English.",
@@ -141,10 +149,34 @@ def call(m, q, sid, owner, step, key, mode="Simulated"):
     elif state == "landmark" and key in list("0123"):
         d["landmark"] = ["Unspecified", "Market", "School", "Crossing"][int(key)]
         dest = "setpin"
-    elif state == "setpin" and len(key) == 6:
+    elif state == "setpin" and len(key) == 6 and key.isdigit():
         d["ref"] = str(10000000 + secrets.randbelow(90000000))
         d["hash"] = hashed(key, d["ref"])
-        msg = d["category"] + ", " + wards[d["zone"]] + ", " + d["landmark"] + ". "
+        cat = tr(
+            d["category"],
+            ["कचरा नहीं उठा", "कचरा फेंका", "नाली बंद", "सड़क खराब", "बस", "अन्य"][
+                categories.index(d["category"])
+            ],
+        )
+        msg = (
+            cat
+            + ", "
+            + tr(
+                wards[d["zone"]],
+                ["काकादेव", "स्वरूप नगर", "फजलगंज", "सिविल लाइंस"][d["zone"]],
+            )
+            + ", "
+            + tr(
+                d["landmark"],
+                {
+                    "Market": "बाजार",
+                    "School": "स्कूल",
+                    "Crossing": "चौराहा",
+                    "Unspecified": "अज्ञात",
+                }[d["landmark"]],
+            )
+            + ". "
+        )
         dest = "confirm"
     elif state == "confirm" and key in ("1", "2"):
         dest = "end"
@@ -152,7 +184,11 @@ def call(m, q, sid, owner, step, key, mode="Simulated"):
             zone = d["zone"]
             w = wards[zone]
             cid = "KN-" + secrets.token_hex(4).upper()
-            actor = owner if mode == "Simulated" else "ivr:" + owner
+            actor = (
+                owner
+                if mode == "Simulated"
+                else ("ivr:" if mode == "Live" else "ivr:test:") + owner
+            )
             if mode != "Simulated":
                 q(
                     "insert into profiles(id,role) values(?,'citizen') on conflict(id) do nothing",
@@ -193,10 +229,20 @@ def call(m, q, sid, owner, step, key, mode="Simulated"):
             )
             m.history(q, cid, "Submitted", actor)
             msg = tr("Reference ", "शिकायत संख्या ") + " ".join(d["ref"]) + ". "
-    elif state == "ref" and len(key) == 8:
+            if (
+                mode != "Simulated"
+                and os.getenv("IVR_PROVIDER") == "twilio"
+                and os.getenv("IVR_RECORDING") == "consent"
+                and os.getenv("GEMINI_API_KEY")
+            ):
+                dest = "consent"
+                d["cid"] = cid
+    elif state == "consent" and key in ("1", "2"):
+        dest = "record" if key == "1" else "end"
+    elif state == "ref" and len(key) == 8 and key.isdigit():
         d["ref"] = key
         dest = "pin"
-    elif state == "pin" and len(key) == 6:
+    elif state == "pin" and len(key) == 6 and key.isdigit():
         case = q(
             "select c.id,c.status,i.* from complaints c join case_intake i on c.id=i.id where i.ref=?",
             d["ref"],
@@ -210,12 +256,32 @@ def call(m, q, sid, owner, step, key, mode="Simulated"):
             c = case[0]
             d["cid"] = c["id"]
             q("update case_intake set failures=0 where id=?", c["id"])
-            msg = tr("Status ", "स्थिति ") + c["status"] + ". "
+            hindi = {
+                "Submitted": "दर्ज",
+                "Under Review": "जाँच जारी",
+                "Verified": "सत्यापित",
+                "Assigned": "काम सौंपा",
+                "In Progress": "काम जारी",
+                "Completed": "काम पूरा",
+                "Citizen Verification": "आपकी पुष्टि बाकी",
+                "Resolved": "समाधान हुआ",
+                "Rejected": "अस्वीकृत",
+                "Disputed": "विवादित",
+                "Reopened": "दोबारा खुला",
+                "Escalated": "उच्च अधिकारी को भेजा",
+            }
+            msg = (
+                tr(
+                    "Status " + c["status"],
+                    "स्थिति " + hindi.get(c["status"], c["status"]),
+                )
+                + ". "
+            )
             dest = "resolve" if c["status"] == "Citizen Verification" else "end"
         else:
             if case:
                 q(
-                    "update case_intake set failures=(failures+1)%5,locked=case when failures>=4 then ? else locked end where id=? and locked<=?",
+                    "update case_intake set failures=case when failures>=4 then 0 else failures+1 end,locked=case when failures>=4 then ? else locked end where id=? and locked<=?",
                     t + 900 * SECOND,
                     case[0]["id"],
                     t,
@@ -248,6 +314,8 @@ def call(m, q, sid, owner, step, key, mode="Simulated"):
     )
     if state == "confirm" and key == "1":
         response["reference"] = d["ref"]
+    if dest == "end":
+        d = {"state": "end", "mode": mode}
     q(
         "insert into ivr_sessions values(?,?,?,?,?) on conflict(id) do update set step=excluded.step,at=excluded.at,payload=excluded.payload",
         sid,
@@ -267,7 +335,82 @@ def call(m, q, sid, owner, step, key, mode="Simulated"):
     return response
 
 
+def process_recording(m, form, sid, secret):
+    rid = form.get("RecordingSid", "")
+    account = form["AccountSid"]
+    require(
+        re.fullmatch("RE[a-fA-F0-9]{32}", rid)
+        and re.fullmatch("AC[a-fA-F0-9]{32}", account)
+    )
+    with m.db() as q:
+        rows = q("select payload,at from ivr_sessions where id=?", sid)
+        require(rows)
+        session = json.loads(rows[0]["payload"])
+        if session["state"] == "deleted":
+            return Response(status_code=204)
+        require(session["state"] in ("record", "cleanup"))
+        analyze = (
+            session["state"] == "record"
+            and now() - rows[0]["at"] < 600 * SECOND
+            and os.getenv("IVR_RECORDING") == "consent"
+        )
+        session["state"] = "cleanup"
+        q("update ivr_sessions set payload=? where id=?", json.dumps(session), sid)
+    base = (
+        "https://api.twilio.com/2010-04-01/Accounts/" + account + "/Recordings/" + rid
+    )
+    result = None
+    deleted = False
+    try:
+        if analyze:
+            with httpx.stream(
+                "GET", base + ".wav", auth=(account, secret), timeout=8
+            ) as r:
+                r.raise_for_status()
+                audio = bytearray()
+                for part in r.iter_bytes():
+                    if len(audio) + len(part) > 1000000:
+                        raise ValueError()
+                    audio.extend(part)
+            draft = m.voice_draft(
+                "", "data:audio/wav;base64," + base64.b64encode(audio).decode(), m.cats
+            )
+            if draft["confident"]:
+                result = draft["description"][:450]
+    except Exception:
+        result = None
+    finally:
+        try:
+            response = httpx.delete(base + ".json", auth=(account, secret), timeout=8)
+            deleted = response.status_code in (204, 404)
+        except httpx.HTTPError:
+            pass
+    with m.db() as q:
+        if result:
+            q(
+                "insert into complaint_status_history values(?,?,?,?,?,?)",
+                session["cid"],
+                "Voice note",
+                "Setu",
+                "AI summary · " + result,
+                now(),
+                uid(),
+            )
+        if deleted:
+            q(
+                "update ivr_sessions set payload=? where id=?",
+                json.dumps(dict(state="deleted")),
+                sid,
+            )
+        else:
+            m.log(q, "Setu", "Provider deletion pending " + session["cid"])
+    return Response(status_code=204 if deleted else 503)
+
+
 def provider(m, provider, raw, headers, step):
+    recording = provider == "twilio-recording"
+    if recording:
+        provider = "twilio"
     base = os.getenv("IVR_WEBHOOK_BASE_URL", "").rstrip("/")
     require(
         not m.local_data()
@@ -278,7 +421,7 @@ def provider(m, provider, raw, headers, step):
     params = parse_qsl(raw.decode("utf8", errors="replace"), keep_blank_values=True)
     form = dict(params)
     require(len(params) == len(form) and len(params) < 100)
-    url = base + "/api/v1/ivr/" + provider
+    url = base + "/api/v1/ivr/" + provider + ("-recording" if recording else "")
     if provider == "twilio":
         secret = os.getenv("TWILIO_AUTH_TOKEN", "")
         data = (
@@ -303,10 +446,14 @@ def provider(m, provider, raw, headers, step):
             and secrets.compare_digest(expected, headers.get("authorization", ""))
         )
         key = form.get("DigitsPressed", "")
+    if provider == "twilio" and not recording and step and form.get("RecordingUrl"):
+        return Response("<Response><Hangup/></Response>", media_type="application/xml")
     require(form.get("CallSid") and (not step or key))
     sid = hmac.digest(
         secret.encode(), (provider + form["CallSid"]).encode(), "sha256"
     ).hex()
+    if recording:
+        return process_recording(m, form, sid, secret)
     owner = hmac.digest(
         secret.encode(), form.get("From", "anonymous").encode(), "sha256"
     ).hex()
@@ -321,6 +468,19 @@ def provider(m, provider, raw, headers, step):
             "Live" if os.getenv("IVR_LIVE") == "1" else "Provider test",
         )
     root = XML.Element("Response")
+    if r["state"] == "record":
+        XML.SubElement(root, "Say", language=r["lang"]).text = r["prompt"]
+        XML.SubElement(
+            root,
+            "Record",
+            maxLength="15",
+            finishOnKey="#",
+            timeout="4",
+            recordingStatusCallback=url + "-recording",
+            action=url + "?step=" + str(r["step"]),
+        )
+        XML.SubElement(root, "Hangup")
+        return Response(XML.tostring(root), media_type="application/xml")
     node = (
         root
         if r["state"] == "end"

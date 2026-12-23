@@ -1,0 +1,2 @@
+agency_id,agency_name,agency_url,agency_timezone
+demo,Nagar synthetic service,https://nagar-nexus-ai.vercel.app,Asia/Kolkata

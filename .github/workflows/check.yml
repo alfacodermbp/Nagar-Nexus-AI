@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: pip install -r services/api/requirements.txt pip-audit
+      - run: pip install -r scripts/requirements-telemetry.txt pip-audit
       - run: python -m pytest -q
       - working-directory: tests/postgres
         run: |

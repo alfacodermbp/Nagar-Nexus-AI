@@ -1,7 +1,7 @@
 """Disposable database only. Supabase HTTP is replaced by an in-memory fixture."""
 
 from pathlib import Path
-import os, sys, io, base64
+import os, sys, io, base64, time
 from unittest.mock import patch
 from uuid import uuid4
 from PIL import Image
@@ -31,7 +31,15 @@ connect = psycopg.connect
 def local(dsn, **kw):
     assert dsn == url
     kw["sslmode"] = "disable"
-    return connect(dsn, **kw)
+    # The embedded single-client socket can take a tick to release the last session.
+    # Retry only connection startup, never a statement or a transaction.
+    for attempt in range(4):
+        try:
+            return connect(dsn, **kw)
+        except psycopg.OperationalError as exc:
+            if attempt == 3 or "server closed the connection unexpectedly" not in str(exc):
+                raise
+            time.sleep(0.1 * (attempt+1))
 
 
 with local(url) as con:
@@ -131,6 +139,12 @@ with (
                 image=photo if status == "Completed" else None,
             ),
         )
+    assert call("officer", "grievances/analytics")["total"] == 1
+    assert call("officer", "transit/board")["origin"] == "Simulated"
+    assert call("officer", "drones")["devices"] == []
+    call("officer", "transit/disruptions", {"rain": 60})
+    assert call("officer", "alerts")["items"]
+    call("citizen", "alerts", expected=403)
     assert len(objects) == 5
     for kind in ["before", "before2", "before3", "before4", "after"]:
         assert call("citizen", "media/" + cid + "/" + kind)[0]["expiresIn"] == 60

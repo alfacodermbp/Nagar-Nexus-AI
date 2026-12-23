@@ -1,0 +1,5 @@
+route_id,service_id,trip_id,shape_id
+04,demo,04-1,04
+04,demo,04-2,04
+12,demo,12-1,12
+12,demo,12-2,12

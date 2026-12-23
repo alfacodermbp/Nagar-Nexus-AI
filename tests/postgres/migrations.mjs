@@ -90,6 +90,16 @@ try {
     ).rows.length,
     0,
   );
+  await assert.rejects(db.query("select * from nagar.ivr_sessions"),e=>e.code==="42501");
+  await db.exec(`reset role;
+  insert into nagar.profiles(id,role) values('20000000-0000-4000-8000-000000000000','officer');
+  insert into nagar.operator_wards values('20000000-0000-4000-8000-000000000000','Kakadeo');
+  update nagar.complaints set ward='Civil Lines' where id='KN-1234ABCD';
+  insert into storage.objects(bucket_id,name) select 'nagar-evidence',body from nagar.complaint_media where id='KN-1234ABCD';
+  set role authenticated;`);
+  assert.equal((await db.query("select * from storage.objects where bucket_id='nagar-evidence'")).rows.length,0);
+  await db.exec(`reset role; update nagar.operator_wards set ward='Civil Lines'; set role authenticated;`);
+  assert.equal((await db.query("select * from storage.objects where bucket_id='nagar-evidence'")).rows.length,1);
   console.log(
     "PostGIS, private storage policy, evidence constraints and role checks passed",
   );
