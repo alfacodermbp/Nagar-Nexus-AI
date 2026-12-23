@@ -23,6 +23,7 @@ try {
     "migrations/005_report_photos.sql",
     "migrations/006_operations.sql",
     "migrations/007_judge_sessions.sql",
+    "migrations/008_sky.sql",
     "seed/demo.sql",
     "policy_test.sql",
   ]) {

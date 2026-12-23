@@ -154,6 +154,9 @@ def transaction(m, key):
             )
         file = Path(folder) / "demo.db"
         file.write_bytes(zlib.decompress(row[0]))
+        with sqlite3.connect(file) as schema:
+            schema.executescript((m.root / "operations.sql").read_text())
+        schema.close()
         state = {"save": False, "delete": False}
         yield file, state
         if state["delete"]:

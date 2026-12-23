@@ -1,0 +1,13 @@
+{
+  "dataset": "Original synthetic pavement scenes only",
+  "version": "can-v1",
+  "sha256": "36056c3c52d7deddde0adcbfd708149ee2220ed516e2f9229619d198e0a54997",
+  "device": "cpu",
+  "tp": 100,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "p50_ms": 2.397250005742535,
+  "p95_ms": 3.4283899905858557
+}

@@ -32,6 +32,7 @@ def index(metrics, weights=(30, 25, 20, 15, 10)):
 
 
 class Scenario(BaseModel):
+    include_sky: bool = False
     budget: int = Field(3000, ge=0, le=1000000)
     minimum: int = Field(25, ge=0, le=100)
     delay: int = Field(0, ge=0, le=480)
@@ -62,9 +63,13 @@ class Scenario(BaseModel):
 
 def model(s, cases, after):
     missed = sum(c["category"] == "Missed collection" for c in cases)
-    waste = min(100, s.waste + missed * 6 + len(cases) * 2) * (
-        1 - s.cleanup / 100 if after else 1
-    )
+    waste = min(
+        100,
+        s.waste
+        + 4 * sum(bool(c.get("sky_reviewed")) for c in cases)
+        + missed * 6
+        + len(cases) * 2,
+    ) * (1 - s.cleanup / 100 if after else 1)
     block = min(
         100,
         s.blockage

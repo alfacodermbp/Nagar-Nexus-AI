@@ -18,3 +18,10 @@ create table if not exists notification_subscriptions(actor text primary key,war
 create table if not exists notification_outbox(id text primary key,alert text,channel text,state text,attempt integer,due bigint);
 create table if not exists notification_attempts(id text primary key,job text,at bigint,result text);
 create index if not exists due_jobs on notification_outbox(state,due);
+
+
+create table if not exists sky_sessions(id text primary key, actor text, source text, device text, mission text, cid text, ward text, model text, state text, at bigint, config text, tracking text);
+create table if not exists sky_samples(session text, at bigint, latency double precision, objects integer, primary key(session,at));
+create table if not exists sky_findings(id text primary key, session text, at bigint, ward text, cid text, alert text, evidence text, detail text, reviewer text, state text);
+create index if not exists sky_recent on sky_findings(ward,at);
+create table if not exists sky_clock(id integer primary key,state text,tick bigint,idx integer);

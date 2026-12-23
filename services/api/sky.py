@@ -167,3 +167,48 @@ def fleet(q, u, device="", mission="", before=0):
         history=[p for p in reversed(history) if permitted(u, p["ward"])],
         inspections=[i for i in inspections if permitted(u, i["ward"])],
     )
+
+
+def clock(q, action="status"):
+    """Persist a single 1 Hz clock. Catch up after process sleep without duplicate packets."""
+    q(
+        "create table if not exists sky_clock(id integer primary key,state text,tick bigint,idx integer)"
+    )
+    q("insert or ignore into sky_clock values(1,'Stopped',0,0)")
+    row = q("select * from sky_clock where id=1")[0]
+    state, tick, index = row["state"], row["tick"], row["idx"]
+    t = now()
+    if state == "Running":
+        due = max(0, (t - tick) // SECOND)
+        skip = max(0, due - 120)
+        index += skip
+        tick += skip * SECOND
+        for _ in range(due - skip):
+            tick += SECOND
+            ingest(q, simulation(index, tick), "Simulated", tick)
+            index += 1
+    if action == "reset":
+        q("delete from drone_telemetry where device='SIM-01' and origin='Simulated'")
+        state, tick, index = "Stopped", 0, 0
+    elif action in ("start", "resume") and state != "Running":
+        require(action == "start" or state == "Paused", "Pause before resuming", 409)
+        last = (
+            q("select max(at) as t from drone_telemetry where device='SIM-01'")[0]["t"]
+            or 0
+        )
+        if not index:
+            index = q(
+                "select count(*) as n from drone_telemetry where device='SIM-01'"
+            )[0]["n"]
+        state, tick = "Running", max(t, last)
+        if t - last >= SECOND:
+            ingest(q, simulation(index, t), "Simulated", t)
+            index += 1
+    elif action == "pause":
+        require(state == "Running", "Start simulation first", 409)
+        state = "Paused"
+    elif action == "stop":
+        state = "Stopped"
+    if (state, tick, index) != (row["state"], row["tick"], row["idx"]):
+        q("update sky_clock set state=?,tick=?,idx=? where id=1", state, tick, index)
+    return dict(state=state, tick=tick, index=index)

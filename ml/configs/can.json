@@ -1,0 +1,1 @@
+{"version":"can-v1","train":800,"validation":160,"test":200,"epochs":22,"seed":471,"batch":64,"minScore":0.85}

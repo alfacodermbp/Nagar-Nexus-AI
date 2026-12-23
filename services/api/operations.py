@@ -9,7 +9,7 @@ from starlette.concurrency import run_in_threadpool
 from engine import Scenario
 import signals as s
 from signals import require, uid, now, permitted
-import transit, sky, setu, alerts
+import transit, sky, setu, alerts, camera
 from kanpur import distance
 
 
@@ -41,6 +41,10 @@ class Inspection(BaseModel):
 class Approval(BaseModel):
     route: str = Field(max_length=100)
     scenario: Scenario
+
+
+class Control(BaseModel):
+    action: Literal["start", "pause", "resume", "stop", "reset"]
 
 
 class Batch(BaseModel):
@@ -127,11 +131,33 @@ def install(m):
             scope,
         )
 
+    @api.get("/alerts/stream")
+    def alert_stream(u=User):
+        officer(u)
+        with m.db() as q:
+            if m.local_data():
+                sky.clock(q)
+            items = s.inbox(q, u)["items"]
+            active = [
+                {k: a[k] for k in ("id", "title", "origin", "ward", "state", "at")}
+                for a in items
+                if a["state"] in ("Open", "Reopened")
+            ]
+        cursor = active[0]["id"] if active else "empty"
+        return StreamingResponse(
+            iter(
+                [f"id: {cursor}\nevent: alerts\ndata: " + json.dumps(active) + "\n\n"]
+            ),
+            media_type="text/event-stream",
+        )
+
     @api.get("/events/stream")
     def stream(after: int = 0, u=User):
         officer(u)
         # Short SSE connections bound serverless execution. Reconnect with the newest cursor.
         with m.db() as q:
+            if m.local_data():
+                sky.clock(q)
             rows = snapshot(q, u, after)
         return StreamingResponse(
             iter(["event: snapshot\ndata: " + json.dumps(rows) + "\n\n"]),
@@ -190,11 +216,21 @@ def install(m):
             s.limit(q, "device-" + b.device, 65)
             return sky.ingest(q, b, origin)
 
+    @api.post("/drones/control")
+    def control(b: Control, u=User):
+        network(u)
+        require(m.local_data(), "Launch the isolated demo to simulate telemetry.")
+        with m.db() as q:
+            result = sky.clock(q, b.action)
+            m.log(q, u["id"], "Simulation " + b.action)
+            return result
+
     @api.post("/drones/simulate")
     def simulate(b: Batch, u=User):
         network(u)
         require(m.local_data())
         with m.db() as q:
+            require(sky.clock(q)["state"] != "Running", "Pause the clock first", 409)
             limit = now()
             last = q(
                 "select at from drone_telemetry where device='SIM-01' order by at desc limit 1"
@@ -215,7 +251,10 @@ def install(m):
     def drones(device: str = "", mission: str = "", before: int = 0, u=User):
         officer(u)
         with m.db() as q:
-            return sky.fleet(q, u, device, mission, before)
+            simulation = sky.clock(q) if m.local_data() else None
+            return dict(
+                **sky.fleet(q, u, device, mission, before), simulation=simulation
+            )
 
     @api.post("/drones/inspections")
     def inspect(b: Inspection, u=User):
@@ -397,6 +436,8 @@ def install(m):
             not in ("Resolved", "Completed", "Rejected", "Citizen Verification")
             and m.visible(u, c)
         ]
+        if b.include_sky:
+            camera.scenario(q, rows)
         return transit.disruption(q, b, rows, save)
 
     @api.post("/transit/disruptions")
@@ -428,6 +469,8 @@ def install(m):
     def inbox(tasks: BackgroundTasks, u=User):
         officer(u)
         with m.db() as q:
+            if m.local_data():
+                sky.clock(q)
             sky.fleet(q, u)
             s.signal(q, u, 30, "", m.local_data())
             if not m.local_data():

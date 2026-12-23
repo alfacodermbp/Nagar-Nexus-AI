@@ -14,6 +14,7 @@ def packets(messages, device, mission):
         if kind == "HEARTBEAT":
             state["beat"] = time.monotonic()
         elif kind == "GPS_RAW_INT":
+            state["fix_at"] = time.monotonic()
             state["gps"] = m.fix_type
         elif kind == "ATTITUDE":
             state.update(roll=m.roll, pitch=m.pitch)
@@ -32,7 +33,9 @@ def packets(messages, device, mission):
                 heading=None if m.hdg == 65535 else m.hdg / 100,
                 battery=state.get("battery"),
                 heartbeat=time.monotonic() - state.get("beat", -60) < 10,
-                gps=state.get("gps", 0),
+                gps=state.get("gps", 0)
+                if time.monotonic() - state.get("fix_at", -60) < 5
+                else 0,
                 pitch=state.get("pitch"),
                 roll=state.get("roll"),
             )
@@ -103,6 +106,9 @@ def main():
                     if m.get_srcSystem() == args.system:
                         yield m
 
+            import atexit
+
+            atexit.register(conn.close)
             samples = packets(receive(), args.device, args.mission)
         last = 0
         for packet in samples:

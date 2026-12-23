@@ -27,7 +27,7 @@ import alerts
 from copilot import Ask, answer
 from vision import analyze, photo, voice_draft
 import evidence
-import signals, operations, sys, guide
+import signals, operations, sys, guide, camera
 from typing import Literal
 
 root = Path(__file__).resolve().parent
@@ -300,7 +300,7 @@ async def guard(req: Request, call):
     hits[key] += 1
     if len(hits) > 5000:
         hits.clear()
-    if hits[key] > 180:
+    if hits[key] > 240:
         return JSONResponse({"detail": "Slow down"}, 429)
     if req.method == "POST":
         if not req.headers.get("content-length", "").isdigit() or int(
@@ -851,6 +851,8 @@ def futurelab(b: Scenario, u=User):
         b.workers = min(
             b.workers, len(q("select id from profiles where role='worker'"))
         )
+        if b.include_sky:
+            camera.scenario(q, rows)
     rows = signals.equitable_order(rows)
     result = compare(b, rows, fleet)
     with db() as q:
@@ -1136,5 +1138,6 @@ def river(u=User):
         raise HTTPException(503, "River forecast unavailable") from None
 
 
+camera.install(sys.modules[__name__])
 operations.install(sys.modules[__name__])
 app.include_router(api)

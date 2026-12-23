@@ -17,3 +17,9 @@ docs/explore/report.json
 
 docs/pricing/report.json
 docs/orvo/report.json
+
+
+ml/datasets/*.json
+ml/datasets/raw/
+ml/checkpoints/*.pt
+ml/datasets/*.npz

@@ -1,0 +1,5 @@
+numpy==2.5.5
+pillow==13.0.0
+opencv-python-headless==5.1.0.95
+pyvirtualcam==0.15.0
+torch==2.16.0
