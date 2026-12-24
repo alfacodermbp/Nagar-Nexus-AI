@@ -16,7 +16,7 @@ For a quick check, review KN-203 as citizen, assign KN-205 as officer, start KN-
 
 
 1. Change rainfall from 0 to 65 mm. Show how the modeled access changes. Select Launch demo. Use only staged photos.
-2. Report a missed pickup. Note the case ID. Choose 2 / officer. Review and verify it.
+2. Report a missed pickup. Note the case ID. Choose Officer. Review and verify it.
 3. Run CityGraph, trace the report to its drain and junction, then open FutureLab. Set rainfall and budget under Scenario inputs, compare plans and play through alternatives. Choose Equity and inspect deferred jobs. The solver only recommends work.
 4. Assign the verified report through Cases. Switch to worker to progress the task and upload a different cleanup photo. Return as officer to review both images. Switch to citizen to confirm resolution. Use Replay as officer to inspect the event trail.
 5. End guide. Launching again creates a new session with fresh data.

@@ -32,3 +32,10 @@ On the development Windows machine, 100 one-call timeit runs at synthetic timest
 [Machine-readable run](../ml/evaluation/report.json) and [training procedure](../ml/README.md). Twenty-two CPU training epochs used 800 generated scenes, 160 validation scenes and 200 held-out generated scenes. At score 0.85 and IoU 0.5 the synthetic test recorded 100 true positives, zero false positives and zero missed targets. Median detector runtime was 2.40 ms and p95 was 3.43 ms on the development laptop. These are warm, local 640 × 360 detector measurements. They exclude upload and database latency.
 
 All examples share a procedural generator with a narrow color and shape distribution. The perfect synthetic result does not estimate real-world performance or hazard prevalence. No physical flight, emergency detection or real-world accuracy claim is made. OpenCV decoded the first eight frames of the generated recording with a detection in each. The automated browser scenario checks Web Audio oscillator starts, not physical speaker output.
+
+
+## Webcam latency isolation
+
+The native browser video plays independently of the HTTP analysis loop. A transparent canvas overlays recent sampled detections. There is at most one inference request in progress and no accumulating frame queue. On a 30 fps virtual webcam fed by the licensed Flood on the street clip, Chrome recorded 30.3 preview fps during a 3.6-second test with 1.6 seconds of artificial latency per API request. Two requests finished during that interval. These are separate measurements. Camera hardware, bandwidth and server load can change both. Set SKY_TEST_CAMERA to an absolute path to a 30 fps Y4M file to repeat the Playwright test.
+
+The [field report](../ml/evaluation/FIELD.md) documents real-data training and failure cases. These scene classifiers remain offline.

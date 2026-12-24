@@ -32,9 +32,11 @@ A missed pickup can leave waste in a drain. During heavy rain, a blocked drain c
 
 ## Sky camera and hazard review
 
+The camera preview runs independently of server inference. The [real-data experiment](ml/evaluation/FIELD.md) evaluates four additional hazards. Those candidates remain offline because of false alerts and missed blockages.
+
 ![Camera analyzing the recorded synthetic red can in the judge sandbox](docs/ps04/camera.png)
 
-Launch demo → 4 / admin → Command Center → Drone Intelligence. Run simulation, enable sound, then start analysis. Wait for three matching frames. Acknowledge the suspected litter alert and inspect the crop before linking evidence. For a full walkthrough see [PS 04](docs/PS04.md). The [training run](ml/README.md) supports a staged red can only. The browser plays synthetic footage while the Python model evaluates each sample. No claim of real-world detection accuracy or physical flight is made.
+Launch demo → Administrator → Command Center → Drone Intelligence. Run simulation, enable sound, then start analysis. Wait for three matching frames. Acknowledge the suspected litter alert and inspect the crop before linking evidence. For a full walkthrough see [PS 04](docs/PS04.md). The [training run](ml/README.md) supports a staged red can only. The browser plays synthetic footage while the Python model evaluates each sample. No claim of real-world detection accuracy or physical flight is made.
 
 ## Try the demo
 
