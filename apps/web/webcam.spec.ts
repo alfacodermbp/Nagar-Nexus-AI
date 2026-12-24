@@ -95,6 +95,25 @@ test("webcam preview stays live under backpressure", async ({ page }) => {
 });
 
 test("civic scan prompts review and clears stale alerts", async ({ page }) => {
+  await page.addInitScript(() => {
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) {
+      const d = document.documentElement.dataset;
+      d.alarms = String(Number(d.alarms || 0) + 1);
+      d.audioState = this.context.state;
+      return start.call(this, when);
+    };
+  });
+  const scenes = [
+    "Garbage pile",
+    "Waterlogging",
+    "Blocked drain",
+    "Overflowing bin",
+    "Clear",
+    "Uncertain",
+    "Unavailable",
+    "Garbage pile",
+  ];
   let count = 0;
   await page.route("http://127.0.0.1:8000/**", async (route) => {
     const url = route.request().url().replace(":8000", ":8021");
@@ -102,7 +121,7 @@ test("civic scan prompts review and clears stale alerts", async ({ page }) => {
       expect(route.request().postDataJSON().consent).toBe(true);
       await route.fulfill({
         json: {
-          issue: ++count === 1 ? "Garbage pile" : "Clear",
+          issue: scenes[count++],
           visible: "Sample frame",
         },
       });
@@ -131,8 +150,23 @@ test("civic scan prompts review and clears stale alerts", async ({ page }) => {
       await page.evaluate(() => document.body.scrollWidth),
     ).toBeLessThanOrEqual(width);
   }
-  await click("Scan now");
-  await expect(page.locator(".scanResult")).toContainText("Clear");
+  await expect(page.locator("html")).toHaveAttribute("data-alarms", "1");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-audio-state",
+    "running",
+  );
+  for (let i = 1; i < scenes.length; i++) {
+    if (i === 7) await click("Mute alerts");
+    await click("Scan now");
+    await expect(page.locator(".scanResult")).toContainText(scenes[i]);
+    await expect(page.locator(".cameraAlarm")).toHaveCount(
+      i < 4 || i === 7 ? 1 : 0,
+    );
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-alarms",
+      String(Math.min(i + 1, 4)),
+    );
+  }
   await click("Stop analysis");
   await expect(page.locator(".scanResult")).toHaveCount(0);
   const closed = page.waitForResponse((r) => r.url().endsWith("/guide/end"));

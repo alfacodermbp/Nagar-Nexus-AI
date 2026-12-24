@@ -291,7 +291,7 @@
   gap: 4px;
 }
 .skyDesk button {
-  font-size: 13px;
+  font-size: 15px;
   padding: 9px 11px;
 }
 .skyDesk summary {
@@ -406,3 +406,22 @@
 .skyDesk .checkLine {border-bottom:1px solid var(--line);padding:8px 0;font-size:13px;gap:6px;flex-wrap:wrap;}
 .skyDesk .checkLine small {font-variant-numeric:tabular-nums;}
 .skyDesk .scanHistory > small {line-height:1.55;}
+
+.skyScreen .cameraAlarm {
+  position:absolute;
+  top:12px;
+  left:12px;
+  max-width:calc(100% - 24px);
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 14px;
+  background:#ffe0c9;
+  color:#652c17;
+  border-radius:12px;
+  box-shadow:0 3px 12px #09172340;
+  font-size:1rem;
+}
+.skyScreen .cameraAlarm svg {width:18px;height:18px}
+.skyDesk .scanResult {font-size:1rem}
+.skyDesk small {font-size:.9rem}

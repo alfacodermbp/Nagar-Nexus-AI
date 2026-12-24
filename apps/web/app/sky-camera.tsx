@@ -2,6 +2,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Bell, Maximize, ScanLine, Volume2 } from "lucide-react";
 type Api = <T>(path: string, body?: unknown) => Promise<T>;
+const hazards = new Set([
+  "Garbage pile",
+  "Waterlogging",
+  "Overflowing bin",
+  "Blocked drain",
+]);
+const armEvent = "nagar:camera-arm";
+const alarmEvent = "nagar:camera-alarm";
 type Alert = {
   id: string;
   title: string;
@@ -12,20 +20,41 @@ type Alert = {
 export function GlobalAlerts({ api, open }: { api: Api; open: () => void }) {
   const [volume, setVolume] = useState(0.4),
     [enabled, enable] = useState(false),
+    [audioError, setAudioError] = useState(""),
     [count, setCount] = useState(0),
     [toast, show] = useState<Alert>(),
     [issue, error] = useState("");
   const context = useRef<AudioContext | null>(null),
     current = useRef(api),
+    explicitlyMuted = useRef(false),
+    volumeRef = useRef(volume),
     sound = useRef(0);
   useEffect(() => {
     current.current = api;
+    volumeRef.current = volume;
     sound.current = enabled ? volume : 0;
   }, [api, enabled, volume]);
+  function unlock() {
+    try {
+      const a = (context.current ??= new AudioContext());
+      void a
+        .resume()
+        .then(() => {
+          if (context.current === a)
+            setAudioError(
+              a.state === "running" ? "" : "Allow audio and press Test sound.",
+            );
+        })
+        .catch(() => setAudioError("Allow audio and press Test sound."));
+      return a;
+    } catch {
+      setAudioError("Browser audio unavailable. Watch the camera banner.");
+    }
+  }
   function beep(level: number) {
     if (!level) return;
-    const a = (context.current ??= new AudioContext());
-    void a.resume();
+    const a = unlock();
+    if (!a) return;
     const o = a.createOscillator(),
       g = a.createGain();
     o.connect(g);
@@ -72,8 +101,21 @@ export function GlobalAlerts({ api, open }: { api: Api; open: () => void }) {
       }
       if (!dead) timer = setTimeout(listen, delay);
     }
+    function arm() {
+      if (explicitlyMuted.current || !volumeRef.current) return;
+      unlock();
+      sound.current = volumeRef.current;
+      enable(true);
+    }
+    function notifyCamera() {
+      beep(sound.current);
+    }
+    window.addEventListener(armEvent, arm);
+    window.addEventListener(alarmEvent, notifyCamera);
     void listen();
     return () => {
+      window.removeEventListener(armEvent, arm);
+      window.removeEventListener(alarmEvent, notifyCamera);
       dead = true;
       clearTimeout(timer);
       clearTimeout(dismiss);
@@ -89,6 +131,8 @@ export function GlobalAlerts({ api, open }: { api: Api; open: () => void }) {
       </button>
       <button
         onClick={() => {
+          explicitlyMuted.current = enabled;
+          sound.current = enabled ? 0 : volume;
           if (!enabled) beep(volume);
           enable(!enabled);
         }}
@@ -106,6 +150,8 @@ export function GlobalAlerts({ api, open }: { api: Api; open: () => void }) {
         value={volume}
         onChange={(e) => setVolume(+e.target.value)}
       />
+      {audioError && <small role="status">{audioError}</small>}
+      {volume === 0 && <small>Volume off</small>}
       {issue && <small>{issue}</small>}
       {toast && (
         <button
@@ -229,8 +275,7 @@ export function Camera({
     [picked, pick] = useState(""),
     [waiting, wait] = useState(false);
   const scanNow = useRef<() => void>(() => {});
-  const candidate =
-    reading && !["Clear", "Uncertain", "Unavailable"].includes(reading.issue);
+  const candidate = reading && hazards.has(reading.issue);
   const preview = useRef<HTMLVideoElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
     latest = useRef(api),
@@ -281,6 +326,7 @@ export function Camera({
   async function run() {
     if (live) return;
     error("");
+    if (civic) window.dispatchEvent(new Event(armEvent));
     start(true);
     setChecks([]);
     setReading(undefined);
@@ -409,6 +455,8 @@ export function Camera({
         tiny.width = 16;
         tiny.height = 12;
         const thumb = tiny.getContext("2d", { willReadFrequently: true })!;
+        let lastHazard = "",
+          lastAlarm = 0;
         let previous: Uint8ClampedArray | undefined,
           pending = false,
           count = 0;
@@ -446,6 +494,17 @@ export function Camera({
             );
             if (done) return;
             setReading(result);
+            if (result.issue === "Clear") lastHazard = "";
+            if (
+              hazards.has(result.issue) &&
+              (force ||
+                result.issue !== lastHazard ||
+                Date.now() - lastAlarm >= 30000)
+            ) {
+              lastHazard = result.issue;
+              lastAlarm = Date.now();
+              window.dispatchEvent(new Event(alarmEvent));
+            }
             setChecks((old) =>
               [
                 {
@@ -773,6 +832,12 @@ export function Camera({
             aria-label="Live inspection preview"
           />
           <canvas width={640} height={360} ref={canvas} />
+          {civic && candidate && (
+            <strong className="cameraAlarm">
+              <Bell aria-hidden="true" />
+              Review {reading.issue.toLowerCase()}
+            </strong>
+          )}
           {!live && !frame && (
             <span>
               {source === "Replay"
@@ -823,7 +888,7 @@ export function Camera({
             <small>
               {live
                 ? "Last sample only. Use Scan now for a fresh check. No automatic dispatch."
-                : "By starting, you agree to send up to four samples to Gemini when the scene changes. Scan now sends one more frame. Use authorized footage only."}
+                : "Starting enables sound unless muted and sends up to four scene samples to Gemini. Scan now sends one more frame. Use authorized footage only."}
             </small>
             <small>
               Garbage piles · Overflowing bins · Blocked drains · Waterlogging

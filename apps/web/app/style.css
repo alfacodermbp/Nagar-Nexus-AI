@@ -6,7 +6,7 @@
 body {
   margin: 0;
   font:
-    15px/1.5 "Segoe UI",
+    1.0625rem/1.5 "Segoe UI",
     Arial,
     sans-serif;
   background: #11121f;
@@ -50,7 +50,7 @@ button {
   border-radius: 8px;
   padding: 9px;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
   text-align: left;
   transition: background 0.2s;
 }
@@ -90,7 +90,7 @@ header {
   margin-right: 6px;
 }
 .city {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--muted);
   margin-right: 12px;
 }
@@ -132,7 +132,7 @@ em,
 .intro button {
   pointer-events: auto;
   padding: 16px 22px;
-  font-size: 15px;
+  font-size: 16px;
 }
 .eyebrow {
   font: 600 12px monospace;
@@ -305,7 +305,7 @@ textarea {
 label {
   display: block;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 .error {
   position: fixed;

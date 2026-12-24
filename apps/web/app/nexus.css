@@ -539,7 +539,7 @@ main.light {
   accent-color: var(--mint);
 }
 .skyAlerts button {
-  font-size: 12px;
+  font-size: 14px;
   min-height: 32px;
 }
 .skyAlerts .skyToast {
