@@ -1,0 +1,430 @@
+{
+  "waste_pile": {
+    "gamma": 4,
+    "C": 5,
+    "threshold": -0.30463923945555593,
+    "validation": {
+      "n": 170,
+      "tp": 34,
+      "fp": 4,
+      "fn": 2,
+      "tn": 130,
+      "precision": 0.895,
+      "recall": 0.944,
+      "f1": 0.919
+    },
+    "train": 790,
+    "added": {
+      "commons": 181,
+      "bins": 127
+    },
+    "test": {
+      "n": 133,
+      "tp": 28,
+      "fp": 7,
+      "fn": 8,
+      "tn": 90,
+      "precision": 0.8,
+      "recall": 0.778,
+      "f1": 0.789
+    },
+    "clips": {
+      "Flood on the street": [
+        0,
+        20,
+        false
+      ],
+      "Garbage": [
+        20,
+        20,
+        true
+      ],
+      "Illegal Dumping Stringer Reel": [
+        10,
+        20,
+        true
+      ],
+      "Overflowing water drain Werrington March 2022": [
+        0,
+        20,
+        false
+      ],
+      "Rainwater-Filled Potholes on a Community Road": [
+        0,
+        20,
+        false
+      ],
+      "Roadside flooding": [
+        0,
+        5,
+        false
+      ],
+      "Shiashie Drainage System 23": [
+        0,
+        20,
+        false
+      ],
+      "Street traffic": [
+        0,
+        20,
+        false
+      ],
+      "Truck lifts trash bin": [
+        0,
+        10,
+        false
+      ],
+      "Water flowing down a drain": [
+        0,
+        20,
+        false
+      ],
+      "20170728 appararaat om afval plat te maken": [
+        19,
+        24,
+        true
+      ],
+      "East-west-road-during-2022-flood": [
+        7,
+        24,
+        true
+      ],
+      "Flooding in Hereford Street, Project 8, Quezon City, Philippines from Typhoon Ketsana (Ondoy) 2": [
+        0,
+        24,
+        false
+      ],
+      "Garbage truck at work": [
+        0,
+        20,
+        false
+      ],
+      "Zhengzhou streets during the flood 2021-07-20": [
+        0,
+        24,
+        false
+      ]
+    }
+  },
+  "bin_overflow": {
+    "gamma": 1,
+    "C": 0.5,
+    "threshold": 0.024031645478813368,
+    "validation": {
+      "n": 24,
+      "tp": 15,
+      "fp": 3,
+      "fn": 1,
+      "tn": 5,
+      "precision": 0.833,
+      "recall": 0.938,
+      "f1": 0.882
+    },
+    "train": 313,
+    "added": {
+      "commons": 171,
+      "bins": 72
+    },
+    "test": {
+      "n": 25,
+      "tp": 9,
+      "fp": 4,
+      "fn": 2,
+      "tn": 10,
+      "precision": 0.692,
+      "recall": 0.818,
+      "f1": 0.75
+    },
+    "clips": {
+      "Flood on the street": [
+        0,
+        20,
+        false
+      ],
+      "Garbage": [
+        4,
+        20,
+        false
+      ],
+      "Illegal Dumping Stringer Reel": [
+        0,
+        20,
+        false
+      ],
+      "Overflowing water drain Werrington March 2022": [
+        0,
+        20,
+        false
+      ],
+      "Rainwater-Filled Potholes on a Community Road": [
+        0,
+        20,
+        false
+      ],
+      "Roadside flooding": [
+        0,
+        5,
+        false
+      ],
+      "Shiashie Drainage System 23": [
+        0,
+        20,
+        false
+      ],
+      "Street traffic": [
+        0,
+        20,
+        false
+      ],
+      "Truck lifts trash bin": [
+        0,
+        10,
+        false
+      ],
+      "Water flowing down a drain": [
+        0,
+        20,
+        false
+      ],
+      "20170728 appararaat om afval plat te maken": [
+        18,
+        24,
+        true
+      ],
+      "East-west-road-during-2022-flood": [
+        0,
+        24,
+        false
+      ],
+      "Flooding in Hereford Street, Project 8, Quezon City, Philippines from Typhoon Ketsana (Ondoy) 2": [
+        0,
+        24,
+        false
+      ],
+      "Garbage truck at work": [
+        0,
+        20,
+        false
+      ],
+      "Zhengzhou streets during the flood 2021-07-20": [
+        0,
+        24,
+        false
+      ]
+    }
+  },
+  "waterlogging": {
+    "gamma": 4,
+    "C": 5,
+    "threshold": 0.02973073334479982,
+    "validation": {
+      "n": 79,
+      "tp": 25,
+      "fp": 4,
+      "fn": 3,
+      "tn": 47,
+      "precision": 0.862,
+      "recall": 0.893,
+      "f1": 0.877
+    },
+    "train": 1943,
+    "added": {
+      "commons": 181,
+      "bins": 149,
+      "roads": 1488
+    },
+    "test": {
+      "n": 81,
+      "tp": 37,
+      "fp": 6,
+      "fn": 5,
+      "tn": 33,
+      "precision": 0.86,
+      "recall": 0.881,
+      "f1": 0.871
+    },
+    "clips": {
+      "Flood on the street": [
+        20,
+        20,
+        true
+      ],
+      "Garbage": [
+        0,
+        20,
+        false
+      ],
+      "Illegal Dumping Stringer Reel": [
+        0,
+        20,
+        false
+      ],
+      "Overflowing water drain Werrington March 2022": [
+        20,
+        20,
+        true
+      ],
+      "Rainwater-Filled Potholes on a Community Road": [
+        0,
+        20,
+        false
+      ],
+      "Roadside flooding": [
+        0,
+        5,
+        false
+      ],
+      "Shiashie Drainage System 23": [
+        20,
+        20,
+        true
+      ],
+      "Street traffic": [
+        20,
+        20,
+        true
+      ],
+      "Truck lifts trash bin": [
+        10,
+        10,
+        true
+      ],
+      "Water flowing down a drain": [
+        0,
+        20,
+        false
+      ],
+      "20170728 appararaat om afval plat te maken": [
+        0,
+        24,
+        false
+      ],
+      "East-west-road-during-2022-flood": [
+        4,
+        24,
+        true
+      ],
+      "Flooding in Hereford Street, Project 8, Quezon City, Philippines from Typhoon Ketsana (Ondoy) 2": [
+        24,
+        24,
+        true
+      ],
+      "Garbage truck at work": [
+        16,
+        20,
+        true
+      ],
+      "Zhengzhou streets during the flood 2021-07-20": [
+        24,
+        24,
+        true
+      ]
+    }
+  },
+  "screen_blockage": {
+    "gamma": 0,
+    "C": 0.5,
+    "threshold": -0.20724165439605713,
+    "validation": {
+      "n": 280,
+      "tp": 114,
+      "fp": 58,
+      "fn": 26,
+      "tn": 82,
+      "precision": 0.663,
+      "recall": 0.814,
+      "f1": 0.731
+    },
+    "train": 3906,
+    "added": {
+      "screens": 3290
+    },
+    "test": {
+      "n": 140,
+      "tp": 38,
+      "fp": 11,
+      "fn": 32,
+      "tn": 59,
+      "precision": 0.776,
+      "recall": 0.543,
+      "f1": 0.639
+    },
+    "clips": {
+      "Flood on the street": [
+        19,
+        20,
+        true
+      ],
+      "Garbage": [
+        20,
+        20,
+        true
+      ],
+      "Illegal Dumping Stringer Reel": [
+        20,
+        20,
+        true
+      ],
+      "Overflowing water drain Werrington March 2022": [
+        19,
+        20,
+        true
+      ],
+      "Rainwater-Filled Potholes on a Community Road": [
+        20,
+        20,
+        true
+      ],
+      "Roadside flooding": [
+        5,
+        5,
+        true
+      ],
+      "Shiashie Drainage System 23": [
+        20,
+        20,
+        true
+      ],
+      "Street traffic": [
+        7,
+        20,
+        true
+      ],
+      "Truck lifts trash bin": [
+        0,
+        10,
+        false
+      ],
+      "Water flowing down a drain": [
+        20,
+        20,
+        true
+      ],
+      "20170728 appararaat om afval plat te maken": [
+        24,
+        24,
+        true
+      ],
+      "East-west-road-during-2022-flood": [
+        24,
+        24,
+        true
+      ],
+      "Flooding in Hereford Street, Project 8, Quezon City, Philippines from Typhoon Ketsana (Ondoy) 2": [
+        23,
+        24,
+        true
+      ],
+      "Garbage truck at work": [
+        5,
+        20,
+        false
+      ],
+      "Zhengzhou streets during the flood 2021-07-20": [
+        12,
+        24,
+        true
+      ]
+    }
+  }
+}

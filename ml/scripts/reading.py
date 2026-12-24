@@ -1,4 +1,10 @@
-import io, zipfile, urllib.request, collections, hashlib, time
+import collections
+import hashlib
+import io
+import sys
+import time
+import urllib.request
+import zipfile
 from pathlib import Path
 
 folder = Path("ml/datasets/raw/reading")
@@ -80,8 +86,14 @@ for item in z.infolist():
         groups[(parts[1], parts[2])].append(item)
 
 
-def fetch(group):
-    items = groups[group][:14]
+extra = "--expand" in sys.argv
+
+
+def fetch(job):
+    group, offset = job
+    items = groups[group][offset : offset + 14]
+    if not items:
+        return 0
     start = items[0].header_offset
     end = items[-1].header_offset + items[-1].compress_size + 256
     if end - start > 5000000:
@@ -102,8 +114,9 @@ def fetch(group):
             content = zlib.decompress(content, -15)
         if zlib.crc32(content) != item.CRC:
             raise ValueError("CRC mismatch")
-        path = (folder / item.filename).resolve()
-        if not path.is_relative_to(folder.resolve()):
+        dest = folder / "more" if extra else folder
+        path = (dest / item.filename).resolve()
+        if not path.is_relative_to(dest.resolve()):
             raise ValueError("Invalid archive member")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content)
@@ -111,10 +124,13 @@ def fetch(group):
 
 
 jobs = [
-    (camera, state)
+    ((camera, state), offset)
     for camera, label in list(groups)
     if label == "blocked"
     and min(len(groups[(camera, "clear")]), len(groups[(camera, "blocked")])) >= 14
+    if not extra or int(hashlib.sha256(camera.encode()).hexdigest(), 16) % 10 < 6
+    for offset in (range(14, 112, 14) if extra else [0])
+    if offset < min(len(groups[(camera, "clear")]), len(groups[(camera, "blocked")]))
     for state in ["blocked", "clear"]
 ]
 with concurrent.futures.ThreadPoolExecutor(4) as pool:
@@ -122,6 +138,6 @@ with concurrent.futures.ThreadPoolExecutor(4) as pool:
         "Downloaded",
         sum(pool.map(fetch, jobs)),
         "images from",
-        len(list((folder / "images").iterdir())),
+        len(list(((folder / "more" if extra else folder) / "images").iterdir())),
         "locations",
     )

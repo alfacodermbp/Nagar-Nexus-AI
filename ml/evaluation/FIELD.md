@@ -1,5 +1,7 @@
 # Real-image experiments · release withheld
 
+See the [expanded training and footage comparison](EXPANDED.md) for the latest run.
+
 Two frozen encoders were tested. Each feeds four separately trained binary logistic heads. These are offline scene classifiers. They do not localize individual objects. Neither version is connected to live alerts.
 
 | DINOv2 small | Train / validation / test | Precision | Recall | False positives / misses |
