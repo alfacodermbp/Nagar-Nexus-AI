@@ -257,32 +257,6 @@
   }
 }
 
-.skyAlerts {
-  background: var(--panel);
-  padding: 4px 16px;
-  border-bottom: 1px solid var(--line);
-  flex-wrap: wrap;
-}
-.skyAlerts input[type="range"] {
-  width: 78px;
-  accent-color: var(--mint);
-}
-.skyAlerts button {
-  font-size: 12px;
-  min-height: 32px;
-}
-.skyAlerts .skyToast {
-  position: fixed;
-  z-index: 600;
-  bottom: 18px;
-  right: 18px;
-  max-width: 90vw;
-  background: #113e3d;
-  color: white;
-  border-left: 5px solid #ffb895;
-  padding: 18px;
-  box-shadow: 0 12px 36px #00182233;
-}
 .skyDesk {
   display: grid;
   grid-template-columns: minmax(230px, 1fr) minmax(320px, 2fr) minmax(
@@ -391,4 +365,29 @@
   .skyPlots small {
     font-size: 11px;
   }
+}
+
+.skyScreen {
+  aspect-ratio: 16/9;
+  width: 100%;
+  align-self: center;
+}
+.skyScreen video,
+.skyScreen canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.skyScreen canvas {
+  pointer-events: none;
+}
+.skyScreen:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  background: #081c26;
+}
+.skyScreen:fullscreen canvas {
+  aspect-ratio: 16/9;
 }

@@ -34,7 +34,7 @@ try{
  for(const digit of "13314205191"){await p.locator(".pad").getByRole("button",{name:digit,exact:true}).click();await p.waitForTimeout(140)}
  await p.getByText(/Save your reference/).waitFor();
  await chapter("GRIEVANCE   /   A drain report now has a reference for tracking and confirmation.",3800);
- await click("2 / officer");await click("Command Center");await p.getByText("ARRIVALS AT").waitFor();
+ await click("Officer");await click("Command Center");await p.getByText("ARRIVALS AT").waitFor();
  await chapter("03    TRANSIT   /   Simulated vehicles share a map with stops and service forecasts.",4100,".opGrid");
  await click("Check road access");await p.getByText(/Modeled waterlogging/).waitFor();
  await chapter("ACCESS   /   Test a rainfall scenario before proposing a diversion.",3700);
@@ -58,11 +58,11 @@ try{
  await chapter("06    FUTURELAB   /   Compare cleanup plans with approved findings included in the scenario.",5300);
  await click("CityGraph");await click("Build CityGraph");await p.getByText(/synthetic Kanpur grid/).first().waitFor();
  await chapter("CITYGRAPH   /   Trace links between collection points, drains and modeled road access.",4400);
- await click("3 / worker");await p.locator("aside button").filter({hasText:"KN-201"}).first().click();
+ await click("Worker");await p.locator("aside button").filter({hasText:"KN-201"}).first().click();
  await chapter("07    CLEAN   /   The field team sees assigned work and can queue changes offline.",4900);
- await click("1 / citizen");await p.locator("aside button").filter({hasText:"KN-203"}).first().click();
+ await click("Citizen");await p.locator("aside button").filter({hasText:"KN-203"}).first().click();
  await chapter("CONFIRMATION   /   In a second sample case, the resident can verify or dispute cleanup.",4600);
- await click("4 / admin");await click("Admin");await p.getByText("Fleet availability").waitFor();
+ await click("Administrator");await click("Admin");await p.getByText("Fleet availability").waitFor();
  await chapter("ADMIN   /   Fleet decisions and role changes stay inside this isolated demo.",4000);
  await click("End guide");await p.getByText("29 road closures",{exact:true}).waitFor();
  await chapter("TRY IT   /   nagar-nexus-ai.vercel.app     •     Launch demo     •     Four roles, no login",5400);

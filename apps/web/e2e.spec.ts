@@ -43,7 +43,7 @@ test("Kanpur response loop", async ({ page }) => {
     await shot("storm-" + width);
   }
   await click("Launch demo");
-  await click("2 / officer");
+  await click("Officer");
   await click("Copilot");
   await click("Compare wards");
   await click("Ask");
@@ -70,8 +70,8 @@ test("Kanpur response loop", async ({ page }) => {
     .waitFor();
   await click("Replay");
   await page.getByLabel("Event filter").waitFor();
-  await click("3 / worker");
-  await click("4 / admin");
+  await click("Worker");
+  await click("Administrator");
   await click("Admin");
   await page.getByText("Fleet availability").waitFor();
   await click("End guide");
@@ -336,7 +336,7 @@ test("PS04 keypad to inspection, buses, signals and alarms", async ({
       .getByRole("button", { name: digit, exact: true })
       .click();
   await page.getByText(/Save your reference/).waitFor();
-  await click("2 / officer");
+  await click("Officer");
   await click("Command Center");
   await page.getByText("ARRIVALS AT").waitFor();
   await shot("transit-mobile");
@@ -400,7 +400,7 @@ test("Sky camera, global sound, navigation and case review", async ({
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto("/");
   await click("Launch demo");
-  await click("4 / admin");
+  await click("Administrator");
   await click("Command Center");
   await click("Drone Intelligence");
   await click("Run simulation");

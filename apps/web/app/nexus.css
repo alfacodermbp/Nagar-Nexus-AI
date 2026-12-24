@@ -518,5 +518,136 @@ main.light {
   flex-wrap: wrap;
 }
 
+.storm .tourLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mint);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 
-.storm .tourLink { display:inline-flex; align-items:center; gap:4px; color:var(--mint); font-size:14px; text-decoration:underline; text-underline-offset:4px; }
+.skyAlerts {
+  background: var(--panel);
+  padding: 4px 16px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.skyAlerts input[type="range"] {
+  width: 78px;
+  accent-color: var(--mint);
+}
+.skyAlerts button {
+  font-size: 12px;
+  min-height: 32px;
+}
+.skyAlerts .skyToast {
+  position: fixed;
+  z-index: 600;
+  bottom: 18px;
+  right: 18px;
+  max-width: 90vw;
+  background: #113e3d;
+  color: white;
+  border-left: 5px solid #ffb895;
+  padding: 18px;
+  box-shadow: 0 12px 36px #00182233;
+}
+.roleBar,
+.roleTabs,
+.roleHint,
+.roleEnd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.roleBar {
+  padding: 10px clamp(12px, 2vw, 32px);
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.roleBar button,
+.roleBar small {
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.roleTabs {
+  border-radius: 14px;
+  gap: 2px;
+  padding: 4px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.roleTabs button {
+  justify-content: center;
+  text-align: center;
+  font-size: 14px;
+  min-height: 36px;
+  padding: 7px 16px;
+  font-weight: 550;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.roleTabs button[aria-pressed="true"] {
+  background: #105d55;
+  color: #fff;
+  box-shadow: 0 2px 5px #07373220;
+}
+main:not(.light) .roleTabs button[aria-pressed="true"] {
+  background: #89ddcb;
+  color: #102d31;
+}
+.roleHint button,
+.roleEnd button {
+  font-weight: 600;
+  color: var(--mint);
+  padding: 5px 7px;
+  font-size: 13px;
+}
+.roleHint small,
+.roleEnd small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.roleEnd button {
+  color: inherit;
+}
+@media (max-width: 1120px) {
+  .roleHint {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .roleBar {
+    gap: 4px;
+  }
+}
+@media (max-width: 650px) {
+  .roleBar {
+    padding: 8px 12px;
+  }
+  .roleTabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.55fr;
+  }
+  .roleTabs button {
+    padding: 6px 1px;
+    font-size: 13px;
+  }
+  .roleEnd small,
+  .roleHint small {
+    display: none;
+  }
+  .roleHint {
+    width: auto;
+    order: 2;
+  }
+  .roleEnd {
+    order: 3;
+  }
+}

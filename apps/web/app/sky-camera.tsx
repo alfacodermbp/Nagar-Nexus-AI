@@ -218,12 +218,14 @@ export function Camera({
     [live, start] = useState(false),
     [problem, error] = useState(""),
     [frame, draw] = useState<Frame>(),
+    [fps, rate] = useState(0),
     [score, threshold] = useState(0.85),
     [hold, persist] = useState(3),
     [proof, view] = useState(""),
     [picked, pick] = useState(""),
     [waiting, wait] = useState(false);
-  const canvas = useRef<HTMLCanvasElement>(null),
+  const preview = useRef<HTMLVideoElement>(null),
+    canvas = useRef<HTMLCanvasElement>(null),
     latest = useRef(api),
     shutdown = useRef<() => void>(() => {});
   useEffect(() => {
@@ -274,23 +276,32 @@ export function Camera({
     error("");
     start(true);
     draw(undefined);
-    const video = document.createElement("video"),
+    const video = preview.current!,
       screen = canvas.current!,
       ctx = screen.getContext("2d")!,
       request = api;
     video.muted = true;
     video.playsInline = true;
-    let done = false,
+    let callback = 0,
+      done = false,
       key = "",
       url = "",
       stream: MediaStream | undefined,
+      erase: ReturnType<typeof setTimeout>,
       timer: ReturnType<typeof setTimeout>,
       timeout: ReturnType<typeof setTimeout>;
     function close() {
       if (done) return;
       done = true;
       clearTimeout(timer);
+      clearTimeout(erase);
       clearTimeout(timeout);
+      if (callback) video.cancelVideoFrameCallback(callback);
+      rate(0);
+      video.onerror = null;
+      video.onended = null;
+      ctx.clearRect(0, 0, 640, 360);
+      draw(undefined);
       stream?.getTracks().forEach((t) => t.stop());
       video.pause();
       video.srcObject = null;
@@ -327,8 +338,9 @@ export function Camera({
           throw Error("Choose an authorized virtual camera first.");
         stream = await navigator.mediaDevices.getUserMedia({
           video: {
-            width: { ideal: 640 },
-            height: { ideal: 360 },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+            frameRate: { ideal: 30, max: 60 },
             ...(camera
               ? { deviceId: { exact: camera } }
               : { facingMode: "environment" }),
@@ -354,6 +366,21 @@ export function Camera({
       await video.play();
       clearTimeout(timeout);
       if (done) return;
+      if (typeof video.requestVideoFrameCallback === "function") {
+        let t = performance.now(),
+          n = 0;
+        function rendered(at: number) {
+          if (done) return;
+          n++;
+          if (at - t >= 1500) {
+            rate(Math.round((1000 * n) / (at - t)));
+            t = at;
+            n = 0;
+          }
+          callback = video.requestVideoFrameCallback(rendered);
+        }
+        callback = video.requestVideoFrameCallback(rendered);
+      }
       if (video.videoWidth * video.videoHeight > 8294400)
         throw Error("Use footage up to 4K.");
       key = (
@@ -386,7 +413,8 @@ export function Camera({
           }
           stalls = 0;
           last = video.currentTime;
-          const captured = Date.now() * 1000;
+          const sampledAt = performance.now(),
+            captured = Date.now() * 1000;
           const scale = Math.min(
               640 / video.videoWidth,
               360 / video.videoHeight,
@@ -401,7 +429,9 @@ export function Camera({
             image: sample.toDataURL("image/jpeg", 0.78),
           });
           if (done) return;
-          ctx.drawImage(sample, 0, 0);
+          ctx.clearRect(0, 0, 640, 360);
+          clearTimeout(erase);
+          erase = setTimeout(() => ctx.clearRect(0, 0, 640, 360), 1300);
           ctx.font = "bold 15px sans-serif";
           ctx.lineWidth = 3;
           for (const obj of result.objects) {
@@ -431,7 +461,11 @@ export function Camera({
               pick(result.finding);
             }
           }
-          timer = setTimeout(next, 850);
+          if (!done)
+            timer = setTimeout(
+              next,
+              Math.max(15, 680 - (performance.now() - sampledAt)),
+            );
         } catch (e) {
           fail(e);
         }
@@ -604,22 +638,29 @@ export function Camera({
             <ScanLine />{" "}
             {live ? (frame ? "Analyzing" : "Connecting…") : "Camera idle"}
           </strong>
+          {live && fps > 0 && <small>Preview · {fps} fps</small>}
           <button
             aria-label="Fullscreen frame"
-            onClick={() => void canvas.current?.requestFullscreen()}
+            onClick={() =>
+              void canvas.current?.parentElement?.requestFullscreen()
+            }
           >
             <Maximize />
           </button>
         </div>
         <div className="skyScreen">
+          <video
+            ref={preview}
+            muted
+            playsInline
+            aria-label="Live inspection preview"
+          />
           <canvas width={640} height={360} ref={canvas} />
-          {!frame && (
+          {!live && !frame && (
             <span>
-              {live
-                ? "Waiting for a decoded frame…"
-                : source === "Replay"
-                  ? "Ready for inspection replay"
-                  : "Waiting for authorized video"}
+              {source === "Replay"
+                ? "Ready for inspection replay"
+                : "Waiting for authorized video"}
             </span>
           )}
         </div>

@@ -702,39 +702,47 @@ export default function Page() {
         <GlobalAlerts key={role} api={api} open={() => T("Alert Center")} />
       )}
       {judge && (
-        <div className="row guide">
-          <strong>Demo · 90 min</strong>
-          <small>
-            {
+        <div className="roleBar">
+          <div className="roleTabs" role="group" aria-label="Demo roles">
+            {roles.map((r) => (
+              <button
+                key={r}
+                disabled={busy}
+                aria-pressed={role === r}
+                onClick={() => demoRole(r)}
+              >
+                {r === "admin"
+                  ? "Administrator"
+                  : r[0].toUpperCase() + r.slice(1)}
+              </button>
+            ))}
+          </div>
+          <div className="roleHint">
+            <small>
               {
-                citizen: "Review KN-203 or file a report",
-                officer: "Assign KN-205 or review new reports",
-                worker: "Start KN-201 or finish KN-202",
-                admin: "Open Admin to manage vehicle 2 or worker2",
-              }[role || "citizen"]
-            }
-          </small>
-          {role === "citizen" && (
-            <button onClick={() => T("Phone Services")}>Try keypad</button>
-          )}
-          {staff && (
-            <button onClick={() => T("Command Center")}>
-              Explore city services
+                {
+                  citizen: "Review KN-203 or file a report",
+                  officer: "Assign KN-205 or review new reports",
+                  worker: "Start KN-201 or finish KN-202",
+                  admin: "Open Admin to manage vehicle 2 or worker2",
+                }[role || "citizen"]
+              }
+            </small>
+            {role === "citizen" && (
+              <button onClick={() => T("Phone Services")}>Try keypad</button>
+            )}
+            {staff && (
+              <button onClick={() => T("Command Center")}>
+                Explore city services
+              </button>
+            )}
+          </div>
+          <div className="roleEnd">
+            <small>90 min demo</small>
+            <button disabled={busy} onClick={exit}>
+              End guide
             </button>
-          )}
-          {roles.map((r, i) => (
-            <button
-              key={r}
-              disabled={busy}
-              className={role === r ? "on" : ""}
-              onClick={() => demoRole(r)}
-            >
-              {i + 1} / {r}
-            </button>
-          ))}
-          <button disabled={busy} onClick={exit}>
-            End guide
-          </button>
+          </div>
         </div>
       )}
       {error && (
