@@ -50,7 +50,7 @@ def metrics(p, y):
     )
 
 
-def choose(x, y, w, v, t):
+def choose(x, y, w, v, t, conservative=False):
     best = None
     for gamma in [0, 1, 4]:
         if gamma:
@@ -67,7 +67,12 @@ def choose(x, y, w, v, t):
                 pred = model.decision_function(v)
             for threshold in (np.unique(pred)[1:] + np.unique(pred)[:-1]) / 2:
                 a = metrics(pred >= threshold, t)
-                quality = (a["f1"], min(a["precision"], a["recall"]), a["precision"])
+                score = (
+                    5 * a["tp"] / max(1, 5 * a["tp"] + 4 * a["fp"] + a["fn"])
+                    if conservative
+                    else a["f1"]
+                )
+                quality = (score, min(a["precision"], a["recall"]), a["precision"])
                 if best is None or quality > best[0]:
                     best = (
                         quality,
@@ -85,7 +90,13 @@ def choose(x, y, w, v, t):
     return details, params
 
 
-def run():
+def run(india=False):
+    version = "india" if india else "expanded"
+    if india:
+        data = read("extra_india_dino")
+        train_in = np.char.startswith(data["name"], "train/")
+        assert not set(data["group"][train_in]) & set(data["group"][~train_in])
+
     a = read("reviewed_dino")
     ref = read("reviewed")
     assert np.array_equal(a["name"], ref["name"])
@@ -115,9 +126,12 @@ def run():
             ["screens"]
             if k == 3
             else ["commons", "bins"] + (["roads"] if k == 2 else [])
-        ):
+        ) + (["india"] if india else []):
             e = read("extra_" + key + "_dino")
             mask = e["y"][:, k] >= 0
+            if key == "india":
+                mask &= train_in
+                mask &= (e["x"] @ e["x"][~train_in].T).max(1) <= 0.94
             if key == "screens":
                 assert set(e["group"]) <= set(d["group"][tr])
             if key == "roads":
@@ -136,17 +150,33 @@ def run():
                     len(idx), min(1.0, (40 if key == "roads" else sum(tr)) / len(idx))
                 )
             )
+        if india:
+            ws[-1] *= 1.5
         X = np.vstack(xs)
         Y = np.concatenate(ys)
         W = np.concatenate(ws)
         W *= W.sum() / (2 * np.bincount(Y, weights=W)[Y])
-        info, params = choose(X, Y, W, x[val], y[val])
+        info, params = choose(X, Y, W, x[val], y[val], india)
         heads.update({label + "_" + key: item for key, item in params.items()})
         info.update(train=len(Y), added=sources)
         info["test"] = metrics(decide(x[test], heads, label, info), y[test])
-        print(label, info, flush=True)
+        if india:
+            prediction = decide(data["x"], heads, label, info)
+            truth = data["y"][:, k]
+            held = (~train_in) & (truth >= 0)
+            info["india_test"] = metrics(prediction[held], truth[held])
+            for title in np.unique(data["group"][~train_in]):
+                select = data["group"] == title
+                if title.endswith(".webm"):
+                    z = prediction[select]
+                    info.setdefault("india_clips", {})[title] = [
+                        int(sum(z)),
+                        len(z),
+                        bool(np.any(z[:-2] & z[1:-1] & z[2:])),
+                    ]
+        print(label, info["test"], flush=True)
         results[label] = info
-    np.savez_compressed(root / "checkpoints/expanded.npz", **heads)
+    np.savez_compressed(root / "checkpoints" / (version + ".npz"), **heads)
     for key in ["footage_dino", "extra_fresh_dino"]:
         video = read(key)
         for label, info in results.items():
@@ -159,9 +189,13 @@ def run():
                     len(z),
                     bool(np.any(z[:-2] & z[1:-1] & z[2:])),
                 ]
-    (root / "evaluation/expanded.json").write_text(json.dumps(results, indent=2) + "\n")
+    (root / "evaluation" / (version + ".json")).write_text(
+        json.dumps(results, indent=2) + "\n"
+    )
 
 
 if __name__ == "__main__":
     with threadpool_limits(3):
-        run()
+        import sys
+
+        run("--india" in sys.argv)

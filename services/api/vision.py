@@ -48,25 +48,40 @@ class Intake(BaseModel):
     confident: bool
 
 
-def generate(parts, schema):
+def generate(parts, schema, *, scene=False):
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         return None
     try:
-        model = os.getenv("GEMINI_MODEL") or "gemini-3.1-flash-lite"
-        r = httpx.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-            headers={"x-goog-api-key": key},
-            timeout=25,
-            json={
-                "contents": [{"parts": parts}],
-                "generationConfig": {
-                    "responseMimeType": "application/json",
-                    "responseJsonSchema": schema.model_json_schema(),
-                    "maxOutputTokens": 1800,
-                },
-            },
+        model = (
+            (os.getenv("GEMINI_SCENE_MODEL") or "gemini-3.5-flash-lite")
+            if scene
+            else (os.getenv("GEMINI_MODEL") or "gemini-3.1-flash-lite")
         )
+        for attempt in range(2 if scene else 1):
+            try:
+                r = httpx.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                    headers={"x-goog-api-key": key},
+                    timeout=15 if scene else 25,
+                    json={
+                        "contents": [{"parts": parts}],
+                        "generationConfig": {
+                            "responseMimeType": "application/json",
+                            "responseJsonSchema": schema.model_json_schema(),
+                            "maxOutputTokens": 1800,
+                        },
+                    },
+                )
+            except httpx.TimeoutException:
+                if scene and not attempt:
+                    continue
+                raise
+            if r.status_code not in (502, 503, 504) or attempt:
+                break
+            import time
+
+            time.sleep(0.4)
         r.raise_for_status()
         return schema.model_validate_json(
             r.json()["candidates"][0]["content"]["parts"][0]["text"]

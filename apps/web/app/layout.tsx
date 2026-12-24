@@ -1,3 +1,4 @@
+import PressFeedback from "./press-feedback";
 import "./style.css";
 import "./nexus.css";
 export const metadata = {
@@ -8,7 +9,10 @@ export const metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <PressFeedback />
+      </body>
     </html>
   );
 }

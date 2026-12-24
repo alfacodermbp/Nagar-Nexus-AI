@@ -32,6 +32,10 @@ A missed pickup can leave waste in a drain. During heavy rain, a blocked drain c
 
 ## Sky camera and hazard review
 
+**Try scene review** in [Nagar Nexus](https://nagar-nexus-ai.vercel.app). Choose Launch demo, Officer, Command Center, Drone Intelligence and Webcam. Leave Civic issues selected. With permission to share the scene, start analysis. Hold a photo steady or point the camera at an issue. Scan now takes another sample.
+
+The server sends up to four automatic samples per run to Gemini and one per manual scan. The demo has ten shared AI requests. Review prompts cover garbage piles, overflowing bins, blocked drains and waterlogging. Verify them before acting. The app does not save these samples to a case or dispatch crews. See the [Indian footage evaluation](ml/evaluation/INDIA.md) for separate offline experiments.
+
 The camera preview runs independently of server inference. The [real-data experiment](ml/evaluation/FIELD.md) evaluates four additional hazards. Those candidates remain offline because of false alerts and missed blockages.
 
 ![Camera analyzing the recorded synthetic red can in the judge sandbox](docs/ps04/camera.png)

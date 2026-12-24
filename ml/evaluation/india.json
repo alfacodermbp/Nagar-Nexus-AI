@@ -1,0 +1,562 @@
+{
+  "waste_pile": {
+    "gamma": 1,
+    "C": 50,
+    "threshold": 0.010323966815503127,
+    "validation": {
+      "n": 170,
+      "tp": 32,
+      "fp": 1,
+      "fn": 4,
+      "tn": 133,
+      "precision": 0.97,
+      "recall": 0.889,
+      "f1": 0.928
+    },
+    "train": 948,
+    "added": {
+      "commons": 181,
+      "bins": 127,
+      "india": 158
+    },
+    "test": {
+      "n": 133,
+      "tp": 25,
+      "fp": 1,
+      "fn": 11,
+      "tn": 96,
+      "precision": 0.962,
+      "recall": 0.694,
+      "f1": 0.806
+    },
+    "india_test": {
+      "n": 75,
+      "tp": 1,
+      "fp": 0,
+      "fn": 2,
+      "tn": 72,
+      "precision": 1.0,
+      "recall": 0.333,
+      "f1": 0.5
+    },
+    "india_clips": {
+      "Flood in Trichy 1999.webm": [
+        0,
+        18,
+        false
+      ],
+      "Heavy rainfall in Bengaluru, 30May2013.webm": [
+        0,
+        15,
+        false
+      ],
+      "Nohkalikai Cliffs.webm": [
+        0,
+        18,
+        false
+      ],
+      "Toward northern mumbai from window of taxi 2022 Dec.webm": [
+        0,
+        13,
+        false
+      ]
+    },
+    "clips": {
+      "Flood on the street": [
+        0,
+        20,
+        false
+      ],
+      "Garbage": [
+        20,
+        20,
+        true
+      ],
+      "Illegal Dumping Stringer Reel": [
+        13,
+        20,
+        true
+      ],
+      "Overflowing water drain Werrington March 2022": [
+        0,
+        20,
+        false
+      ],
+      "Rainwater-Filled Potholes on a Community Road": [
+        0,
+        20,
+        false
+      ],
+      "Roadside flooding": [
+        0,
+        5,
+        false
+      ],
+      "Shiashie Drainage System 23": [
+        0,
+        20,
+        false
+      ],
+      "Street traffic": [
+        0,
+        20,
+        false
+      ],
+      "Truck lifts trash bin": [
+        0,
+        10,
+        false
+      ],
+      "Water flowing down a drain": [
+        0,
+        20,
+        false
+      ],
+      "20170728 appararaat om afval plat te maken": [
+        13,
+        24,
+        true
+      ],
+      "East-west-road-during-2022-flood": [
+        12,
+        24,
+        true
+      ],
+      "Flooding in Hereford Street, Project 8, Quezon City, Philippines from Typhoon Ketsana (Ondoy) 2": [
+        0,
+        24,
+        false
+      ],
+      "Garbage truck at work": [
+        0,
+        20,
+        false
+      ],
+      "Zhengzhou streets during the flood 2021-07-20": [
+        0,
+        24,
+        false
+      ]
+    }
+  },
+  "bin_overflow": {
+    "gamma": 0,
+    "C": 0.5,
+    "threshold": 0.7023565769195557,
+    "validation": {
+      "n": 24,
+      "tp": 12,
+      "fp": 2,
+      "fn": 4,
+      "tn": 6,
+      "precision": 0.857,
+      "recall": 0.75,
+      "f1": 0.8
+    },
+    "train": 473,
+    "added": {
+      "commons": 171,
+      "bins": 72,
+      "india": 160
+    },
+    "test": {
+      "n": 25,
+      "tp": 8,
+      "fp": 2,
+      "fn": 3,
+      "tn": 12,
+      "precision": 0.8,
+      "recall": 0.727,
+      "f1": 0.762
+    },
+    "india_test": {
+      "n": 75,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "tn": 74,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "india_clips": {
+      "Flood in Trichy 1999.webm": [
+        0,
+        18,
+        false
+      ],
+      "Heavy rainfall in Bengaluru, 30May2013.webm": [
+        0,
+        15,
+        false
+      ],
+      "Nohkalikai Cliffs.webm": [
+        0,
+        18,
+        false
+      ],
+      "Toward northern mumbai from window of taxi 2022 Dec.webm": [
+        0,
+        13,
+        false
+      ]
+    },
+    "clips": {
+      "Flood on the street": [
+        0,
+        20,
+        false
+      ],
+      "Garbage": [
+        0,
+        20,
+        false
+      ],
+      "Illegal Dumping Stringer Reel": [
+        0,
+        20,
+        false
+      ],
+      "Overflowing water drain Werrington March 2022": [
+        0,
+        20,
+        false
+      ],
+      "Rainwater-Filled Potholes on a Community Road": [
+        0,
+        20,
+        false
+      ],
+      "Roadside flooding": [
+        0,
+        5,
+        false
+      ],
+      "Shiashie Drainage System 23": [
+        0,
+        20,
+        false
+      ],
+      "Street traffic": [
+        0,
+        20,
+        false
+      ],
+      "Truck lifts trash bin": [
+        0,
+        10,
+        false
+      ],
+      "Water flowing down a drain": [
+        0,
+        20,
+        false
+      ],
+      "20170728 appararaat om afval plat te maken": [
+        1,
+        24,
+        false
+      ],
+      "East-west-road-during-2022-flood": [
+        0,
+        24,
+        false
+      ],
+      "Flooding in Hereford Street, Project 8, Quezon City, Philippines from Typhoon Ketsana (Ondoy) 2": [
+        0,
+        24,
+        false
+      ],
+      "Garbage truck at work": [
+        0,
+        20,
+        false
+      ],
+      "Zhengzhou streets during the flood 2021-07-20": [
+        0,
+        24,
+        false
+      ]
+    }
+  },
+  "waterlogging": {
+    "gamma": 1,
+    "C": 50,
+    "threshold": -0.02390623392244301,
+    "validation": {
+      "n": 79,
+      "tp": 20,
+      "fp": 0,
+      "fn": 8,
+      "tn": 51,
+      "precision": 1.0,
+      "recall": 0.714,
+      "f1": 0.833
+    },
+    "train": 2076,
+    "added": {
+      "commons": 181,
+      "bins": 149,
+      "roads": 1488,
+      "india": 133
+    },
+    "test": {
+      "n": 81,
+      "tp": 29,
+      "fp": 2,
+      "fn": 13,
+      "tn": 37,
+      "precision": 0.935,
+      "recall": 0.69,
+      "f1": 0.795
+    },
+    "india_test": {
+      "n": 60,
+      "tp": 16,
+      "fp": 6,
+      "fn": 3,
+      "tn": 35,
+      "precision": 0.727,
+      "recall": 0.842,
+      "f1": 0.78
+    },
+    "india_clips": {
+      "Flood in Trichy 1999.webm": [
+        16,
+        18,
+        true
+      ],
+      "Heavy rainfall in Bengaluru, 30May2013.webm": [
+        9,
+        15,
+        true
+      ],
+      "Nohkalikai Cliffs.webm": [
+        0,
+        18,
+        false
+      ],
+      "Toward northern mumbai from window of taxi 2022 Dec.webm": [
+        6,
+        13,
+        true
+      ]
+    },
+    "clips": {
+      "Flood on the street": [
+        20,
+        20,
+        true
+      ],
+      "Garbage": [
+        0,
+        20,
+        false
+      ],
+      "Illegal Dumping Stringer Reel": [
+        0,
+        20,
+        false
+      ],
+      "Overflowing water drain Werrington March 2022": [
+        20,
+        20,
+        true
+      ],
+      "Rainwater-Filled Potholes on a Community Road": [
+        0,
+        20,
+        false
+      ],
+      "Roadside flooding": [
+        0,
+        5,
+        false
+      ],
+      "Shiashie Drainage System 23": [
+        20,
+        20,
+        true
+      ],
+      "Street traffic": [
+        0,
+        20,
+        false
+      ],
+      "Truck lifts trash bin": [
+        2,
+        10,
+        false
+      ],
+      "Water flowing down a drain": [
+        0,
+        20,
+        false
+      ],
+      "20170728 appararaat om afval plat te maken": [
+        0,
+        24,
+        false
+      ],
+      "East-west-road-during-2022-flood": [
+        0,
+        24,
+        false
+      ],
+      "Flooding in Hereford Street, Project 8, Quezon City, Philippines from Typhoon Ketsana (Ondoy) 2": [
+        2,
+        24,
+        false
+      ],
+      "Garbage truck at work": [
+        0,
+        20,
+        false
+      ],
+      "Zhengzhou streets during the flood 2021-07-20": [
+        12,
+        24,
+        true
+      ]
+    }
+  },
+  "screen_blockage": {
+    "gamma": 4,
+    "C": 50,
+    "threshold": -0.12556298600891208,
+    "validation": {
+      "n": 280,
+      "tp": 84,
+      "fp": 11,
+      "fn": 56,
+      "tn": 129,
+      "precision": 0.884,
+      "recall": 0.6,
+      "f1": 0.715
+    },
+    "train": 4066,
+    "added": {
+      "screens": 3290,
+      "india": 160
+    },
+    "test": {
+      "n": 140,
+      "tp": 21,
+      "fp": 1,
+      "fn": 49,
+      "tn": 69,
+      "precision": 0.955,
+      "recall": 0.3,
+      "f1": 0.457
+    },
+    "india_test": {
+      "n": 75,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 75,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "india_clips": {
+      "Flood in Trichy 1999.webm": [
+        0,
+        18,
+        false
+      ],
+      "Heavy rainfall in Bengaluru, 30May2013.webm": [
+        0,
+        15,
+        false
+      ],
+      "Nohkalikai Cliffs.webm": [
+        0,
+        18,
+        false
+      ],
+      "Toward northern mumbai from window of taxi 2022 Dec.webm": [
+        0,
+        13,
+        false
+      ]
+    },
+    "clips": {
+      "Flood on the street": [
+        0,
+        20,
+        false
+      ],
+      "Garbage": [
+        0,
+        20,
+        false
+      ],
+      "Illegal Dumping Stringer Reel": [
+        0,
+        20,
+        false
+      ],
+      "Overflowing water drain Werrington March 2022": [
+        0,
+        20,
+        false
+      ],
+      "Rainwater-Filled Potholes on a Community Road": [
+        0,
+        20,
+        false
+      ],
+      "Roadside flooding": [
+        0,
+        5,
+        false
+      ],
+      "Shiashie Drainage System 23": [
+        0,
+        20,
+        false
+      ],
+      "Street traffic": [
+        0,
+        20,
+        false
+      ],
+      "Truck lifts trash bin": [
+        0,
+        10,
+        false
+      ],
+      "Water flowing down a drain": [
+        0,
+        20,
+        false
+      ],
+      "20170728 appararaat om afval plat te maken": [
+        0,
+        24,
+        false
+      ],
+      "East-west-road-during-2022-flood": [
+        0,
+        24,
+        false
+      ],
+      "Flooding in Hereford Street, Project 8, Quezon City, Philippines from Typhoon Ketsana (Ondoy) 2": [
+        0,
+        24,
+        false
+      ],
+      "Garbage truck at work": [
+        0,
+        20,
+        false
+      ],
+      "Zhengzhou streets during the flood 2021-07-20": [
+        0,
+        24,
+        false
+      ]
+    }
+  }
+}

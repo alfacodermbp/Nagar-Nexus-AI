@@ -54,6 +54,7 @@ test("webcam preview stays live under backpressure", async ({ page }) => {
   await click("Command Center");
   await click("Drone Intelligence");
   await page.getByLabel("Inspection source").selectOption("Webcam");
+  await page.getByLabel("Analysis mode").selectOption("can");
   await click("Start analysis");
   const v = page.locator(".skyScreen video");
   await expect.poll(() => inflight).toBe(1);
@@ -91,4 +92,51 @@ test("webcam preview stays live under backpressure", async ({ page }) => {
   const ended = page.waitForResponse((r) => r.url().endsWith("/guide/end"));
   await click("End guide");
   await ended;
+});
+
+test("civic scan prompts review and clears stale alerts", async ({ page }) => {
+  let count = 0;
+  await page.route("http://127.0.0.1:8000/**", async (route) => {
+    const url = route.request().url().replace(":8000", ":8021");
+    if (url.endsWith("/sky/scan")) {
+      expect(route.request().postDataJSON().consent).toBe(true);
+      await route.fulfill({
+        json: {
+          issue: ++count === 1 ? "Garbage pile" : "Clear",
+          visible: "Sample frame",
+        },
+      });
+      return;
+    }
+    await route.fulfill({ response: await route.fetch({ url }) });
+  });
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).first().click();
+  await page.goto("/");
+  await click("Launch demo");
+  await click("Officer");
+  await click("Command Center");
+  await click("Drone Intelligence");
+  await page.getByLabel("Inspection source").selectOption("Webcam");
+  await click("Start analysis");
+  await expect(page.locator(".scanResult")).toContainText("Garbage pile", {
+    timeout: 15000,
+  });
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page
+      .locator(".skyDesk")
+      .screenshot({ path: "../../.vercel/scan-" + width + ".png" });
+    expect(
+      await page.evaluate(() => document.body.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  await click("Scan now");
+  await expect(page.locator(".scanResult")).toContainText("Clear");
+  await click("Stop analysis");
+  await expect(page.locator(".scanResult")).toHaveCount(0);
+  const closed = page.waitForResponse((r) => r.url().endsWith("/guide/end"));
+  await click("End guide");
+  await closed;
+  await page.unrouteAll({ behavior: "wait" });
 });

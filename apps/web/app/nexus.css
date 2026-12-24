@@ -651,3 +651,31 @@ main:not(.light) .roleTabs button[aria-pressed="true"] {
     order: 3;
   }
 }
+main:not(.light) {
+  --bg: #0a1622;
+  --panel: #122535;
+  --accent: #ffc19f;
+  --mint: #89e1ce;
+  --line: #2c4353;
+}
+main.light {
+  --bg: #f6f5f3;
+  --panel: #fff;
+  --accent: #954121;
+  --line: #e2dfdb;
+  --mint: #08675e;
+}
+button:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  button:enabled {transition: scale .15s ease,background-color .18s ease,color .18s ease;}
+  button:enabled:active {scale: .965;}
+  .pressPulse {
+    position:fixed; z-index:2147483646; pointer-events:none; width:16px; height:16px;
+    border-radius:50%; border:1.5px solid #ffab80; background:#ffd9be66;
+    animation: pressWave .38s ease-out both;
+  }
+}
+@keyframes pressWave {
+ from {transform:translate(-50%,-50%) scale(.25);}
+ to {transform:translate(-50%,-50%) scale(2.4);opacity:0;}
+}

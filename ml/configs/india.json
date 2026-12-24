@@ -1,0 +1,1865 @@
+[
+ {
+  "title": "Dews Of Storm.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Dews_Of_Storm.jpg/500px-Dews_Of_Storm.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dews_Of_Storm.jpg",
+  "size": 8360144,
+  "license": "CC BY-SA 4.0",
+  "author": "Akshit Sharma",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/1.jpg",
+  "sha256": "ba066578cb013823827faadf04254fb552635defcf093471d7fb42ab3b5278e3",
+  "labels": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Dews of storm.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Dews_of_storm.jpg/500px-Dews_of_storm.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dews_of_storm.jpg",
+  "size": 5239718,
+  "license": "CC BY-SA 4.0",
+  "author": "Akshit Sharma",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/2.jpg",
+  "sha256": "da1cc29a99242987230f070e32f155e664f2e0b2883671d1dcaec11bda792d22",
+  "labels": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Dews of Storm.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Dews_of_Storm.jpg/500px-Dews_of_Storm.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dews_of_Storm.jpg",
+  "size": 7374861,
+  "license": "CC BY-SA 4.0",
+  "author": "Akshit Sharma",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/3.jpg",
+  "sha256": "18324b0d7036dd3d7073b17da79c7d2d528627661cbca1107892bd606bd288ef",
+  "labels": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Flood Affected home at Tipomia Village.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Flood_Affected_home_at_Tipomia_Village.jpg/500px-Flood_Affected_home_at_Tipomia_Village.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flood_Affected_home_at_Tipomia_Village.jpg",
+  "size": 4180713,
+  "license": "CC BY 4.0",
+  "author": "Nskjnv",
+  "rights": "https://creativecommons.org/licenses/by/4.0",
+  "path": "ipos/4.jpg",
+  "sha256": "9a775a82ddc960ec5f7344cfa34945b22b8f8e332007c204074bc2e16863315b",
+  "labels": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Flood 2019 Aug.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Flood_2019_Aug.jpg/500px-Flood_2019_Aug.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flood_2019_Aug.jpg",
+  "size": 3721272,
+  "license": "CC BY-SA 4.0",
+  "author": "sidfoto",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/47.jpg",
+  "sha256": "ed694596a5dd1cd7be8b29a65240341a2c8a07143c7b41d8ab3592740723510f",
+  "labels": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Flood kerala 2018 5.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Flood_kerala_2018_5.jpg/500px-Flood_kerala_2018_5.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flood_kerala_2018_5.jpg",
+  "size": 5450134,
+  "license": "CC BY-SA 3.0",
+  "author": "Vishnus00",
+  "rights": "https://creativecommons.org/licenses/by-sa/3.0",
+  "path": "ipos/52.jpg",
+  "sha256": "dfecb034060313685052525d32ca8b23b47535d0bbc190d4a9e275aa5a82beb0",
+  "labels": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Flood Pict.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Flood_Pict.jpg/500px-Flood_Pict.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flood_Pict.jpg",
+  "size": 2839840,
+  "license": "CC BY-SA 3.0",
+  "author": "Ranjithkssp",
+  "rights": "https://creativecommons.org/licenses/by-sa/3.0",
+  "path": "ipos/55.jpg",
+  "sha256": "969fd21f06c9178ffd4c8e5acba660a7d76297ad17f6dcd3d8d180ecba380d98",
+  "labels": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Flooded-home-companypady-2018-kerala-floods.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Flooded-home-companypady-2018-kerala-floods.jpg/500px-Flooded-home-companypady-2018-kerala-floods.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flooded-home-companypady-2018-kerala-floods.jpg",
+  "size": 3043880,
+  "license": "CC BY-SA 4.0",
+  "author": "Dil Shad Roshan",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/57.jpg",
+  "sha256": "b00c6647768cb9896354343910f949b7ce93acd7f3fec46ca2445a4506b046c8",
+  "labels": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Flooded-nh544-companypady-2018-kerala-floods.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Flooded-nh544-companypady-2018-kerala-floods.jpg/500px-Flooded-nh544-companypady-2018-kerala-floods.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flooded-nh544-companypady-2018-kerala-floods.jpg",
+  "size": 2402823,
+  "license": "CC BY-SA 4.0",
+  "author": "Dil Shad Roshan",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/58.jpg",
+  "sha256": "39ab34214b5c4406629cf7f894cf05c2fb1d664ea680fe363bec738dcd5bfa8f",
+  "labels": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Flood kerala 2018 4.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Flood_kerala_2018_4.jpg/500px-Flood_kerala_2018_4.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flood_kerala_2018_4.jpg",
+  "size": 4935813,
+  "license": "CC BY-SA 3.0",
+  "author": "Vishnus00",
+  "rights": "https://creativecommons.org/licenses/by-sa/3.0",
+  "path": "ipos/51.jpg",
+  "sha256": "079ed5d6679564cfed66e13a43116fd56b91088666226dd50558562085e520e4",
+  "labels": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "split": "test"
+ },
+ {
+  "title": "2015in04alhb 245detail (40245137412).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/2015in04alhb_245detail_%2840245137412%29.jpg/500px-2015in04alhb_245detail_%2840245137412%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:2015in04alhb_245detail_(40245137412).jpg",
+  "size": 947684,
+  "license": "CC BY-SA 2.0",
+  "author": "juggadery",
+  "rights": "https://creativecommons.org/licenses/by-sa/2.0",
+  "path": "ipos/60.jpg",
+  "sha256": "85153d6dfa42dd289d7dfed5187a9e51f04a12804f0c8d83cb012942c80f4232",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Cow in Delhi-1.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Cow_in_Delhi-1.jpg/500px-Cow_in_Delhi-1.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Cow_in_Delhi-1.jpg",
+  "size": 4838201,
+  "license": "CC BY 4.0",
+  "author": "Immanuelle",
+  "rights": "https://creativecommons.org/licenses/by/4.0",
+  "path": "ipos/96.jpg",
+  "sha256": "823cdac06e97681342fe9dc370e3e8d62794054707e0907ddaca352585c67e5f",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Cow in Delhi-3.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Cow_in_Delhi-3.jpg/500px-Cow_in_Delhi-3.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Cow_in_Delhi-3.jpg",
+  "size": 4220443,
+  "license": "CC BY 4.0",
+  "author": "Immanuelle",
+  "rights": "https://creativecommons.org/licenses/by/4.0",
+  "path": "ipos/98.jpg",
+  "sha256": "6b1de2813b24d703f1a9f3e53ca5bec43587d1036aa1b3c203335809c2c8e006",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Garbage dumping site in santiketan, khoai, Birbhum, West Bengal.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Garbage_dumping_site_in_santiketan%2C_khoai%2C_Birbhum%2C_West_Bengal.jpg/500px-Garbage_dumping_site_in_santiketan%2C_khoai%2C_Birbhum%2C_West_Bengal.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Garbage_dumping_site_in_santiketan,_khoai,_Birbhum,_West_Bengal.jpg",
+  "size": 15038127,
+  "license": "CC BY-SA 4.0",
+  "author": "Sagnik Samanta (sagniksamanta1%gmail:com)",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/107.jpg",
+  "sha256": "287db90275c4a69fb44048b86fb03532cb7c86fd58f49adaf992397f3aa8ad1e",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Garbage heap in Batla House, New Delhi, 18 June 2024.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Garbage_heap_in_Batla_House%2C_New_Delhi%2C_18_June_2024.jpg/500px-Garbage_heap_in_Batla_House%2C_New_Delhi%2C_18_June_2024.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Garbage_heap_in_Batla_House,_New_Delhi,_18_June_2024.jpg",
+  "size": 8237702,
+  "license": "CC BY-SA 4.0",
+  "author": "Aafi",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/108.jpg",
+  "sha256": "b274b00e5146177c97d39acfb1e1eed60c97e5d1d88ad189fdced1f08c58290b",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Jangammet Garbage Issue.jpg",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Jangammet_Garbage_Issue.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Jangammet_Garbage_Issue.jpg",
+  "size": 118963,
+  "license": "CC0",
+  "author": "Warrantys",
+  "rights": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "path": "ipos/113.jpg",
+  "sha256": "5cb025c11f06b84ee0210d28faaaa8bf2bac9db0e9eb341d8bfc9cca796fc1d6",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Littery street in Jaipur.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Littery_street_in_Jaipur.jpg/500px-Littery_street_in_Jaipur.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Littery_street_in_Jaipur.jpg",
+  "size": 3843719,
+  "license": "CC0",
+  "author": "Dudva",
+  "rights": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "path": "ipos/115.jpg",
+  "sha256": "5a03ac98346c709b604ff694ba332ce5eb02ecc502539e8d0a7c294c59d8d76d",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Plastic and earthen cups at bolpur bus stand santiniketan west bengal India.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Plastic_and_earthen_cups_at_bolpur_bus_stand_santiniketan_west_bengal_India.jpg/500px-Plastic_and_earthen_cups_at_bolpur_bus_stand_santiniketan_west_bengal_India.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Plastic_and_earthen_cups_at_bolpur_bus_stand_santiniketan_west_bengal_India.jpg",
+  "size": 12884726,
+  "license": "CC BY-SA 4.0",
+  "author": "Name - Sagnik Samanta \n\nEmail Address - sagniksamanta1@gmail.com",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/117.jpg",
+  "sha256": "f145b8f072042c36617c8e1a59c427312524b08e27df1cf00616acd46a363167",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Small lake near Golden Charminar (80825).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Small_lake_near_Golden_Charminar_%2880825%29.jpg/500px-Small_lake_near_Golden_Charminar_%2880825%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Small_lake_near_Golden_Charminar_(80825).jpg",
+  "size": 5281023,
+  "license": "CC0",
+  "author": "Syced",
+  "rights": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "path": "ipos/118.jpg",
+  "sha256": "26eab52b2848e70d15b7dee20100d2c6d99a4d65c36c069d2f6119d49dda48f8",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Garbage area in Shikharji.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Garbage_area_in_Shikharji.jpg/500px-Garbage_area_in_Shikharji.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Garbage_area_in_Shikharji.jpg",
+  "size": 514380,
+  "license": "CC BY-SA 4.0",
+  "author": "Capankajsmilyo",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/130.jpg",
+  "sha256": "aa5ffc2ebe5ea8f1f5ad8ec2124101684c0b830e1d3d655affe5f6e932a6b9a9",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Jaipur cows eating trash.JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Jaipur_cows_eating_trash.JPG/500px-Jaipur_cows_eating_trash.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Jaipur_cows_eating_trash.JPG",
+  "size": 2670636,
+  "license": "CC BY-SA 4.0",
+  "author": "Marcin Bia\u0142ek",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/131.jpg",
+  "sha256": "f76083c3e23be5c6e8b4adff6f1a5b192c4e03319ee14d50ac5e40d7de0761b0",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "The bad side.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/The_bad_side.jpg/500px-The_bad_side.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:The_bad_side.jpg",
+  "size": 10939431,
+  "license": "CC BY-SA 4.0",
+  "author": "Rohan11Prakash",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/144.jpg",
+  "sha256": "58503df628662970b82b9f4c9249dcce9359f058bd05cd49c5d114de8841f640",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Dog sleeping on newspaper waste.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Dog_sleeping_on_newspaper_waste.jpg/500px-Dog_sleeping_on_newspaper_waste.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dog_sleeping_on_newspaper_waste.jpg",
+  "size": 8271313,
+  "license": "CC BY-SA 4.0",
+  "author": "Jay.Jarosz",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/150.jpg",
+  "sha256": "6595a51b7d1b80a7711127bef5886ba3267c8639d328e5f6deb433d2878437df",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Mumbai (2108814734).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Mumbai_%282108814734%29.jpg/500px-Mumbai_%282108814734%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mumbai_(2108814734).jpg",
+  "size": 188661,
+  "license": "CC BY-SA 2.0",
+  "author": "juggadery",
+  "rights": "https://creativecommons.org/licenses/by-sa/2.0",
+  "path": "ipos/186.jpg",
+  "sha256": "643ca12a45d91dc2777869c45d61cae2b86e3d370ddc94404e102055ac775942",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Plastic beach.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Plastic_beach.jpg/500px-Plastic_beach.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Plastic_beach.jpg",
+  "size": 226064,
+  "license": "CC BY 2.0",
+  "author": "Ravi Khemka from Mumbai, India",
+  "rights": "https://creativecommons.org/licenses/by/2.0",
+  "path": "ipos/190.jpg",
+  "sha256": "1ebe177c34c93434a7b87a9896840eeea1e313a60df6b8395149711caaf8659c",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Waste accumulated at Versova Jetty (28177878762).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Waste_accumulated_at_Versova_Jetty_%2828177878762%29.jpg/500px-Waste_accumulated_at_Versova_Jetty_%2828177878762%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Waste_accumulated_at_Versova_Jetty_(28177878762).jpg",
+  "size": 3184867,
+  "license": "CC BY 2.0",
+  "author": "urbzoo",
+  "rights": "https://creativecommons.org/licenses/by/2.0",
+  "path": "ipos/199.jpg",
+  "sha256": "de87cb5b9f2b2ceaa0fd91cb979632cc7899d2b82b43b7041ae1a5d40ad79dd1",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Wastedel.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Wastedel.jpg/500px-Wastedel.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Wastedel.jpg",
+  "size": 3663846,
+  "license": "CC BY-SA 4.0",
+  "author": "Rrthakur22",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/205.jpg",
+  "sha256": "c47440523691b4f922f365f217df0da06fd57c08fc30b3678ff5da77a767c3b0",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "A VIEW OF GARBAGE2.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/A_VIEW_OF_GARBAGE2.jpg/500px-A_VIEW_OF_GARBAGE2.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:A_VIEW_OF_GARBAGE2.jpg",
+  "size": 1129998,
+  "license": "CC BY-SA 3.0",
+  "author": "Parvathisri",
+  "rights": "https://creativecommons.org/licenses/by-sa/3.0",
+  "path": "ipos/208.jpg",
+  "sha256": "2304dcb6a677350309b97744d494b036cd4ebb9c24abe72adcbdf627d2080d46",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "A VIEW OF GARBAGE3.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/A_VIEW_OF_GARBAGE3.jpg/500px-A_VIEW_OF_GARBAGE3.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:A_VIEW_OF_GARBAGE3.jpg",
+  "size": 1362582,
+  "license": "CC BY-SA 3.0",
+  "author": "Parvathisri",
+  "rights": "https://creativecommons.org/licenses/by-sa/3.0",
+  "path": "ipos/209.jpg",
+  "sha256": "f128ebcbd53013187a9462ec18d9d4e31bdd80333f17e9e2b845924283c97b52",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Mavallipura landfill 3.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Mavallipura_landfill_3.jpg/500px-Mavallipura_landfill_3.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Mavallipura_landfill_3.jpg",
+  "size": 5139377,
+  "license": "CC BY-SA 4.0",
+  "author": "L. Shyamal",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/210.jpg",
+  "sha256": "9fdcfcd98af69f52eb782cc7459b08119248dc270f0b889f3b707b7aede2d0ee",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Pandharpur landfill (2731725010).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Pandharpur_landfill_%282731725010%29.jpg/500px-Pandharpur_landfill_%282731725010%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pandharpur_landfill_(2731725010).jpg",
+  "size": 1449492,
+  "license": "CC BY 2.0",
+  "author": "SuSanA Secretariat",
+  "rights": "https://creativecommons.org/licenses/by/2.0",
+  "path": "ipos/211.jpg",
+  "sha256": "5b8e979758ecefb4b9a5cc55bea6e798c139322ca8b1c5232860526ef5a0e748",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Struggle for survival in the landfill.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Struggle_for_survival_in_the_landfill.jpg/500px-Struggle_for_survival_in_the_landfill.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Struggle_for_survival_in_the_landfill.jpg",
+  "size": 29563317,
+  "license": "CC BY-SA 4.0",
+  "author": "Bdeb1",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/212.jpg",
+  "sha256": "6a5220fc81761d14019c6c5d38748275347c2fd5332f9a4fcc749fd2c837ebf5",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Documents Burning - Kolkata 2017-03-16 0728.JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Documents_Burning_-_Kolkata_2017-03-16_0728.JPG/500px-Documents_Burning_-_Kolkata_2017-03-16_0728.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Documents_Burning_-_Kolkata_2017-03-16_0728.JPG",
+  "size": 10116321,
+  "license": "CC BY 3.0",
+  "author": "Biswarup Ganguly",
+  "rights": "https://creativecommons.org/licenses/by/3.0",
+  "path": "ipos/225.jpg",
+  "sha256": "fee3c57a4fc3e63dc8ee82b6f7e7a269e5f855b5469fb23d41996c79945070de",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Documents Burning - Kolkata 2017-03-16 0730.JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Documents_Burning_-_Kolkata_2017-03-16_0730.JPG/500px-Documents_Burning_-_Kolkata_2017-03-16_0730.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Documents_Burning_-_Kolkata_2017-03-16_0730.JPG",
+  "size": 10300463,
+  "license": "CC BY 3.0",
+  "author": "Biswarup Ganguly",
+  "rights": "https://creativecommons.org/licenses/by/3.0",
+  "path": "ipos/227.jpg",
+  "sha256": "7a46b7162b72e71183e80c799d65de2e3a9a901358ed7cf384b116d35909279f",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Leaves Burning - Kolkata 2017-03-16 0726.JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Leaves_Burning_-_Kolkata_2017-03-16_0726.JPG/500px-Leaves_Burning_-_Kolkata_2017-03-16_0726.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Leaves_Burning_-_Kolkata_2017-03-16_0726.JPG",
+  "size": 10257323,
+  "license": "CC BY 3.0",
+  "author": "Biswarup Ganguly",
+  "rights": "https://creativecommons.org/licenses/by/3.0",
+  "path": "ipos/233.jpg",
+  "sha256": "2d4e9ba1d416feb998541452948ac183b2a1717d1e6e2641b185efdf4d844345",
+  "labels": [
+   1,
+   0,
+   -1,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Jangammet School Garbage Issue.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Jangammet_School_Garbage_Issue.jpg/500px-Jangammet_School_Garbage_Issue.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Jangammet_School_Garbage_Issue.jpg",
+  "size": 57341,
+  "license": "CC0",
+  "author": "Warrantys",
+  "rights": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "path": "ipos/114.jpg",
+  "sha256": "e46ceb2dfd7bed5c365f9d42beb4ff6c43e657b7c29e6f81127ffc551a9ec13e",
+  "labels": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "split": "test"
+ },
+ {
+  "title": "Garbej dump on the Delhi - Karnal Road 02.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Garbej_dump_on_the_Delhi_-_Karnal_Road_02.jpg/500px-Garbej_dump_on_the_Delhi_-_Karnal_Road_02.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Garbej_dump_on_the_Delhi_-_Karnal_Road_02.jpg",
+  "size": 83079,
+  "license": "CC BY-SA 4.0",
+  "author": "Harvinder Chandigarh",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/110.jpg",
+  "sha256": "9d8d75a3dc651276d34b6a8fa1207d7656f04e472056b855ec36a51d709de795",
+  "labels": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "split": "test"
+ },
+ {
+  "title": "Leaves Burning - Kolkata 2017-03-16 0727.JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Leaves_Burning_-_Kolkata_2017-03-16_0727.JPG/500px-Leaves_Burning_-_Kolkata_2017-03-16_0727.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Leaves_Burning_-_Kolkata_2017-03-16_0727.JPG",
+  "size": 10484771,
+  "license": "CC BY 3.0",
+  "author": "Biswarup Ganguly",
+  "rights": "https://creativecommons.org/licenses/by/3.0",
+  "path": "ipos/234.jpg",
+  "sha256": "4a62a1c12a9a5119a12c4b72a7094876fe420cec815651c8646bd9711b667088",
+  "labels": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "split": "test"
+ },
+ {
+  "title": "Barmer railway station 2.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Barmer_railway_station_2.jpg/500px-Barmer_railway_station_2.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Barmer_railway_station_2.jpg",
+  "size": 2097393,
+  "license": "CC BY-SA 4.0",
+  "author": "Bhaveshjangid17",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/61.jpg",
+  "sha256": "f027a02013d80ba4f9e2e1105be203bc41029710fb5a2bdb54f229983c582a9b",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Delhi Purana Kila - bin (29318137037).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Delhi_Purana_Kila_-_bin_%2829318137037%29.jpg/500px-Delhi_Purana_Kila_-_bin_%2829318137037%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Delhi_Purana_Kila_-_bin_(29318137037).jpg",
+  "size": 1173679,
+  "license": "CC BY-SA 2.0",
+  "author": "juggadery",
+  "rights": "https://creativecommons.org/licenses/by-sa/2.0",
+  "path": "ipos/64.jpg",
+  "sha256": "42b79b0423f881a100fb77e400b98bcf76f87123990eb4f4c31ec041f527eac9",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Dust bin (2026, Bengaluru).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Dust_bin_%282026%2C_Bengaluru%29.jpg/500px-Dust_bin_%282026%2C_Bengaluru%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dust_bin_(2026,_Bengaluru).jpg",
+  "size": 2552992,
+  "license": "CC BY-SA 4.0",
+  "author": "Gpkp",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/65.jpg",
+  "sha256": "85c7bdaff84f0186a1529c8e3e17822ef7ab7236b329e89c535d2a74a8611b36",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Dustbins in Bhubaneswar.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Dustbins_in_Bhubaneswar.jpg/500px-Dustbins_in_Bhubaneswar.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dustbins_in_Bhubaneswar.jpg",
+  "size": 1645581,
+  "license": "CC BY-SA 4.0",
+  "author": "Soumendra Kumar Sahoo",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/67.jpg",
+  "sha256": "438f1fbf22af615f064801569b3968210b5c26876ddc389008456ae522362c4b",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Dustbins near Necklace Road.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Dustbins_near_Necklace_Road.jpg/500px-Dustbins_near_Necklace_Road.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dustbins_near_Necklace_Road.jpg",
+  "size": 8455680,
+  "license": "CC BY-SA 4.0",
+  "author": "Kritzolina",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/70.jpg",
+  "sha256": "02f6b87661f8c8ee01e56c97ef3ac426033259a2ce9b0cccd018935057b86f63",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "India DSCF7184 (33128343261).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/India_DSCF7184_%2833128343261%29.jpg/500px-India_DSCF7184_%2833128343261%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:India_DSCF7184_(33128343261).jpg",
+  "size": 997147,
+  "license": "CC BY-SA 2.0",
+  "author": "Eddy Milfort from Sydney, Australia",
+  "rights": "https://creativecommons.org/licenses/by-sa/2.0",
+  "path": "ipos/72.jpg",
+  "sha256": "972b3c66f9bc547e819e7deaaf9f6b730a9f435fd996272e83198475cc4fa9b1",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Office of Asansol Durgapur Police Commissionerate in Asansol 03.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Office_of_Asansol_Durgapur_Police_Commissionerate_in_Asansol_03.jpg/500px-Office_of_Asansol_Durgapur_Police_Commissionerate_in_Asansol_03.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Office_of_Asansol_Durgapur_Police_Commissionerate_in_Asansol_03.jpg",
+  "size": 4128486,
+  "license": "CC BY 4.0",
+  "author": "Pinakpani",
+  "rights": "https://creativecommons.org/licenses/by/4.0",
+  "path": "ipos/75.jpg",
+  "sha256": "7b99424fb6235db6d2e56af4a3b8b64e0f2fd9720a226e975a6ea4098779daef",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "P1140721 (6213378590).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/P1140721_%286213378590%29.jpg/500px-P1140721_%286213378590%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:P1140721_(6213378590).jpg",
+  "size": 5872288,
+  "license": "CC BY 2.0",
+  "author": "Barry Pousman from New York, NY",
+  "rights": "https://creativecommons.org/licenses/by/2.0",
+  "path": "ipos/76.jpg",
+  "sha256": "bbe64c19b4ceec2529e42b72107999b4d67fa4f700bdbf543b45a768339d5c33",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "P1140724 (6213380744).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/P1140724_%286213380744%29.jpg/500px-P1140724_%286213380744%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:P1140724_(6213380744).jpg",
+  "size": 5544802,
+  "license": "CC BY 2.0",
+  "author": "Barry Pousman from New York, NY",
+  "rights": "https://creativecommons.org/licenses/by/2.0",
+  "path": "ipos/78.jpg",
+  "sha256": "2ca50fea0064339372c9072b9015a766b0225eb2dced7560918e22650dc41b0c",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Photograph of public-waste segregation bins, Amritsar, Punjab, India, 8 April 2023.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Photograph_of_public-waste_segregation_bins%2C_Amritsar%2C_Punjab%2C_India%2C_8_April_2023.jpg/500px-Photograph_of_public-waste_segregation_bins%2C_Amritsar%2C_Punjab%2C_India%2C_8_April_2023.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Photograph_of_public-waste_segregation_bins,_Amritsar,_Punjab,_India,_8_April_2023.jpg",
+  "size": 11716279,
+  "license": "CC BY-SA 4.0",
+  "author": "MaplesyrupSushi",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/79.jpg",
+  "sha256": "5044ab71675fdf816e0cdb3f5032e03b593bd71ce6e83444a2af66f130084782",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Rubbish bin at Sunderban Tiger Camp West Bengal.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Rubbish_bin_at_Sunderban_Tiger_Camp_West_Bengal.jpg/500px-Rubbish_bin_at_Sunderban_Tiger_Camp_West_Bengal.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Rubbish_bin_at_Sunderban_Tiger_Camp_West_Bengal.jpg",
+  "size": 3133730,
+  "license": "CC BY-SA 4.0",
+  "author": "Carries mum",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/82.jpg",
+  "sha256": "d6d042747d00a905ef23300f9a1ac7b74f2251f9083c2fbd48d97d26f69f76b5",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Satna railway station (40336125251).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Satna_railway_station_%2840336125251%29.jpg/500px-Satna_railway_station_%2840336125251%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Satna_railway_station_(40336125251).jpg",
+  "size": 1378738,
+  "license": "CC BY-SA 2.0",
+  "author": "juggadery",
+  "rights": "https://creativecommons.org/licenses/by-sa/2.0",
+  "path": "ipos/83.jpg",
+  "sha256": "efeb82c114d37a06bf5c6f4afec9648a03224aba26a5226925bc0fab904d2f3a",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Seated Needy Woman And Locked Open Garbage Bin - Kolkata 20230622 100652.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Seated_Needy_Woman_And_Locked_Open_Garbage_Bin_-_Kolkata_20230622_100652.jpg/500px-Seated_Needy_Woman_And_Locked_Open_Garbage_Bin_-_Kolkata_20230622_100652.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Seated_Needy_Woman_And_Locked_Open_Garbage_Bin_-_Kolkata_20230622_100652.jpg",
+  "size": 4430170,
+  "license": "CC BY 3.0",
+  "author": "Biswarup Ganguly",
+  "rights": "https://creativecommons.org/licenses/by/3.0",
+  "path": "ipos/84.jpg",
+  "sha256": "e9b10b36dca5d4e3740f83f36684ad60aeba49e5bf8d22cb1e0c88ca3923d15e",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Smile dustbin.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Smile_dustbin.jpg/500px-Smile_dustbin.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Smile_dustbin.jpg",
+  "size": 4176783,
+  "license": "CC BY-SA 4.0",
+  "author": "Luhaniwal",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/86.jpg",
+  "sha256": "094c3d08b3701bc1159cc6b5875c3c6751a522c1687c43678b9071de5d0b1b03",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "State Highway 57 (4 September 2026) (40566).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/State_Highway_57_%284_September_2026%29_%2840566%29.jpg/500px-State_Highway_57_%284_September_2026%29_%2840566%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:State_Highway_57_(4_September_2026)_(40566).jpg",
+  "size": 3639154,
+  "license": "CC BY-SA 3.0",
+  "author": "Sbb1413",
+  "rights": "https://creativecommons.org/licenses/by-sa/3.0",
+  "path": "ipos/87.jpg",
+  "sha256": "a482cd6953e5b10c272e88147b50849fcc1374ef35c253280fa7bbc54bbd2c26",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "State Highway 57 (4 September 2026).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/State_Highway_57_%284_September_2026%29.jpg/500px-State_Highway_57_%284_September_2026%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:State_Highway_57_(4_September_2026).jpg",
+  "size": 3690597,
+  "license": "CC BY-SA 3.0",
+  "author": "Sbb1413",
+  "rights": "https://creativecommons.org/licenses/by-sa/3.0",
+  "path": "ipos/88.jpg",
+  "sha256": "0f5d13ffe11f66826f6673aac5ed90377c177980a16cb9648c46ecd0d005e80c",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "The view of the Gate of Isa Khan's tomb from inside the tomb.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/The_view_of_the_Gate_of_Isa_Khan%27s_tomb_from_inside_the_tomb.jpg/500px-The_view_of_the_Gate_of_Isa_Khan%27s_tomb_from_inside_the_tomb.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:The_view_of_the_Gate_of_Isa_Khan%27s_tomb_from_inside_the_tomb.jpg",
+  "size": 983757,
+  "license": "CC BY-SA 4.0",
+  "author": "Atul Kumar Vaibhav",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/89.jpg",
+  "sha256": "84b8709d71eccd5c82f4c6aedf41c99d4eeb51a666bee662c7ebf83492c6c9ad",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Dhapa Road - Eastern Metropolitan Bypass - Kolkata 2012-09-18 0910.JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Dhapa_Road_-_Eastern_Metropolitan_Bypass_-_Kolkata_2012-09-18_0910.JPG/500px-Dhapa_Road_-_Eastern_Metropolitan_Bypass_-_Kolkata_2012-09-18_0910.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Dhapa_Road_-_Eastern_Metropolitan_Bypass_-_Kolkata_2012-09-18_0910.JPG",
+  "size": 8394111,
+  "license": "CC BY 3.0",
+  "author": "Biswarup Ganguly",
+  "rights": "https://creativecommons.org/licenses/by/3.0",
+  "path": "ipos/99.jpg",
+  "sha256": "6f7f06d8efd709c43773af5d9fb0da9a56739df175efb8cd83058f8d87f05572",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Entrance - Solid Waste Disposal Ground - Kolkata 2012-09-18 0910 (cropped).JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Entrance_-_Solid_Waste_Disposal_Ground_-_Kolkata_2012-09-18_0910_%28cropped%29.JPG/500px-Entrance_-_Solid_Waste_Disposal_Ground_-_Kolkata_2012-09-18_0910_%28cropped%29.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Entrance_-_Solid_Waste_Disposal_Ground_-_Kolkata_2012-09-18_0910_(cropped).JPG",
+  "size": 990476,
+  "license": "CC BY 3.0",
+  "author": "Biswarup Ganguly",
+  "rights": "https://creativecommons.org/licenses/by/3.0",
+  "path": "ipos/101.jpg",
+  "sha256": "6be4c8d0c89ec0349b79dd6028756e4809863520f12c1d9135d0e866d6dd3d08",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Garbage Burning - Kanpur 20220509 083327.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Garbage_Burning_-_Kanpur_20220509_083327.jpg/500px-Garbage_Burning_-_Kanpur_20220509_083327.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Garbage_Burning_-_Kanpur_20220509_083327.jpg",
+  "size": 3600965,
+  "license": "CC BY 3.0",
+  "author": "Biswarup Ganguly",
+  "rights": "https://creativecommons.org/licenses/by/3.0",
+  "path": "ipos/102.jpg",
+  "sha256": "daf1ed770d37873196a78031d9b2e521cb1015124477d79f7992d2232bdc7402",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Garbej dump on the Delhi - Karnal Road 01.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Garbej_dump_on_the_Delhi_-_Karnal_Road_01.jpg/500px-Garbej_dump_on_the_Delhi_-_Karnal_Road_01.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Garbej_dump_on_the_Delhi_-_Karnal_Road_01.jpg",
+  "size": 49192,
+  "license": "CC BY-SA 4.0",
+  "author": "Harvinder Chandigarh",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/109.jpg",
+  "sha256": "b60c114d23be7736f7876e3f052ec38a25ab3376bd797752d948671d843419a0",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Garbej dump on the Delhi - Karnal Road 04.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Garbej_dump_on_the_Delhi_-_Karnal_Road_04.jpg/500px-Garbej_dump_on_the_Delhi_-_Karnal_Road_04.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Garbej_dump_on_the_Delhi_-_Karnal_Road_04.jpg",
+  "size": 69075,
+  "license": "CC BY-SA 4.0",
+  "author": "Harvinder Chandigarh",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/112.jpg",
+  "sha256": "152d8dfe50af5bb441571289b80ed2e3a6938ad4dc4f4e550b2d017b9142477b",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Ahmedabad2007-113.JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Ahmedabad2007-113.JPG/500px-Ahmedabad2007-113.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Ahmedabad2007-113.JPG",
+  "size": 2522793,
+  "license": "CC BY-SA 4.0",
+  "author": "Helfmann",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/122.jpg",
+  "sha256": "95a510f79d8e6040b11091c93cef73d6663edd09b25a8f2de1be8816f603971e",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Baumschutzdosen.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Baumschutzdosen.jpg/500px-Baumschutzdosen.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Baumschutzdosen.jpg",
+  "size": 4539554,
+  "license": "CC BY-SA 3.0",
+  "author": "Kondephy",
+  "rights": "https://creativecommons.org/licenses/by-sa/3.0",
+  "path": "ipos/124.jpg",
+  "sha256": "123c34cc60bfb055107fc355150a4d9211888feee6ffe89622bdb64cc7578071",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Calicut beach 01.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Calicut_beach_01.jpg/500px-Calicut_beach_01.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Calicut_beach_01.jpg",
+  "size": 6379767,
+  "license": "CC BY-SA 4.0",
+  "author": "Mdajjal",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/125.jpg",
+  "sha256": "297ee0da11a8bef311492480181e7e0a84eb55363d75319390de25ced20c4260",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Chispita 666, Poor Children Rummaging through Trash Cans.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Chispita_666%2C_Poor_Children_Rummaging_through_Trash_Cans.jpg/500px-Chispita_666%2C_Poor_Children_Rummaging_through_Trash_Cans.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Chispita_666,_Poor_Children_Rummaging_through_Trash_Cans.jpg",
+  "size": 1163741,
+  "license": "CC BY 2.0",
+  "author": "Chispita 666",
+  "rights": "https://creativecommons.org/licenses/by/2.0",
+  "path": "ipos/126.jpg",
+  "sha256": "b9cdab2a1500f8e435204f58417c6eb6e96dde0e610b73f1b26ebd67000b1b4e",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Kapodra gam - panoramio.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Kapodra_gam_-_panoramio.jpg/500px-Kapodra_gam_-_panoramio.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Kapodra_gam_-_panoramio.jpg",
+  "size": 971408,
+  "license": "CC BY 3.0",
+  "author": "prakash dakhara",
+  "rights": "https://creativecommons.org/licenses/by/3.0",
+  "path": "ipos/133.jpg",
+  "sha256": "c3bd4359ac19fc395c1478893dea976e388b28170c71a1138ad63850d014ccaa",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Srinagar to Gulmarg - vrvvkbjk2k23iph (563).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Srinagar_to_Gulmarg_-_vrvvkbjk2k23iph_%28563%29.jpg/500px-Srinagar_to_Gulmarg_-_vrvvkbjk2k23iph_%28563%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Srinagar_to_Gulmarg_-_vrvvkbjk2k23iph_(563).jpg",
+  "size": 6835144,
+  "license": "CC BY-SA 4.0",
+  "author": "Vinayaraj",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/142.jpg",
+  "sha256": "16d6e959b25871a3d9aaacbb4b58c5194c61bdd9b502752fad3f94db4814a9ba",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Srinagar to Gulmarg - vrvvkbjk2k23iph (564).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Srinagar_to_Gulmarg_-_vrvvkbjk2k23iph_%28564%29.jpg/500px-Srinagar_to_Gulmarg_-_vrvvkbjk2k23iph_%28564%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Srinagar_to_Gulmarg_-_vrvvkbjk2k23iph_(564).jpg",
+  "size": 5507520,
+  "license": "CC BY-SA 4.0",
+  "author": "Vinayaraj",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/143.jpg",
+  "sha256": "a38d0cb5580e712b98452e641fbf3074c9517351ab3060784bb13e0ef6e898f9",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Parvatiriver.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Parvatiriver.jpg/500px-Parvatiriver.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Parvatiriver.jpg",
+  "size": 9748539,
+  "license": "CC BY-SA 4.0",
+  "author": "Harshit38",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/162.jpg",
+  "sha256": "90493838a2a4bfec953edd27e29a7df139301468741f0c3491f682842ab2f2e3",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Pollution of Ganga 2.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Pollution_of_Ganga_2.jpg/500px-Pollution_of_Ganga_2.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Pollution_of_Ganga_2.jpg",
+  "size": 379312,
+  "license": "CC BY 2.0",
+  "author": "Lane",
+  "rights": "https://creativecommons.org/licenses/by/2.0",
+  "path": "ipos/163.jpg",
+  "sha256": "099fe978033f3b79e5aa26f231fac505cd571dc934883dfc4121cabf43b22075",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Poo(flower) Market.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Poo%28flower%29_Market.jpg/500px-Poo%28flower%29_Market.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Poo(flower)_Market.jpg",
+  "size": 2104699,
+  "license": "CC BY-SA 4.0",
+  "author": "Sowndharyasha",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/164.jpg",
+  "sha256": "53fdfbbfdfa8267f7cb6ee33a458afc598923ab4ca4c40cc5fefb369771b4396",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Street views from car in Hyderabad (34538).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Street_views_from_car_in_Hyderabad_%2834538%29.jpg/500px-Street_views_from_car_in_Hyderabad_%2834538%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Street_views_from_car_in_Hyderabad_(34538).jpg",
+  "size": 5794731,
+  "license": "CC0",
+  "author": "Syced",
+  "rights": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "path": "ipos/167.jpg",
+  "sha256": "dc163e2f72a3e53205c412c8cda76ceb5afbaf78c9018a69f606cd356458c9ea",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Water in Nature.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Water_in_Nature.jpg/500px-Water_in_Nature.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Water_in_Nature.jpg",
+  "size": 3198004,
+  "license": "CC BY-SA 4.0",
+  "author": "Iam abhi007",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/169.jpg",
+  "sha256": "e709f2946e12b207c26d462b25890f4773d0cbe1270a7580401bc4a3a141d100",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Such a bad drain of Nayapalli.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Such_a_bad_drain_of_Nayapalli.jpg/500px-Such_a_bad_drain_of_Nayapalli.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Such_a_bad_drain_of_Nayapalli.jpg",
+  "size": 557819,
+  "license": "CC BY-SA 4.0",
+  "author": "Bharat Bhusan Sahoo",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/172.jpg",
+  "sha256": "a23827b036ddfe27f3d2d1337d21f6e0bdcdf7bf9dbbed67274222ff11a44e0f",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Car Skeleton.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Car_Skeleton.jpg/500px-Car_Skeleton.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Car_Skeleton.jpg",
+  "size": 740053,
+  "license": "CC BY-SA 4.0",
+  "author": "Tony5875",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/175.jpg",
+  "sha256": "bc80cc35170766bad386844340e8cbd614772dbd912423b05f0fb666955259e9",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Ghatkopar railway station long view.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Ghatkopar_railway_station_long_view.jpg/500px-Ghatkopar_railway_station_long_view.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Ghatkopar_railway_station_long_view.jpg",
+  "size": 666407,
+  "license": "CC BY-SA 3.0",
+  "author": "User:Karthikndr",
+  "rights": "https://creativecommons.org/licenses/by-sa/3.0",
+  "path": "ipos/181.jpg",
+  "sha256": "10238253c9d1cd1e6079591c4f6899627a4f68569bc44399daeca67c663b2ef8",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Urbz' new office at Dharavi (25543816534).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Urbz%27_new_office_at_Dharavi_%2825543816534%29.jpg/500px-Urbz%27_new_office_at_Dharavi_%2825543816534%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Urbz%27_new_office_at_Dharavi_(25543816534).jpg",
+  "size": 6967921,
+  "license": "CC BY 2.0",
+  "author": "urbzoo",
+  "rights": "https://creativecommons.org/licenses/by/2.0",
+  "path": "ipos/194.jpg",
+  "sha256": "a269c8d228260c4c1afda95574d947235c89288059e7237c1d11118a03f9561b",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "View Towards VIKHROLI From GHATKOPAR Railway Pedestrian Bridge - panoramio.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/View_Towards_VIKHROLI_From_GHATKOPAR_Railway_Pedestrian_Bridge_-_panoramio.jpg/500px-View_Towards_VIKHROLI_From_GHATKOPAR_Railway_Pedestrian_Bridge_-_panoramio.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:View_Towards_VIKHROLI_From_GHATKOPAR_Railway_Pedestrian_Bridge_-_panoramio.jpg",
+  "size": 352392,
+  "license": "CC BY-SA 3.0",
+  "author": "Pralhad Bandivadekar",
+  "rights": "https://creativecommons.org/licenses/by-sa/3.0",
+  "path": "ipos/197.jpg",
+  "sha256": "beeae7cf9863790c5c4819f16884b64e5e85864c1e05fee8afcbfc0e3c957aad",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Fort Cochin (6162554304).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Fort_Cochin_%286162554304%29.jpg/500px-Fort_Cochin_%286162554304%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Fort_Cochin_(6162554304).jpg",
+  "size": 322996,
+  "license": "CC BY-SA 2.0",
+  "author": "Richard Randall from France",
+  "rights": "https://creativecommons.org/licenses/by-sa/2.0",
+  "path": "ipos/215.jpg",
+  "sha256": "8d16add6266818f81d1ed396518d980f6e198e56b957c5e2b8beb5196ce7d928",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Fort Cochin (6162554880).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Fort_Cochin_%286162554880%29.jpg/500px-Fort_Cochin_%286162554880%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Fort_Cochin_(6162554880).jpg",
+  "size": 393538,
+  "license": "CC BY-SA 2.0",
+  "author": "Richard Randall from France",
+  "rights": "https://creativecommons.org/licenses/by-sa/2.0",
+  "path": "ipos/216.jpg",
+  "sha256": "7e78d31e3bfa97671d2bfe0550592caa97070d3505719817d16e4dc866ffeef6",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Hills have eyes use us.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Hills_have_eyes_use_us.jpg/500px-Hills_have_eyes_use_us.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Hills_have_eyes_use_us.jpg",
+  "size": 3610291,
+  "license": "CC BY-SA 4.0",
+  "author": "Marajozkee",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/219.jpg",
+  "sha256": "0382a8bb6b8ce98bbf085210c7d60436b0f20994fd9a7f2b981773d7cd70e25b",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Liquid Waste Management Plant.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Liquid_Waste_Management_Plant.jpg/500px-Liquid_Waste_Management_Plant.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Liquid_Waste_Management_Plant.jpg",
+  "size": 4484619,
+  "license": "CC BY-SA 4.0",
+  "author": "kst_pug",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/221.jpg",
+  "sha256": "c3dbb0d557cbf05d10de89a2dbf1bfa1649d5638678c0455a871425cd9180b16",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "City kolkata Municipal Corporation.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/City_kolkata_Municipal_Corporation.jpg/500px-City_kolkata_Municipal_Corporation.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:City_kolkata_Municipal_Corporation.jpg",
+  "size": 17858938,
+  "license": "CC BY-SA 4.0",
+  "author": "pradip paswan",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/223.jpg",
+  "sha256": "47ec640e01ec7ed4ebf02740cce3e920bcce7400af487c00c28993d5e0d42f31",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Cleaning time near Maniktala crossing-P1080538.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Cleaning_time_near_Maniktala_crossing-P1080538.jpg/500px-Cleaning_time_near_Maniktala_crossing-P1080538.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Cleaning_time_near_Maniktala_crossing-P1080538.jpg",
+  "size": 1788175,
+  "license": "CC BY-SA 3.0",
+  "author": "Sushovanbasak",
+  "rights": "https://creativecommons.org/licenses/by-sa/3.0",
+  "path": "ipos/224.jpg",
+  "sha256": "8721dbb47133cf57e68766e277a9db4bbbe52b3f84d4de949aac9dcb708b6f86",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Garbage dumping ground 1.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Garbage_dumping_ground_1.jpg/500px-Garbage_dumping_ground_1.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Garbage_dumping_ground_1.jpg",
+  "size": 1128394,
+  "license": "CC BY-SA 3.0",
+  "author": "User:Ne0Freedom",
+  "rights": "https://creativecommons.org/licenses/by-sa/3.0",
+  "path": "ipos/228.jpg",
+  "sha256": "771a483042feb80c8ad3b7ae0b6b8b11d44907a157ced67a60d752b2ee774a49",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "KolkataTrash.JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/KolkataTrash.JPG/500px-KolkataTrash.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:KolkataTrash.JPG",
+  "size": 4156026,
+  "license": "CC BY-SA 3.0",
+  "author": "Arne H\u00fcckelheim",
+  "rights": "https://creativecommons.org/licenses/by-sa/3.0",
+  "path": "ipos/232.jpg",
+  "sha256": "5a9db2b38683553d9bf29b7cd1f530fbf99bb32938e5d7a412aae7383aa680be",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train"
+ },
+ {
+  "title": "P1140722 (6213477312).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/P1140722_%286213477312%29.jpg/500px-P1140722_%286213477312%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:P1140722_(6213477312).jpg",
+  "size": 3550795,
+  "license": "CC BY 2.0",
+  "author": "Barry Pousman from New York, NY",
+  "rights": "https://creativecommons.org/licenses/by/2.0",
+  "path": "ipos/77.jpg",
+  "sha256": "998a11793d732344078cb66e71dbe9cfdfc292d59b4a0cf94ddce77b020467de",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "test"
+ },
+ {
+  "title": "Dustbins in Shilparamam 01.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Dustbins_in_Shilparamam_01.jpg/500px-Dustbins_in_Shilparamam_01.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dustbins_in_Shilparamam_01.jpg",
+  "size": 10040832,
+  "license": "CC BY-SA 4.0",
+  "author": "Kritzolina",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/68.jpg",
+  "sha256": "b2a5dfcd35185db2029560060473c12a00034ef05a49b1292709af1f61408f7e",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "test"
+ },
+ {
+  "title": "Dustbins in Shilparamam 02.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Dustbins_in_Shilparamam_02.jpg/500px-Dustbins_in_Shilparamam_02.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dustbins_in_Shilparamam_02.jpg",
+  "size": 10776576,
+  "license": "CC BY-SA 4.0",
+  "author": "Kritzolina",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/69.jpg",
+  "sha256": "b7e23b2c5dca58bba18234c5c821a7ebcce560a3c3cda97ce1829a707e815356",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "test"
+ },
+ {
+  "title": "Burning Garbage - East Kolkata Wetlands - Nalban - Kolkata 2017-06-09 2031.JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Burning_Garbage_-_East_Kolkata_Wetlands_-_Nalban_-_Kolkata_2017-06-09_2031.JPG/500px-Burning_Garbage_-_East_Kolkata_Wetlands_-_Nalban_-_Kolkata_2017-06-09_2031.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:Burning_Garbage_-_East_Kolkata_Wetlands_-_Nalban_-_Kolkata_2017-06-09_2031.JPG",
+  "size": 6818073,
+  "license": "CC BY 3.0",
+  "author": "Biswarup Ganguly",
+  "rights": "https://creativecommons.org/licenses/by/3.0",
+  "path": "ipos/93.jpg",
+  "sha256": "62beb4dc7c9b874fe40cd8a00c5af0d3de0804ef80bea48856dd32b7fdd6a922",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "test"
+ },
+ {
+  "title": "City Garbage Dump - Dhapa - Kolkata 2010-08-06 7017 (cropped).JPG",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/City_Garbage_Dump_-_Dhapa_-_Kolkata_2010-08-06_7017_%28cropped%29.JPG/500px-City_Garbage_Dump_-_Dhapa_-_Kolkata_2010-08-06_7017_%28cropped%29.JPG",
+  "source": "https://commons.wikimedia.org/wiki/File:City_Garbage_Dump_-_Dhapa_-_Kolkata_2010-08-06_7017_(cropped).JPG",
+  "size": 975799,
+  "license": "CC BY 3.0",
+  "author": "Biswarup Ganguly",
+  "rights": "https://creativecommons.org/licenses/by/3.0",
+  "path": "ipos/94.jpg",
+  "sha256": "646ad48731abe5300356fc762db9eb2c038c58c5562eed4249df583ce6e52842",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "test"
+ },
+ {
+  "title": "Garbej dump on the Delhi - Karnal Road 03.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Garbej_dump_on_the_Delhi_-_Karnal_Road_03.jpg/500px-Garbej_dump_on_the_Delhi_-_Karnal_Road_03.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Garbej_dump_on_the_Delhi_-_Karnal_Road_03.jpg",
+  "size": 81266,
+  "license": "CC BY-SA 4.0",
+  "author": "Harvinder Chandigarh",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/111.jpg",
+  "sha256": "cabff261db6c2f7420dd4383197fd30aaf8d336568977da6416143aeb660fda8",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "test"
+ },
+ {
+  "title": "Yamuna bank.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Yamuna_bank.jpg/500px-Yamuna_bank.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Yamuna_bank.jpg",
+  "size": 2285744,
+  "license": "CC BY-SA 4.0",
+  "author": "Luv Arora 28",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/146.jpg",
+  "sha256": "9301362b364ad04ab37bc20c60a74051ac02615abe789045266bcb8e3658932e",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "test"
+ },
+ {
+  "title": "Crossing the street in Mathura.jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Crossing_the_street_in_Mathura.jpg/500px-Crossing_the_street_in_Mathura.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Crossing_the_street_in_Mathura.jpg",
+  "size": 8722815,
+  "license": "CC BY-SA 4.0",
+  "author": "Jay.Jarosz",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "path": "ipos/149.jpg",
+  "sha256": "e13fa638df68957dd3d24f58899d06855a83f25c0e8da3990cb185e97263e579",
+  "labels": [
+   -1,
+   0,
+   -1,
+   1
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Sustainable sanitation (9042955446).jpg",
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Sustainable_sanitation_%289042955446%29.jpg/500px-Sustainable_sanitation_%289042955446%29.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Sustainable_sanitation_(9042955446).jpg",
+  "size": 2718338,
+  "license": "CC BY 2.0",
+  "author": "SuSanA Secretariat",
+  "rights": "https://creativecommons.org/licenses/by/2.0",
+  "path": "ipos/218.jpg",
+  "sha256": "41c72f074e2a6082a26898d645d947bfbc3b6fb5de0a6dbdc820fecaa0c414c2",
+  "labels": [
+   -1,
+   0,
+   -1,
+   1
+  ],
+  "split": "train"
+ },
+ {
+  "title": "Mawlangren Above the Clouds.webm",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Mawlangren_Above_the_Clouds.webm",
+  "source": "https://commons.wikimedia.org/wiki/File:Mawlangren_Above_the_Clouds.webm",
+  "size": 16042884,
+  "license": "CC BY 4.0",
+  "author": "Wann Majaw",
+  "rights": "https://creativecommons.org/licenses/by/4.0",
+  "sha256": "c1850c1ffaf841c0f704e3126ebb613c7b55d147a51dd6627661e118b3da73bb",
+  "path": "india/119.webm",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train",
+  "skip": 0
+ },
+ {
+  "title": "Aerial view of Mumbai.webm",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Aerial_view_of_Mumbai.webm",
+  "source": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Mumbai.webm",
+  "size": 16987373,
+  "license": "CC BY-SA 3.0",
+  "author": "Subhashish Panigrahi",
+  "rights": "https://creativecommons.org/licenses/by-sa/3.0",
+  "sha256": "9341c1dd54817032f2d65c57042ed24ff5e4cdd3732988e3d17f2d79022a1886",
+  "path": "india/50.webm",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train",
+  "skip": 0
+ },
+ {
+  "title": "Mumbai Timelapse - Movement Prevails Here.webm",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Mumbai_Timelapse_-_Movement_Prevails_Here.webm",
+  "source": "https://commons.wikimedia.org/wiki/File:Mumbai_Timelapse_-_Movement_Prevails_Here.webm",
+  "size": 64761916,
+  "license": "CC BY 3.0",
+  "author": "Zoshua Colah",
+  "rights": "https://creativecommons.org/licenses/by/3.0",
+  "sha256": "15cfe0a93d002f8127087c86e8518a809905e5579dcbfc2dabaaed9bb0686153",
+  "path": "india/53.webm",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train",
+  "skip": 0
+ },
+ {
+  "title": "Bangalore North from Embassy Lake Terraces Overlooking Hebbal Lake.webm",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Bangalore_North_from_Embassy_Lake_Terraces_Overlooking_Hebbal_Lake.webm",
+  "source": "https://commons.wikimedia.org/wiki/File:Bangalore_North_from_Embassy_Lake_Terraces_Overlooking_Hebbal_Lake.webm",
+  "size": 19467338,
+  "license": "CC0",
+  "author": "Yourusernamewillbepublic2",
+  "rights": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "sha256": "8f5305e40e1ff06982c40b6bc60ae9a96d567aa40d4d3a340abc5cee2eebf3af",
+  "path": "india/36.webm",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train",
+  "skip": 0
+ },
+ {
+  "title": "Mumbai Melange.webm",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Mumbai_Melange.webm",
+  "source": "https://commons.wikimedia.org/wiki/File:Mumbai_Melange.webm",
+  "size": 52037589,
+  "license": "CC BY 3.0",
+  "author": "TheIncendiaryFilms",
+  "rights": "https://creativecommons.org/licenses/by/3.0",
+  "sha256": "c50a5f6399d9fa14ad20cb8eadf49ed8a3c8b5cc69ea1b7c0cbf41617f3fdeb4",
+  "path": "india/52.webm",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "train",
+  "skip": 2
+ },
+ {
+  "title": "Flood in Trichy 1999.webm",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Flood_in_Trichy_1999.webm",
+  "source": "https://commons.wikimedia.org/wiki/File:Flood_in_Trichy_1999.webm",
+  "size": 19596048,
+  "license": "CC BY-SA 4.0",
+  "author": "purusothaman",
+  "rights": "https://creativecommons.org/licenses/by-sa/4.0",
+  "sha256": "3b546521b0f013da4e82ee6074683f488a7ebbd50ce78e036bf03ed233b8efb1",
+  "path": "india/17.webm",
+  "labels": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "split": "test",
+  "skip": 0
+ },
+ {
+  "title": "Heavy rainfall in Bengaluru, 30May2013.webm",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Heavy_rainfall_in_Bengaluru%2C_30May2013.webm",
+  "source": "https://commons.wikimedia.org/wiki/File:Heavy_rainfall_in_Bengaluru,_30May2013.webm",
+  "size": 7889920,
+  "license": "CC BY-SA 3.0",
+  "author": "Subhashish Panigrahi",
+  "rights": "https://creativecommons.org/licenses/by-sa/3.0",
+  "sha256": "916141575c67e51411cc207cd2a8d6daaf9af82b76e18f91eeecd23f4ebf8952",
+  "path": "india/41.webm",
+  "labels": [
+   0,
+   0,
+   -1,
+   0
+  ],
+  "split": "test",
+  "skip": 0
+ },
+ {
+  "title": "Toward northern mumbai from window of taxi 2022 Dec.webm",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Toward_northern_mumbai_from_window_of_taxi_2022_Dec.webm",
+  "source": "https://commons.wikimedia.org/wiki/File:Toward_northern_mumbai_from_window_of_taxi_2022_Dec.webm",
+  "size": 5741951,
+  "license": "CC BY 4.0",
+  "author": "Nesnad",
+  "rights": "https://creativecommons.org/licenses/by/4.0",
+  "sha256": "f03cb9a5985e27fb470192a65b57af6b19bfad4711eef77282b2155692807d67",
+  "path": "india/56.webm",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "test",
+  "skip": 0
+ },
+ {
+  "title": "Nohkalikai Cliffs.webm",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Nohkalikai_Cliffs.webm",
+  "source": "https://commons.wikimedia.org/wiki/File:Nohkalikai_Cliffs.webm",
+  "size": 53190918,
+  "license": "CC BY 4.0",
+  "author": "Wann Majaw",
+  "rights": "https://creativecommons.org/licenses/by/4.0",
+  "sha256": "7dc144caf43d6e45631b7328d3b2f3c47c9c5044a71af8b849442004a4be2015",
+  "path": "india/120.webm",
+  "labels": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "split": "test",
+  "skip": 0
+ }
+]

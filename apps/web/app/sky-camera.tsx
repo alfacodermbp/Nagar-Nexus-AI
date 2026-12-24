@@ -216,6 +216,10 @@ export function Camera({
     [state, set] = useState<Status>(),
     [file, upload] = useState<File>(),
     [live, start] = useState(false),
+    [civic, setCivic] = useState(!demo),
+    [reading, setReading] = useState<{ issue: string; visible: string }>(),
+    [checks, setChecks] = useState<{ issue: string; time: string }[]>([]),
+    [scanning, setScanning] = useState(false),
     [problem, error] = useState(""),
     [frame, draw] = useState<Frame>(),
     [fps, rate] = useState(0),
@@ -224,6 +228,9 @@ export function Camera({
     [proof, view] = useState(""),
     [picked, pick] = useState(""),
     [waiting, wait] = useState(false);
+  const scanNow = useRef<() => void>(() => {});
+  const candidate =
+    reading && !["Clear", "Uncertain", "Unavailable"].includes(reading.issue);
   const preview = useRef<HTMLVideoElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
     latest = useRef(api),
@@ -275,6 +282,8 @@ export function Camera({
     if (live) return;
     error("");
     start(true);
+    setChecks([]);
+    setReading(undefined);
     draw(undefined);
     const video = preview.current!,
       screen = canvas.current!,
@@ -298,6 +307,9 @@ export function Camera({
       clearTimeout(timeout);
       if (callback) video.cancelVideoFrameCallback(callback);
       rate(0);
+      scanNow.current = () => {};
+      setScanning(false);
+      setReading(undefined);
       video.onerror = null;
       video.onended = null;
       ctx.clearRect(0, 0, 640, 360);
@@ -383,6 +395,83 @@ export function Camera({
       }
       if (video.videoWidth * video.videoHeight > 8294400)
         throw Error("Use footage up to 4K.");
+      if (civic) {
+        const sample = document.createElement("canvas");
+        const factor = Math.min(
+          960 / video.videoWidth,
+          540 / video.videoHeight,
+          1,
+        );
+        sample.width = Math.round(video.videoWidth * factor);
+        sample.height = Math.round(video.videoHeight * factor);
+        const paint = sample.getContext("2d")!;
+        const tiny = document.createElement("canvas");
+        tiny.width = 16;
+        tiny.height = 12;
+        const thumb = tiny.getContext("2d", { willReadFrequently: true })!;
+        let previous: Uint8ClampedArray | undefined,
+          pending = false,
+          count = 0;
+        async function inspect(force = false) {
+          if (done || pending) return;
+          clearTimeout(timer);
+          try {
+            thumb.drawImage(video, 0, 0, 16, 12);
+            const pixels = thumb.getImageData(0, 0, 16, 12).data;
+            const prior = previous;
+            if (
+              !force &&
+              prior &&
+              pixels.reduce((sum, v, i) => sum + Math.abs(v - prior[i]), 0) /
+                pixels.length <
+                19
+            ) {
+              timer = setTimeout(() => void inspect(), 1000);
+              return;
+            }
+            pending = true;
+            setScanning(true);
+            setReading(undefined);
+            error("");
+            previous = pixels;
+            count++;
+            paint.drawImage(video, 0, 0, sample.width, sample.height);
+            const result = await request<{ issue: string; visible: string }>(
+              "/sky/scan",
+              {
+                captured: Date.now() * 1000,
+                consent: true,
+                image: sample.toDataURL("image/jpeg", 0.83),
+              },
+            );
+            if (done) return;
+            setReading(result);
+            setChecks((old) =>
+              [
+                {
+                  issue: result.issue,
+                  time: new Date().toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                  }),
+                },
+                ...old,
+              ].slice(0, 4),
+            );
+            if (count < 4 && result.issue !== "Unavailable")
+              timer = setTimeout(() => void inspect(), 8000);
+          } catch (e) {
+            if (!done) error((e as Error).message + " Try Scan now.");
+          } finally {
+            pending = false;
+            if (!done) setScanning(false);
+          }
+        }
+        scanNow.current = () => void inspect(true);
+        timer = setTimeout(() => void inspect(), 950);
+        return;
+      }
       key = (
         await request<{ id: string }>("/sky/start", {
           source,
@@ -492,7 +581,7 @@ export function Camera({
   return (
     <section className="skyDesk">
       <div className="panel stack">
-        <div className="eyebrow">01 / Mission</div>
+        <div className="eyebrow">Source</div>
         <h3>{device || "Field camera"}</h3>
         {simulation && (
           <>
@@ -528,7 +617,10 @@ export function Camera({
             disabled={live}
             value={source}
             onChange={(e) => {
+              setChecks([]);
               sourceSet(e.target.value);
+              setCivic(e.target.value !== "Replay");
+              error("");
               pickCamera("");
               list([]);
               draw(undefined);
@@ -590,53 +682,78 @@ export function Camera({
             onChange={(e) => upload(e.target.files?.[0])}
           />
         )}
-        <label>
-          Review against
-          <select
-            aria-label="Camera case"
-            value={cid}
-            disabled={live}
-            onChange={(e) => select(e.target.value)}
-          >
-            {cases.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.id} · {c.category}
-              </option>
-            ))}
-          </select>
-        </label>
-        <details>
-          <summary>Detection settings</summary>
+        {source !== "Replay" && (
           <label>
-            Score ≥ {score}
-            <input
+            Analysis mode
+            <select
               disabled={live}
-              type="range"
-              min=".5"
-              max=".99"
-              step=".01"
-              value={score}
-              onChange={(e) => threshold(+e.target.value)}
-            />
+              value={civic ? "scene" : "can"}
+              onChange={(e) => setCivic(e.target.value === "scene")}
+            >
+              <option value="scene">Civic issues · Gemini</option>
+              <option value="can">Red can test</option>
+            </select>
           </label>
-          <label>
-            Matches · {hold}
-            <input
-              disabled={live}
-              type="range"
-              min="2"
-              max="10"
-              value={hold}
-              onChange={(e) => persist(+e.target.value)}
-            />
-          </label>
-        </details>
+        )}
+        {!civic && (
+          <>
+            <label>
+              Review against
+              <select
+                aria-label="Camera case"
+                value={cid}
+                disabled={live}
+                onChange={(e) => select(e.target.value)}
+              >
+                {cases.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.id} · {c.category}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <details>
+              <summary>Detection settings</summary>
+              <label>
+                Score ≥ {score}
+                <input
+                  disabled={live}
+                  type="range"
+                  min=".5"
+                  max=".99"
+                  step=".01"
+                  value={score}
+                  onChange={(e) => threshold(+e.target.value)}
+                />
+              </label>
+              <label>
+                Matches · {hold}
+                <input
+                  disabled={live}
+                  type="range"
+                  min="2"
+                  max="10"
+                  value={hold}
+                  onChange={(e) => persist(+e.target.value)}
+                />
+              </label>
+            </details>
+          </>
+        )}
       </div>
-      <div className="panel stack">
+      <div className="panel stack skyMonitor">
         <div className="between">
           <strong>
             <ScanLine />{" "}
-            {live ? (frame ? "Analyzing" : "Connecting…") : "Camera idle"}
+            {live
+              ? civic
+                ? scanning
+                  ? "Checking scene"
+                  : "Camera live"
+                : frame
+                  ? "Analyzing"
+                  : "Connecting…"
+              : "Camera idle"}
           </strong>
           {live && fps > 0 && <small>Preview · {fps} fps</small>}
           <button
@@ -667,22 +784,58 @@ export function Camera({
         <div className="between">
           <button
             className="primary"
-            disabled={!live && (!cid || !state?.model)}
+            disabled={!live && !civic && (!cid || !state?.model)}
             onClick={() => (live ? shutdown.current() : void run())}
           >
             {live ? "Stop analysis" : "Start analysis"}
           </button>
-          <small>
-            {state?.model || "Checking model"} ·{" "}
-            {frame ? frame.latency + " ms" : "Red cans only"}
-          </small>
+          {civic ? (
+            live && (
+              <button
+                className="outline"
+                disabled={scanning}
+                onClick={() => scanNow.current()}
+              >
+                {scanning ? "Scanning..." : "Scan now"}
+              </button>
+            )
+          ) : (
+            <small>
+              {state?.model || "Checking model"} ·{" "}
+              {frame ? frame.latency + " ms" : "Red cans only"}
+            </small>
+          )}
         </div>
-        <small>
-          Experimental model trained on synthetic red cans. Only use authorized
-          footage. Sampled frames go to the API. Findings retain a crop for
-          review.
-        </small>
-        {state?.model === null && (
+        {civic ? (
+          <>
+            {reading && (
+              <div
+                className={"scanResult" + (candidate ? " attention" : "")}
+                role={candidate ? "alert" : "status"}
+              >
+                <strong>
+                  {candidate ? "Review · " : ""}
+                  {reading.issue}
+                </strong>
+                <span>{reading.visible}</span>
+              </div>
+            )}
+            <small>
+              {live
+                ? "Last sample only. Use Scan now for a fresh check. No automatic dispatch."
+                : "By starting, you agree to send up to four samples to Gemini when the scene changes. Scan now sends one more frame. Use authorized footage only."}
+            </small>
+            <small>
+              Garbage piles · Overflowing bins · Blocked drains · Waterlogging
+            </small>
+          </>
+        ) : (
+          <small>
+            Red can test only. Sampled frames go to the API. Findings retain a
+            crop for review.
+          </small>
+        )}
+        {!civic && state?.model === null && (
           <strong>Model missing · contact operator</strong>
         )}
         {problem && (
@@ -691,125 +844,157 @@ export function Camera({
           </div>
         )}
       </div>
-      <div className="panel stack">
-        <div className="eyebrow">02 / Human review</div>
-        <h3>
-          {state?.findings.filter((f) => f.state === "Pending").length || 0}{" "}
-          pending
-        </h3>
-        {finding ? (
-          <>
-            <select
-              aria-label="Finding history"
-              value={finding.id}
-              onChange={(e) => {
-                view("");
-                pick(e.target.value);
-                const target = state?.findings.find(
-                  (f) => f.id === e.target.value,
-                );
-                if (target && !live) select(target.cid);
-              }}
-            >
-              {state?.findings.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.cid} · {stamp(f.at)}
-                </option>
-              ))}
-            </select>
-            {proof && fid && (
-              <img
-                className="skyCrop"
-                src={proof}
-                alt="Cropped candidate for litter review"
-              />
-            )}
-            <strong>
-              {finding.detail.label} · {(finding.detail.score * 100).toFixed(2)}
-              %
-            </strong>
-            <small>
-              {finding.detail.source} · {finding.detail.risk} ·{" "}
-              {finding.detail.count} matches · {finding.state}
-            </small>
-            <small>
-              {finding.detail.area
-                ? "Approximate camera area · " +
-                  finding.detail.area.y.toFixed(4) +
-                  ", " +
-                  finding.detail.area.x.toFixed(4)
-                : "Case pin only · no object coordinates"}
-            </small>
-            {finding.state === "Approved" && (
-              <small>
-                Check for repeat litter in this area. Include approved evidence
-                in FutureLab or a transit scenario.
-              </small>
-            )}
-            {["Open", "Reopened"].includes(finding.alarm_state) && (
-              <button
-                disabled={waiting}
-                className="outline"
-                onClick={async () => {
-                  wait(true);
-                  try {
-                    await api("/alerts/acknowledge", {
-                      id: finding.alert,
-                      state: "Acknowledged",
-                      note: "Camera review",
-                    });
-                    set(await api<Status>("/sky/status"));
-                  } catch (e) {
-                    error((e as Error).message);
-                  } finally {
-                    wait(false);
-                  }
-                }}
-              >
-                Acknowledge hazard
-              </button>
-            )}
-            {finding.state === "Pending" && (
-              <div className="row">
-                <button
-                  className="primary"
-                  disabled={waiting}
-                  onClick={() => void review("Approved")}
-                >
-                  Link evidence
-                </button>
-                <button
-                  disabled={waiting}
-                  onClick={() => void review("Dismissed")}
-                >
-                  Dismiss
-                </button>
+      {civic ? (
+        <div className="panel stack scanHistory">
+          <div className="eyebrow">Session checks</div>
+          <h3>{checks.length ? "Recent samples" : "Ready to scan"}</h3>
+          {checks.length ? (
+            checks.map((item, i) => (
+              <div className="between checkLine" key={i}>
+                <strong>{item.issue}</strong>
+                <small>{item.time}</small>
               </div>
-            )}
-            <button className="outline" onClick={() => open(finding.cid)}>
-              Review case {finding.cid}
-            </button>
-          </>
-        ) : (
-          <>
-            <p>Start analysis to check for litter.</p>
+            ))
+          ) : (
             <small>
-              After {hold} matching samples, review the crop here. A case needs
-              human approval before evidence is linked.
+              Fill the frame with one scene and hold the camera steady. For a
+              photo, avoid glare.
             </small>
-          </>
-        )}
-      </div>
-      <div className="skyPlots panel">
-        <Plot name="Objects / frame" values={samples.map((s) => s.objects)} />
-        <Plot name="Inference · ms" values={samples.map((s) => s.latency)} />
-        <Plot
-          name="Sampled FPS"
-          values={samples
-            .slice(1)
-            .map((s, i) => 1000000 / (s.at - samples[i].at))}
-        />
-      </div>
+          )}
+          <small>
+            Verify each alert before reporting. No photos are saved to the case.
+          </small>
+          {demo && <small>Demo limit · 10 shared AI requests per guide.</small>}
+        </div>
+      ) : (
+        <>
+          <div className="panel stack">
+            <div className="eyebrow">Evidence review</div>
+            <h3>
+              {state?.findings.filter((f) => f.state === "Pending").length || 0}{" "}
+              pending
+            </h3>
+            {finding ? (
+              <>
+                <select
+                  aria-label="Finding history"
+                  value={finding.id}
+                  onChange={(e) => {
+                    view("");
+                    pick(e.target.value);
+                    const target = state?.findings.find(
+                      (f) => f.id === e.target.value,
+                    );
+                    if (target && !live) select(target.cid);
+                  }}
+                >
+                  {state?.findings.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.cid} · {stamp(f.at)}
+                    </option>
+                  ))}
+                </select>
+                {proof && fid && (
+                  <img
+                    className="skyCrop"
+                    src={proof}
+                    alt="Cropped candidate for litter review"
+                  />
+                )}
+                <strong>
+                  {finding.detail.label} ·{" "}
+                  {(finding.detail.score * 100).toFixed(2)}%
+                </strong>
+                <small>
+                  {finding.detail.source} · {finding.detail.risk} ·{" "}
+                  {finding.detail.count} matches · {finding.state}
+                </small>
+                <small>
+                  {finding.detail.area
+                    ? "Approximate camera area · " +
+                      finding.detail.area.y.toFixed(4) +
+                      ", " +
+                      finding.detail.area.x.toFixed(4)
+                    : "Case pin only · no object coordinates"}
+                </small>
+                {finding.state === "Approved" && (
+                  <small>
+                    Check for repeat litter in this area. Include approved
+                    evidence in FutureLab or a transit scenario.
+                  </small>
+                )}
+                {["Open", "Reopened"].includes(finding.alarm_state) && (
+                  <button
+                    disabled={waiting}
+                    className="outline"
+                    onClick={async () => {
+                      wait(true);
+                      try {
+                        await api("/alerts/acknowledge", {
+                          id: finding.alert,
+                          state: "Acknowledged",
+                          note: "Camera review",
+                        });
+                        set(await api<Status>("/sky/status"));
+                      } catch (e) {
+                        error((e as Error).message);
+                      } finally {
+                        wait(false);
+                      }
+                    }}
+                  >
+                    Acknowledge hazard
+                  </button>
+                )}
+                {finding.state === "Pending" && (
+                  <div className="row">
+                    <button
+                      className="primary"
+                      disabled={waiting}
+                      onClick={() => void review("Approved")}
+                    >
+                      Link evidence
+                    </button>
+                    <button
+                      disabled={waiting}
+                      onClick={() => void review("Dismissed")}
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                )}
+                <button className="outline" onClick={() => open(finding.cid)}>
+                  Review case {finding.cid}
+                </button>
+              </>
+            ) : (
+              <>
+                <p>Start analysis to check for litter.</p>
+                <small>
+                  After {hold} matching samples, review the crop here. A case
+                  needs human approval before evidence is linked.
+                </small>
+              </>
+            )}
+          </div>
+          <div className="skyPlots panel">
+            <Plot
+              name="Objects / frame"
+              values={samples.map((s) => s.objects)}
+            />
+            <Plot
+              name="Inference · ms"
+              values={samples.map((s) => s.latency)}
+            />
+            <Plot
+              name="Sampled FPS"
+              values={samples
+                .slice(1)
+                .map((s, i) => 1000000 / (s.at - samples[i].at))}
+            />
+          </div>
+        </>
+      )}
     </section>
   );
 }

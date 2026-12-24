@@ -84,3 +84,34 @@ def test_review_pipeline(users):
     )
     send(o, "sky/" + key + "/stop", {})
     send(o, "sky/" + key + "/frame", dict(image=image, captured=t + 7000000), 409)
+
+
+def test_civic_review_requires_consent_staff_and_valid_frame(users):
+    c, o, w, _ = users
+    image = (
+        "data:image/jpeg;base64,"
+        + base64.b64encode(Path(__file__).with_name("sky.jpg").read_bytes()).decode()
+    )
+    b = dict(image=image, consent=True, captured=main.now())
+    send(c, "sky/scan", b, 403)
+    send(w, "sky/scan", b, 403)
+    send(o, "sky/scan", dict(b, consent=False), 422)
+    send(o, "sky/scan", dict(b, image="invalid"), 422)
+    send(o, "sky/scan", dict(b, captured=1), 422)
+    with patch("vision.generate", return_value=None):
+        assert send(o, "sky/scan", b)["issue"] == "Unavailable"
+    for issue in (
+        "Waterlogging",
+        "Garbage pile",
+        "Blocked drain",
+        "Overflowing bin",
+        "Clear",
+        "Uncertain",
+        "Clear",
+    ):
+        with patch(
+            "vision.generate", return_value={"issue": issue, "visible": "Sample"}
+        ):
+            assert send(o, "sky/scan", b)["issue"] == issue
+    send(o, "sky/scan", b, 429)
+    assert send(o, "sky/status")["findings"] == []

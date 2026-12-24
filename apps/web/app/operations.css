@@ -391,3 +391,18 @@
 .skyScreen:fullscreen canvas {
   aspect-ratio: 16/9;
 }
+.skyDesk .panel {border-radius:20px; padding:clamp(14px,1.4vw,23px);}
+.skyDesk .skyMonitor {background:linear-gradient(155deg,color-mix(in srgb,var(--mint) 6%,var(--panel)),var(--panel) 57%);}
+.skyDesk .skyMonitor > .between {gap:8px;flex-wrap:wrap;}
+.skyDesk .skyScreen {box-shadow:0 0 0 1px var(--line);background:#08141f;}
+.skyDesk .skyScreen span {font-weight:500;font-size:14px;letter-spacing:0;}
+.skyDesk .scanResult {display:grid;gap:3px;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--mint) 10%,var(--panel));font-size:14px;}
+.scanResult strong {color:var(--mint);}
+.skyDesk .scanResult.attention {background:color-mix(in srgb,var(--accent) 12%,var(--panel));border-left:3px solid var(--accent);}
+.scanResult.attention strong {color:var(--accent);}
+.skyDesk .skyMonitor small {line-height:1.5;}
+.skyDesk .skyMonitor button {min-height:42px;border-radius:12px;}
+.skyMonitor .between > strong {display:flex; gap:8px; align-items:center;}
+.skyDesk .checkLine {border-bottom:1px solid var(--line);padding:8px 0;font-size:13px;gap:6px;flex-wrap:wrap;}
+.skyDesk .checkLine small {font-variant-numeric:tabular-nums;}
+.skyDesk .scanHistory > small {line-height:1.55;}

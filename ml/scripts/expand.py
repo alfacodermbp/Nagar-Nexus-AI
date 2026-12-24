@@ -59,6 +59,21 @@ def roads():
             yield Image.open(io.BytesIO(b)), name, name, [-1, -1, int(level >= 2), -1]
 
 
+def india():
+    for a in json.loads((root / "configs/india.json").read_text()):
+        p = raw / a["path"]
+        verify(p, a["sha256"])
+        files = (
+            sorted(p.parent.glob(p.stem + "-*.jpg"))[a.get("skip", 0) :]
+            if p.suffix == ".webm"
+            else [p]
+        )
+        if not files:
+            raise ValueError(p)
+        for f in files:
+            yield Image.open(f), a["split"] + "/" + f.name, a["title"], a["labels"]
+
+
 def fresh():
     import hashlib
     import subprocess
@@ -96,6 +111,7 @@ def fresh():
 if __name__ == "__main__":
     key = sys.argv[1]
     fn = {
+        "india": india,
         "bins": bins,
         "roads": roads,
         "fresh": fresh,

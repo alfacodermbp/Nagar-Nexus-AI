@@ -18,22 +18,26 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("video", type=Path)
     parser.add_argument("--dino", action="store_true")
-    parser.add_argument("--expanded", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--expanded", action="store_true")
+    group.add_argument("--india", action="store_true")
     parser.add_argument("--samples", type=int, default=20)
     args = parser.parse_args()
     if not args.video.is_file() or args.video.suffix.lower() not in {".webm", ".mp4"}:
         parser.error("Select an authorized local WebM or MP4")
     version = "field_dino" if use_dino else "field"
+    if args.india:
+        args.expanded = True
     if args.expanded:
         if not use_dino:
             parser.error("--expanded requires --dino")
-        version = "expanded"
+        version = "india" if args.india else "expanded"
     metrics = json.loads((root / "evaluation" / (version + ".json")).read_text())
     heads = np.load(
         root
         / "checkpoints"
         / (
-            "expanded.npz"
+            version + ".npz"
             if args.expanded
             else "field_dino.npz"
             if use_dino
