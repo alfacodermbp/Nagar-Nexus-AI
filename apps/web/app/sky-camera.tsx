@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell, Maximize, ScanLine, Volume2 } from "lucide-react";
 type Api = <T>(path: string, body?: unknown) => Promise<T>;
 const hazards = new Set([
@@ -34,7 +34,7 @@ export function GlobalAlerts({ api, open }: { api: Api; open: () => void }) {
     volumeRef.current = volume;
     sound.current = enabled ? volume : 0;
   }, [api, enabled, volume]);
-  function unlock() {
+  const unlock = useCallback(() => {
     try {
       const a = (context.current ??= new AudioContext());
       void a
@@ -50,21 +50,24 @@ export function GlobalAlerts({ api, open }: { api: Api; open: () => void }) {
     } catch {
       setAudioError("Browser audio unavailable. Watch the camera banner.");
     }
-  }
-  function beep(level: number) {
-    if (!level) return;
-    const a = unlock();
-    if (!a) return;
-    const o = a.createOscillator(),
-      g = a.createGain();
-    o.connect(g);
-    g.connect(a.destination);
-    o.frequency.value = 710;
-    g.gain.value = level * 0.19;
-    g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.45);
-    o.start();
-    o.stop(a.currentTime + 0.48);
-  }
+  }, []);
+  const beep = useCallback(
+    (level: number) => {
+      if (!level) return;
+      const a = unlock();
+      if (!a) return;
+      const o = a.createOscillator(),
+        g = a.createGain();
+      o.connect(g);
+      g.connect(a.destination);
+      o.frequency.value = 710;
+      g.gain.value = level * 0.19;
+      g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.45);
+      o.start();
+      o.stop(a.currentTime + 0.48);
+    },
+    [unlock],
+  );
   useEffect(() => {
     let dead = false,
       started = false,
@@ -122,7 +125,7 @@ export function GlobalAlerts({ api, open }: { api: Api; open: () => void }) {
       void context.current?.close();
       context.current = null;
     };
-  }, []);
+  }, [beep, unlock]);
   return (
     <div className="skyAlerts row">
       <button onClick={open}>
@@ -230,6 +233,7 @@ function Plot({ name, values }: { name: string; values: number[] }) {
   );
 }
 export function Camera({
+  webcam = false,
   api,
   demo,
   cid,
@@ -244,6 +248,7 @@ export function Camera({
   command,
 }: {
   api: Api;
+  webcam?: boolean;
   demo: boolean;
   cid: string;
   cases: { id: string; category: string }[];
@@ -256,13 +261,13 @@ export function Camera({
   busy: boolean;
   command: (s: string) => void;
 }) {
-  const [source, sourceSet] = useState(demo ? "Replay" : "Webcam"),
+  const [source, sourceSet] = useState(demo && !webcam ? "Replay" : "Webcam"),
     [inputs, list] = useState<MediaDeviceInfo[]>([]),
     [camera, pickCamera] = useState(""),
     [state, set] = useState<Status>(),
     [file, upload] = useState<File>(),
     [live, start] = useState(false),
-    [civic, setCivic] = useState(!demo),
+    [civic, setCivic] = useState(!demo || webcam),
     [reading, setReading] = useState<{ issue: string; visible: string }>(),
     [checks, setChecks] = useState<{ issue: string; time: string }[]>([]),
     [scanning, setScanning] = useState(false),
@@ -638,7 +643,11 @@ export function Camera({
   }
   const samples = state?.samples || [];
   return (
-    <section className="skyDesk">
+    <section
+      className={
+        webcam && source === "Webcam" ? "skyDesk quickCamera" : "skyDesk"
+      }
+    >
       <div className="panel stack">
         <div className="eyebrow">Source</div>
         <h3>{device || "Field camera"}</h3>

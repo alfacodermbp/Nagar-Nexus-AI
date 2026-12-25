@@ -10,6 +10,7 @@ import {
   RefreshCw,
   ArrowUpRight,
 } from "lucide-react";
+import { guidance } from "./tool-guide";
 import { Camera } from "./sky-camera";
 import Twin from "./twin";
 import "./operations.css";
@@ -479,6 +480,7 @@ export default function Operations(props: Props) {
             {origin}
           </div>
           <h2>{labels[tab]}</h2>
+          <p className="opPurpose">{guidance[labels[tab]]}</p>
         </div>
         <div className="row">
           {tab !== 4 && (
@@ -793,6 +795,7 @@ export default function Operations(props: Props) {
       {tab === 1 && fleet && (
         <>
           <Camera
+            webcam={props.start === "Drone Intelligence"}
             api={api}
             demo={demo}
             device={ground ? "" : p?.device || ""}

@@ -665,17 +665,435 @@ main.light {
   --line: #e2dfdb;
   --mint: #08675e;
 }
-button:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
+button:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 3px;
+}
 @media (prefers-reduced-motion: no-preference) {
-  button:enabled {transition: scale .15s ease,background-color .18s ease,color .18s ease;}
-  button:enabled:active {scale: .965;}
+  button:enabled {
+    transition:
+      scale 0.15s ease,
+      background-color 0.18s ease,
+      color 0.18s ease;
+  }
+  button:enabled:active {
+    scale: 0.965;
+  }
   .pressPulse {
-    position:fixed; z-index:2147483646; pointer-events:none; width:16px; height:16px;
-    border-radius:50%; border:1.5px solid #ffab80; background:#ffd9be66;
-    animation: pressWave .38s ease-out both;
+    position: fixed;
+    z-index: 2147483646;
+    pointer-events: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid #ffab80;
+    background: #ffd9be66;
+    animation: pressWave 0.38s ease-out both;
   }
 }
 @keyframes pressWave {
- from {transform:translate(-50%,-50%) scale(.25);}
- to {transform:translate(-50%,-50%) scale(2.4);opacity:0;}
+  from {
+    transform: translate(-50%, -50%) scale(0.25);
+  }
+  to {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* Task-first navigation and the public storm comparison */
+.overviewLinks {
+  align-items: center;
+}
+.storm {
+  padding-block: clamp(28px, 3.6vw, 64px);
+  gap: 4vw;
+  grid-template-columns: 0.92fr 1.08fr;
+}
+.storm h1 {
+  font-size: clamp(44px, 4.85vw, 98px);
+  line-height: 1.06;
+  margin: 20px 0;
+}
+.storm p {
+  margin-bottom: 22px;
+  max-width: 46ch;
+}
+.storm .leadActions button {
+  margin: 0;
+  min-height: 48px;
+  padding: 13px 21px;
+}
+.quickStart {
+  margin: 26px 0 16px;
+  max-width: 510px;
+}
+.quickStart > strong,
+.quickStart button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.quickStart > strong {
+  font-size: 16px;
+  padding-bottom: 9px;
+}
+.quickStart small {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 14px;
+}
+.quickStart button {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 12px 2px;
+  gap: 10px;
+}
+.quickStart button small {
+  margin-left: auto;
+}
+.quickStart svg,
+.toolGroups svg {
+  color: var(--mint);
+}
+.storm .scene {
+  height: clamp(270px, 39vh, 490px);
+}
+.stormChoice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 0 18px 16px;
+  order: -3;
+}
+.stormChoice button {
+  border: 1px solid var(--line);
+  padding: 10px 14px;
+  display: grid;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.stormChoice button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--mint) 9%, var(--panel));
+  border-color: var(--mint);
+  box-shadow: inset 0 0 0 1px var(--mint);
+}
+.stormChoice strong {
+  font-size: 24px;
+  line-height: 1.17;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.stormChoice button:first-child strong,
+.stormChoice button:first-child small {
+  color: var(--accent);
+}
+.stormChoice small {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.stormReadout {
+  display: grid;
+  gap: 3px;
+  padding: 14px 21px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--mint) 4%, var(--panel));
+  font-size: 16px;
+}
+.stormReadout small {
+  font-size: 14px;
+  color: var(--muted);
+}
+.taskHint {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 10px 2.7%;
+  font-size: 15px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.taskHint strong {
+  color: var(--mint);
+  white-space: nowrap;
+}
+.opPurpose {
+  color: var(--muted);
+  font-size: 15px;
+  max-width: 65ch;
+  margin: 6px 0;
+}
+.toolTrigger {
+  color: var(--mint);
+  border: 1px solid var(--line);
+  margin-left: 4px;
+}
+.toolDialog {
+  width: min(940px, 94vw);
+  max-height: 88dvh;
+  overflow: auto;
+  margin: auto;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overscroll-behavior: contain;
+  box-shadow: 0 30px 100px #061e2c44;
+}
+.toolDialog::backdrop {
+  background: #061825a8;
+}
+body:has(.toolDialog[open]) {
+  overflow: hidden;
+}
+.toolBody {
+  padding: clamp(16px, 3vw, 32px);
+}
+.toolDialog h2 {
+  font-size: 28px;
+  margin: 0;
+}
+.toolSearch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 12px;
+  margin: 15px 0;
+}
+.toolSearch input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  font-size: 16px;
+  padding: 12px 0;
+}
+.toolGroups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 32px;
+}
+.toolGroups h3 {
+  color: var(--mint);
+  font-weight: 650;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.toolGroups button {
+  width: 100%;
+  padding: 10px 6px;
+  justify-content: space-between;
+}
+.toolGroups small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.toolGroups button[aria-current] {
+  background: var(--bg);
+}
+main .skyAlerts input[type="range"] {
+  width: 105px;
+  max-width: 25vw;
+  flex: none;
+}
+@media (max-width: 1050px) {
+  .overviewLinks {
+    gap: 10px;
+  }
+  .overviewLinks button {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  .storm {
+    grid-template-columns: 1fr;
+  }
+  .quickStart {
+    max-width: none;
+  }
+  .storm h1 {
+    font-size: clamp(37px, 9.5vw, 66px);
+  }
+}
+@media (max-width: 740px) {
+  .storm {
+    gap: 22px;
+    padding: 26px 5%;
+  }
+  .storm .leadActions {
+    gap: 8px;
+  }
+  .storm .leadActions button {
+    font-size: 14px;
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .quickStart button small {
+    font-size: 13px;
+  }
+  .quickStart button {
+    gap: 6px;
+    font-size: 14px;
+  }
+  .stormChoice {
+    padding: 0 12px 12px;
+    gap: 6px;
+  }
+  .stormChoice button {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .stormChoice strong {
+    font-size: 22px;
+  }
+  .stormReadout {
+    padding: 12px;
+  }
+  .storm .scene {
+    height: 255px;
+  }
+  .toolGroups {
+    grid-template-columns: 1fr;
+  }
+  .taskHint {
+    display: grid;
+    gap: 2px;
+    font-size: 14px;
+    padding: 10px 16px;
+  }
+  nav.row button {
+    padding: 9px 7px;
+    font-size: 14px;
+  }
+}
+.stormChoice strong small {
+  display: inline;
+}
+@media (max-width: 840px) {
+  main nav.row {
+    flex-wrap: wrap;
+    white-space: normal;
+    overflow: visible;
+    padding: 6px 10px;
+    gap: 3px;
+  }
+  main nav.row > small {
+    display: none;
+  }
+  main nav.row > button {
+    font-size: 14px;
+    padding: 8px 7px;
+    gap: 5px;
+  }
+  main nav.row .toolTrigger {
+    margin-left: 0;
+  }
+  main .ops .opTabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    white-space: normal;
+    gap: 4px;
+    overflow: visible;
+    padding: 0;
+  }
+  main .ops .opTabs button {
+    font-size: 13px;
+    gap: 5px;
+    white-space: normal;
+    padding: 8px;
+    line-height: 1.25;
+  }
+  main .skyAlerts input[type="range"] {
+    width: 64px;
+  }
+  main .skyAlerts button {
+    font-size: 13px;
+    gap: 5px;
+  }
+}
+@media (max-width: 520px) {
+  main nav.row > button.toolTrigger {
+    order: -2;
+  }
+  main nav.row > button[aria-label="Toggle panel"] {
+    order: -3;
+  }
+  main .skyAlerts {
+    gap: 3px;
+  }
+  .quickStart button small {
+    max-width: 52%;
+    text-align: right;
+  }
+}
+.stormPreset {
+  color: var(--mint);
+  font-size: 14px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 8px 14px;
+}
+.stormChoice .hospitalCount {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text);
+}
+.storm .scene {
+  height: clamp(240px, 35vh, 440px);
+}
+.storm .atlas > .between {
+  padding: 12px 18px;
+}
+@media (max-width: 520px) {
+  .storm .atlas > .between {
+    padding: 12px;
+    font-size: 14px;
+  }
+  .stormPreset {
+    font-size: 13px;
+    padding: 7px;
+    gap: 4px;
+  }
+  .stormChoice .hospitalCount {
+    font-size: 13px;
+  }
+  .stormPreset svg {
+    display: none;
+  }
+}
+.toolDialog:has(.toolSearch input:focus) {
+  scroll-padding-top: 8px;
+}
+.toolDialog {
+  height: min(750px, 88dvh);
+}
+.toolBody > .between {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  z-index: 1;
+}
+@media (max-width: 740px) {
+  .roleHint:not(:has(button)) small {
+    display: block;
+    max-width: 60vw;
+    font-size: 12px;
+  }
+  main:has(.ops) nav.row > button[aria-label="Toggle panel"] {
+    display: none;
+  }
+  main:has(.ops) nav.row > button[aria-label="Refresh"] {
+    margin-left: auto;
+  }
 }

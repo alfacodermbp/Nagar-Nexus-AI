@@ -22,6 +22,15 @@ test("Kanpur response loop", async ({ page }) => {
   await page.getByText("0 road closures", { exact: true }).waitFor();
   await page.getByLabel("Rainfall", { exact: true }).fill("65");
   await page.getByText("29 road closures", { exact: true }).waitFor();
+  await click("Test an 85 mm storm");
+  await expect(page.locator(".hospitalCount")).toHaveText([
+    "0 of 2 hospitals reachable",
+    "2 of 2 hospitals reachable",
+  ]);
+  await page.getByRole("button", { name: /After cleanup/ }).click();
+  await page.getByText("22 road closures", { exact: true }).waitFor();
+  await click("Reset to 65 mm");
+  await page.getByText("29 road closures", { exact: true }).waitFor();
   await shot("kanpur");
   await page
     .getByRole("heading", { name: "Follow one report to resolution." })
@@ -56,18 +65,22 @@ test("Kanpur response loop", async ({ page }) => {
     .waitFor({ state: "attached" });
   await click("Compare");
   await shot("lab");
+  await click("All tools");
   await click("CityGraph");
   await click("Build CityGraph");
   await page
     .getByText(/synthetic Kanpur grid/)
     .first()
     .waitFor();
+  await click("All tools");
+  await page.getByLabel("Search tools").fill("hotspot");
   await click("Pulse");
   await click("Find hotspots");
   await page
     .getByText(/synthetic Kanpur grid/)
     .first()
     .waitFor();
+  await click("All tools");
   await click("Replay");
   await page.getByLabel("Event filter").waitFor();
   await click("Worker");
@@ -79,7 +92,7 @@ test("Kanpur response loop", async ({ page }) => {
   const login = async (n: string) => {
     await click(n);
     await click("Continue");
-    await page.getByText("Cases", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Cases", exact: true }).waitFor();
   };
   if (process.env.NAGAR_LIVE_TESTS === "1") {
     await click("Citizen portal");
@@ -112,6 +125,7 @@ test("Kanpur response loop", async ({ page }) => {
   await click("Under Review");
   await click("Verified");
   await page.getByRole("button", { name: "Assigned", exact: true }).waitFor();
+  await click("All tools");
   await click("Simulate");
   await click("Run simulation");
   await page.getByText("Closed roads").waitFor();
@@ -209,9 +223,11 @@ test("Kanpur response loop", async ({ page }) => {
   await shot("resolved");
   await click("Sign out");
   await login("Command center");
+  await click("All tools");
   await click("Insights");
   await page.getByText("Ward cleanliness").waitFor();
   await shot("insights");
+  await click("All tools");
   await click("Updates");
   await expect(page.locator("aside button").first()).toContainText("Resolved");
   await click("Sign out");

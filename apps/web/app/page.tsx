@@ -1,4 +1,5 @@
 "use client";
+import { ToolGuide, guidance } from "./tool-guide";
 import { GlobalAlerts } from "./sky-camera";
 import { useState, useEffect, useRef } from "react";
 import { Fleet, Street, Share, River, type Road } from "./field";
@@ -36,56 +37,104 @@ function Landing({
 }: {
   busy: boolean;
   go: (role: string) => void;
-  demo: () => void;
+  demo: (role?: string, target?: string) => void;
 }) {
   const [explore, showTransit] = useState(false);
   const [rain, set] = useState(65),
-    [plan, save] = useState<Plan>();
+    [result, save] = useState<{ rain: number; before: Plan; after: Plan }>(),
+    [cleared, switchMap] = useState(false),
+    [failed, fail] = useState(false),
+    [retry, reload] = useState(0);
+  const pair = result?.rain === rain ? result : undefined;
+  const plan = pair?.[cleared ? "after" : "before"];
   useEffect(() => {
     const c = new AbortController();
-    const timer = setTimeout(
-      () =>
-        fetch(base + "/preview", {
+    const timer = setTimeout(async () => {
+      async function preview(blockage: number) {
+        const r = await fetch(base + "/preview", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ rain, blockage: 55 }),
+          body: JSON.stringify({ rain, blockage }),
           signal: c.signal,
-        })
-          .then(async (r) => {
-            if (!r.ok) throw Error();
-            save({ ...(await r.json()), routes: [] });
-          })
-          .catch(() => {
-            if (!c.signal.aborted) save(undefined);
-          }),
-      180,
-    );
+        });
+        if (!r.ok) throw Error();
+        return { ...(await r.json()), routes: [] };
+      }
+      try {
+        const [before, after] = await Promise.all([preview(55), preview(15)]);
+        if (!c.signal.aborted) {
+          save({ rain, before, after });
+          fail(false);
+        }
+      } catch {
+        if (!c.signal.aborted) fail(true);
+      }
+    }, 180);
     return () => {
       clearTimeout(timer);
       c.abort();
     };
-  }, [rain]);
+  }, [rain, retry]);
   return (
     <>
       <section className="storm">
         <article>
           <div className="eyebrow">
-            <CloudRain /> KANPUR / CIVIC OPERATIONS
+            <CloudRain /> KANPUR · STORM PLANNING
           </div>
           <h1>
-            One missed pickup.
+            Clear the drains.
             <br />
-            <em>What follows?</em>
+            <em>Keep roads open.</em>
           </h1>
           <p>
-            Uncollected waste can block drains and cut off roads. Nagar Nexus
-            connects citizen reports to crew assignments, so Kanpur teams can
-            plan before rain and verify each cleanup.
+            See how a blocked drain affects travel in Kanpur. Change the
+            rainfall, compare two cleanup scenarios, then try dispatching a
+            crew.
           </p>
-          <button className="primary" disabled={busy} onClick={demo}>
-            {busy ? "Opening demo…" : "Launch demo"} <ArrowRight />
-          </button>
-          <small>No login · Four roles · Sample data only</small>
+          <div className="row leadActions">
+            <button className="primary" disabled={busy} onClick={() => demo()}>
+              {busy ? "Opening demo..." : "Launch demo"} <ArrowRight />
+            </button>
+            <button className="outline" onClick={() => go("citizen")}>
+              Citizen portal <ArrowUpRight />
+            </button>
+          </div>
+          <div className="quickStart">
+            <strong>
+              Try a task <small>No login required</small>
+            </strong>
+            {[
+              [
+                "Report an issue",
+                "Speak or upload photos",
+                "citizen",
+                "Report",
+              ],
+              [
+                "Inspect with AI",
+                "Check a camera or video",
+                "officer",
+                "Drone Intelligence",
+              ],
+              [
+                "Plan a cleanup",
+                "Compare six crew plans",
+                "officer",
+                "FutureLab",
+              ],
+            ].map(([title, hint, role, target]) => (
+              <button
+                key={target}
+                disabled={busy}
+                onClick={() => demo(role, target)}
+              >
+                <span>{title}</span>
+                <small>{hint}</small>
+                <ArrowUpRight />
+              </button>
+            ))}
+          </div>
           <a
             className="tourLink"
             href="/ps04-tour.mp4"
@@ -94,39 +143,98 @@ function Landing({
           >
             Watch the 2:24 walkthrough <ArrowUpRight size={15} />
           </a>
-          <div className="row">
-            <button className="outline" onClick={() => go("citizen")}>
-              Citizen portal <ArrowUpRight />
-            </button>
-            <button onClick={() => go("officer")}>
-              Command center <ArrowUpRight />
-            </button>
-          </div>
         </article>
         <div className="atlas">
           <div className="between">
-            Kanpur simulation <small>Coral lines mark closures</small>
+            Kanpur simulation{" "}
+            <button
+              className="stormPreset"
+              onClick={() => {
+                fail(false);
+                set(rain === 85 ? 65 : 85);
+                switchMap(false);
+              }}
+            >
+              <CloudRain />
+              {rain === 85 ? "Reset to 65 mm" : "Test an 85 mm storm"}
+            </button>
+          </div>
+          <div
+            className="stormChoice"
+            role="group"
+            aria-label="Compare drain blockage"
+          >
+            {[false, true].map((v) => (
+              <button
+                key={String(v)}
+                aria-pressed={cleared === v}
+                onClick={() => switchMap(v)}
+              >
+                <span>{v ? "After cleanup" : "Before cleanup"}</span>
+                <strong>
+                  {pair ? pair[v ? "after" : "before"].closed.length : "..."}{" "}
+                  <small>closures</small>
+                </strong>
+                <span className="hospitalCount">
+                  {pair ? pair[v ? "after" : "before"].hospitals : "..."} of 2
+                  hospitals reachable
+                </span>
+              </button>
+            ))}
           </div>
           <div className="scene">
             <Twin hero plan={plan} />
           </div>
           <label>
-            Rainfall / {rain} mm{" "}
+            Rainfall {rain} mm{" "}
             <strong>
-              {plan ? plan.closed.length + " road closures" : "Awaiting API"}
+              {plan
+                ? plan.closed.length + " road closures"
+                : failed
+                  ? "Unavailable"
+                  : "Updating..."}
             </strong>
             <input
               aria-label="Rainfall"
               type="range"
               max="150"
               value={rain}
-              onChange={(e) => set(+e.target.value)}
+              onChange={(e) => {
+                fail(false);
+                set(+e.target.value);
+              }}
             />
           </label>
+          <div className="stormReadout" aria-live="polite">
+            {failed ? (
+              <button
+                onClick={() => {
+                  fail(false);
+                  reload((n) => n + 1);
+                }}
+              >
+                Retry comparison
+              </button>
+            ) : pair ? (
+              <strong>
+                {pair.before.closed.length === pair.after.closed.length
+                  ? "Same number of closures in both scenarios"
+                  : pair.before.closed.length -
+                    pair.after.closed.length +
+                    " fewer closed road segments after cleanup"}
+              </strong>
+            ) : (
+              <strong>Comparing road access...</strong>
+            )}
+            <small>
+              Simulation only. Coral roads close in the model. Compare hospital
+              access from the depot at 55% and 15% starting blockage.
+            </small>
+          </div>
         </div>
       </section>
       <section id="workflow" className="workflow">
-        <div className="eyebrow">HOW IT WORKS / 3-MINUTE TOUR</div>
+        <div className="eyebrow">HOW IT WORKS</div>
         <h2>Follow one report to resolution.</h2>
         <div className="steps">
           {[
@@ -159,7 +267,7 @@ function Landing({
               <div className="between">
                 <Icon />
                 <small>
-                  0{i + 1} / {title}
+                  {i + 1}. {title}
                 </small>
               </div>
               <h3>{label}</h3>
@@ -175,7 +283,7 @@ function Landing({
               Command Center as an officer. Only use sample photos.
             </small>
           </div>
-          <button className="primary" disabled={busy} onClick={demo}>
+          <button className="primary" disabled={busy} onClick={() => demo()}>
             Start guided tour <ArrowRight />
           </button>
         </div>
@@ -520,7 +628,7 @@ export default function Page() {
     rain: number;
     date: string;
   }>();
-  function demoRole(r: string) {
+  function demoRole(r: string, target = "Cases") {
     if (busy) return;
     void act(async () => {
       const previous = token.current;
@@ -548,6 +656,8 @@ export default function Page() {
       P("");
       Q({});
       select("");
+      T(target);
+      window.scrollTo(0, 0);
       setForecast(undefined);
       if (r !== "worker") {
         owner.current = "";
@@ -671,6 +781,7 @@ export default function Page() {
         </button>
         {!data && (
           <div className="overviewLinks">
+            <button onClick={() => portalFor("officer")}>Command center</button>
             <a href="#workflow">How it works</a>
             <a href="#sources">Map data</a>
           </div>
@@ -731,11 +842,6 @@ export default function Page() {
             {role === "citizen" && (
               <button onClick={() => T("Phone Services")}>Try keypad</button>
             )}
-            {staff && (
-              <button onClick={() => T("Command Center")}>
-                Explore city services
-              </button>
-            )}
           </div>
           <div className="roleEnd">
             <small>90 min demo</small>
@@ -755,7 +861,7 @@ export default function Page() {
           <Landing
             go={portalFor}
             busy={busy}
-            demo={() => demoRole("citizen")}
+            demo={(r = "citizen", target) => demoRole(r, target)}
           />
           {portal && (
             <div className="veil">
@@ -951,49 +1057,19 @@ export default function Page() {
               )}
             </div>
           )}
-          <nav className="row">
+          <nav aria-label="Workspace" className="row">
             <button aria-label="Toggle panel" onClick={() => H(!side)}>
               <PanelLeft />
             </button>
-            {[
-              "Cases",
-              ...(role === "citizen"
-                ? [
-                    "Report",
-                    "Smart Transit",
-                    ...(local ? ["Phone Services"] : []),
-                  ]
-                : []),
-              ...(staff
-                ? [
-                    "Command Center",
-                    "FutureLab",
-                    "CityGraph",
-                    "Pulse",
-                    "Field GPS",
-                    "Replay",
-                    "Simulate",
-                    "Insights",
-                  ]
-                : role === "worker"
-                  ? ["Route"]
-                  : []),
-              "Copilot",
-              "Schedule",
-              "Updates",
-              ...(role === "admin" ? ["Admin"] : []),
-            ].map((t) => (
-              <button
-                className={t === tab ? "on" : ""}
-                key={t}
-                onClick={() => {
-                  select("");
-                  T(t);
-                }}
-              >
-                {t}
-              </button>
-            ))}
+            <ToolGuide
+              role={data.user.role}
+              local={!!local}
+              tab={tab}
+              go={(t) => {
+                select("");
+                T(t);
+              }}
+            />
             <button
               aria-label="Refresh"
               disabled={busy}
@@ -1014,8 +1090,29 @@ export default function Page() {
               · {role} {busy ? "· Working…" : ""}
             </small>
           </nav>
+          {![
+            "Command Center",
+            "Drone Intelligence",
+            "Citizen Grievances",
+            "Smart Transit",
+            "Phone Services",
+            "Alert Center",
+          ].includes(tab) && (
+            <div className="taskHint">
+              <strong>{tab}</strong>
+              <span>
+                {tab === "Cases" && role === "worker"
+                  ? "Choose an assignment, start the job and attach a cleanup photo. Keep this tab open until updates sync."
+                  : tab === "Cases" && staff
+                    ? "Open a case to verify the issue, assign a worker or review cleanup evidence."
+                    : guidance[tab]}
+              </span>
+            </div>
+          )}
           {[
             "Alert Center",
+            "Drone Intelligence",
+            "Citizen Grievances",
             "Command Center",
             "Smart Transit",
             "Phone Services",
