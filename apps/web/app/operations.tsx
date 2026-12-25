@@ -33,6 +33,7 @@ type Props = {
   open: (id: string) => void;
   refresh: () => Promise<void>;
   start: string;
+  focus?: string;
   scoped?: boolean;
 };
 type Frame = {
@@ -270,8 +271,8 @@ export default function Operations(props: Props) {
     [frame, seek] = useState(-1),
     [ground, G] = useState(false);
   const [board, B] = useState<Board>(),
-    [route, R] = useState(""),
-    [stop, S] = useState(""),
+    [route, R] = useState(props.focus?.split("|")[0] || ""),
+    [stop, S] = useState(props.focus?.split("|")[1] || ""),
     [query, Q] = useState(""),
     [location, locate] = useState<number[]>(),
     [include_sky, assess] = useState(false),
@@ -1167,83 +1168,90 @@ export default function Operations(props: Props) {
           </div>
           <div className="opGrid">
             <section className="stack">
-              {inbox.items.map((x) => (
-                <article className="panel stack" key={x.id}>
-                  <div className="between">
-                    <small className="opSeverity" data-level={x.severity}>
-                      {x.severity} · {x.origin}
-                    </small>
-                    <small>
-                      {clock(x.seen)} IST · ×{x.total}
-                    </small>
-                  </div>
-                  <h3>{x.title}</h3>
-                  <span>
-                    {x.state} · {x.ward} · {x.asset}
-                  </span>
-                  <div className="row">
-                    <input
-                      placeholder="Reason or assignee"
-                      aria-label={"Reason or assignee for " + x.title}
-                      value={notes[x.id] || ""}
-                      onChange={(e) =>
-                        reason({ ...notes, [x.id]: e.target.value })
-                      }
-                      maxLength={140}
-                    />
-                    {cases.some((c) => c.id === x.asset) && (
-                      <button onClick={() => open(x.asset)}>
-                        View case
-                        <ArrowUpRight />
-                      </button>
-                    )}
-                    {[
-                      ...x.next,
-                      ...(role === "admin" &&
-                      !x.public &&
-                      ["Reported", "Live"].includes(x.origin) &&
-                      !["Dismissed", "Resolved"].includes(x.state)
-                        ? ["Publish"]
-                        : []),
-                    ].map((state) => (
-                      <button
-                        key={state}
-                        disabled={busy}
-                        className={state === "Dismissed" ? "" : "outline"}
-                        onClick={() =>
-                          action(async () => {
-                            if (
-                              state === "Publish" &&
-                              !confirm(
-                                "Publish this advisory to phone callers?",
-                              )
-                            )
-                              return;
-                            await api("/alerts/acknowledge", {
-                              id: x.id,
-                              state,
-                              note: notes[x.id] || "",
-                            });
-                            reason({ ...notes, [x.id]: "" });
-                            await load();
-                          })
+              {inbox.items
+                .slice()
+                .sort(
+                  (a, b) =>
+                    Number(b.title === props.focus) -
+                    Number(a.title === props.focus),
+                )
+                .map((x) => (
+                  <article className="panel stack" key={x.id}>
+                    <div className="between">
+                      <small className="opSeverity" data-level={x.severity}>
+                        {x.severity} · {x.origin}
+                      </small>
+                      <small>
+                        {clock(x.seen)} IST · ×{x.total}
+                      </small>
+                    </div>
+                    <h3>{x.title}</h3>
+                    <span>
+                      {x.state} · {x.ward} · {x.asset}
+                    </span>
+                    <div className="row">
+                      <input
+                        placeholder="Reason or assignee"
+                        aria-label={"Reason or assignee for " + x.title}
+                        value={notes[x.id] || ""}
+                        onChange={(e) =>
+                          reason({ ...notes, [x.id]: e.target.value })
                         }
-                      >
-                        {(
-                          {
-                            Acknowledged: "Acknowledge",
-                            Assigned: "Assign",
-                            Investigated: "Mark investigated",
-                            Resolved: "Resolve",
-                            Reopened: "Reopen",
-                            Dismissed: "Dismiss",
-                          } as Record<string, string>
-                        )[state] || state}
-                      </button>
-                    ))}
-                  </div>
-                </article>
-              ))}
+                        maxLength={140}
+                      />
+                      {cases.some((c) => c.id === x.asset) && (
+                        <button onClick={() => open(x.asset)}>
+                          View case
+                          <ArrowUpRight />
+                        </button>
+                      )}
+                      {[
+                        ...x.next,
+                        ...(role === "admin" &&
+                        !x.public &&
+                        ["Reported", "Live"].includes(x.origin) &&
+                        !["Dismissed", "Resolved"].includes(x.state)
+                          ? ["Publish"]
+                          : []),
+                      ].map((state) => (
+                        <button
+                          key={state}
+                          disabled={busy}
+                          className={state === "Dismissed" ? "" : "outline"}
+                          onClick={() =>
+                            action(async () => {
+                              if (
+                                state === "Publish" &&
+                                !confirm(
+                                  "Publish this advisory to phone callers?",
+                                )
+                              )
+                                return;
+                              await api("/alerts/acknowledge", {
+                                id: x.id,
+                                state,
+                                note: notes[x.id] || "",
+                              });
+                              reason({ ...notes, [x.id]: "" });
+                              await load();
+                            })
+                          }
+                        >
+                          {(
+                            {
+                              Acknowledged: "Acknowledge",
+                              Assigned: "Assign",
+                              Investigated: "Mark investigated",
+                              Resolved: "Resolve",
+                              Reopened: "Reopen",
+                              Dismissed: "Dismiss",
+                            } as Record<string, string>
+                          )[state] || state}
+                        </button>
+                      ))}
+                    </div>
+                  </article>
+                ))}
               {!inbox.items.length && (
                 <div className="panel">No alerts for this subscription.</div>
               )}

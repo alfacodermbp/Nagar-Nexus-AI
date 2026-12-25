@@ -108,6 +108,10 @@ def seed(m):
                     kind,
                     base64.b64encode(buf.getvalue()).decode(),
                 )
+        q("insert into profiles(id,role) values('neighbour','citizen')")
+        q("update complaints set owner='neighbour' where id='KN-208'")
+        q("insert into shared_cases values('KN-208')")
+        q("insert into asset_cases values('KN-206','DEMO-001')")
         for i in range(26):
             t = m.now() - (30 - i) * m.signals.SECOND
             sky.ingest(q, sky.simulation(i, t), "Simulated", t)

@@ -14,7 +14,7 @@ session = ContextVar("storage_authorization", default="")
 BUCKET = "nagar-evidence"
 LIMIT = 4 * 1024 * 1024
 TTL = 60
-PATTERN = re.compile(r"KN-[A-F0-9]{8}/(?:before[234]?|after)-[a-f0-9]{32}\.jpg")
+PATTERN = re.compile(r"KN-[A-F0-9]{8}/(?:before[234]?|after|(?:rain|support|cleanup)[a-f0-9]{16})-[a-f0-9]{32}\.jpg")
 
 
 def request(method, path, **kwargs):

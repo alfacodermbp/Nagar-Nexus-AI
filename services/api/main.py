@@ -27,7 +27,7 @@ import alerts
 from copilot import Ask, answer
 from vision import analyze, photo, voice_draft
 import evidence
-import signals, operations, sys, guide, camera
+import signals, operations, sys, guide, camera, civic
 from typing import Literal
 
 root = Path(__file__).resolve().parent
@@ -219,6 +219,7 @@ def init():
                     f"Demo · {7 + i:02}:00 IST",
                 )
             return
+        civic.seed(q)
         if q("select id from profiles"):
             return
         for name in roles + ["worker2", "worker3"]:
@@ -560,7 +561,9 @@ def dashboard(u=User):
             ):
                 if f["id"] not in by_id:
                     continue
-                by_id[f["id"]]["photos"].append(f["kind"])
+                if staff(u) or not f["kind"].startswith("support"):
+                    by_id[f["id"]]["photos"].append(f["kind"])
+        civic.enrich(q, rows)
         for c in rows:
             for k in ["owner", "request", "fingerprint", "location"]:
                 c.pop(k, None)
@@ -598,6 +601,7 @@ def media(cid: str, kind: str, u=User):
     with db() as q:
         rows = q("select * from complaints where id=?", cid)
         check(rows and visible(u, rows[0]))
+        check(staff(u) or not kind.startswith("support"))
         records = q("select body from complaint_media where id=? and kind=?", cid, kind)
         check(records, "Photograph not found", 404)
         if local_data():
@@ -624,6 +628,8 @@ def voice(b: VoiceRequest, u=User):
 
 
 class Report(BaseModel):
+    asset: str = Field("", max_length=40)
+    share: bool = False
     channel: Literal["Web", "Voice", "Transit"] = "Web"
     language: Literal["en", "hi"] = "en"
     images: list[str] = Field(default_factory=list, max_length=4)
@@ -682,6 +688,8 @@ def submit(b: Report, u=User):
                 c["id"]
                 for c in cases(q)
                 if c["category"] == b.category
+                and c["status"] not in ("Rejected", "Resolved")
+                and c["ward"] == kanpur.ward(b.x, b.y)
                 and now() - c["created"] < 172800000000
                 and math.hypot((c["x"] - b.x) * 99000, (c["y"] - b.y) * 111000) < 200
                 and (
@@ -713,6 +721,16 @@ def submit(b: Report, u=User):
             dup,
             b.request,
         )
+        if b.asset:
+            civic.attach(q, cid, b.asset, b.x, b.y)
+        if b.share:
+            q("insert into shared_cases values(?)", cid)
+        for im in images:
+            q(
+                "insert into proof_hashes values(?,?) on conflict do nothing",
+                cid,
+                civic.digest(im),
+            )
         for kind, path in stored.items():
             link_media(q, cid, kind, path)
         signals.intake(
@@ -753,14 +771,17 @@ class Update(BaseModel):
 def update(cid: str, b: Update, tasks: BackgroundTasks, u=User):
     t = b.status
     img = None
+    slot = "after"
     if t == "Completed":
         with db() as q:
             rows = q("select * from complaints where id=?", cid)
             check(u["role"] == "worker" and rows and visible(u, rows[0]))
             check(rows[0]["status"] == "In Progress", "Invalid transition", 409)
+            if q("select id from complaint_media where id=? and kind='after'", cid):
+                slot = "cleanup" + civic.uid()
         img, _ = photo(b.image)
         check(img, "Add cleanup evidence", 422)
-    with evidence_write(cid, "after", img, u["id"]) as stored, db() as q:
+    with evidence_write(cid, slot, img, u["id"]) as stored, db() as q:
         rows = q("select * from complaints where id=?", cid)
         check(rows and visible(u, rows[0]))
         c = rows[0]
@@ -786,7 +807,17 @@ def update(cid: str, b: Update, tasks: BackgroundTasks, u=User):
         if t == "Verified":
             check(b.priority in ["High", "Normal"])
             q("update complaints set priority=? where id=?", b.priority, cid)
+        if t in ("Resolved", "Citizen Verification"):
+            check(
+                not q(
+                    "select id from rain_checks where cid=? and state in ('Due','Review')",
+                    cid,
+                ),
+                "Finish the rain inspection first",
+                409,
+            )
         if t == "Assigned":
+            civic.assignment(q, c)
             check(
                 q("select id from profiles where role='worker' and id=?", b.worker)
                 and q("select id from vehicles where id=? and available=1", b.vehicle),
@@ -801,7 +832,23 @@ def update(cid: str, b: Update, tasks: BackgroundTasks, u=User):
             )
         if t == "Completed":
             q("delete from field_positions where id=?", cid)
-            link_media(q, cid, "after", stored)
+            previous = q(
+                "select body from complaint_media where id=? and kind='after'", cid
+            )
+            if previous:
+                # A later cleanup has its own immutable photo slot.
+                check(
+                    not local_data() or previous[0]["body"] != img,
+                    "Provide new cleanup evidence",
+                    422,
+                )
+            link_media(q, cid, slot, stored)
+            q(
+                "insert into proof_hashes values(?,?) on conflict do nothing",
+                cid,
+                civic.digest(img),
+            )
+            civic.on_cleanup(q, c, img)
         q("update complaints set status=? where id=?", t, cid)
         history(q, cid, t, u["id"], b.note)
         score = next(x for x in scores(cases(q)) if x["ward"] == c["ward"])
@@ -829,6 +876,7 @@ def ready():
         with db() as q:
             q("select id from field_positions limit 0")
             q("select id from complaints limit 0")
+            q("select id from rain_checks limit 0")
         return dict(ready=True, mode=mode, streets=len(kanpur.edges))
     except Exception:
         raise HTTPException(503, "Database or migration unavailable") from None
@@ -845,6 +893,8 @@ def futurelab(b: Scenario, u=User):
             and c["status"]
             not in ("Resolved", "Rejected", "Completed", "Citizen Verification")
         ]
+        distinct = {x["cid"] for x in q("select cid from separate_reports")}
+        rows = [c for c in rows if not c["duplicate"] or c["id"] in distinct]
         fleet = [
             v["id"] for v in q("select id from vehicles where available=1 order by id")
         ]
@@ -1138,6 +1188,7 @@ def river(u=User):
         raise HTTPException(503, "River forecast unavailable") from None
 
 
+civic.install(sys.modules[__name__])
 camera.install(sys.modules[__name__])
 operations.install(sys.modules[__name__])
 app.include_router(api)

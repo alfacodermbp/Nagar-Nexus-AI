@@ -90,12 +90,15 @@ test("Kanpur response loop", async ({ page }) => {
   await click("End guide");
   await page.setViewportSize({ width: 390, height: 844 });
   const login = async (n: string) => {
-    await click(n);
+    await page
+      .locator(".gateway button")
+      .nth(["Citizen portal", "Command center", "Staff sign in"].indexOf(n))
+      .click();
     await click("Continue");
     await page.getByRole("button", { name: "Cases", exact: true }).waitFor();
   };
   if (process.env.NAGAR_LIVE_TESTS === "1") {
-    await click("Citizen portal");
+    await page.locator(".gateway button").first().click();
     await click("Use Supabase email");
     await expect(page.getByLabel("Email", { exact: true })).toHaveValue("");
     await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
@@ -213,6 +216,7 @@ test("Kanpur response loop", async ({ page }) => {
     .waitFor();
   await click("Sign out");
   await login("Citizen portal");
+  await click("Cases");
   await open();
   await click("Resolved");
   await page.locator("aside b").filter({ hasText: "Resolved" }).waitFor();
@@ -231,8 +235,7 @@ test("Kanpur response loop", async ({ page }) => {
   await click("Updates");
   await expect(page.locator("aside button").first()).toContainText("Resolved");
   await click("Sign out");
-  await click("Staff sign in");
-  await click("admin");
+  await page.locator(".gateway button").last().click();
   await click("Continue");
   await click("Admin");
   await page.getByText("Audit log").waitFor();
@@ -295,7 +298,7 @@ test("Voice needs confirmation and stops on ambiguity", async ({ page }) => {
   await page.goto("/");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
-  await click("Citizen portal");
+  await page.locator(".gateway button").first().click();
   await click("Continue");
   await click("Report");
   await page.getByLabel(/Allow Gemini/).check();
@@ -467,4 +470,50 @@ test("Sky camera, global sound, navigation and case review", async ({
   const ended = page.waitForResponse((r) => r.url().endsWith("/guide/end"));
   await click("End guide");
   expect((await ended).ok()).toBeTruthy();
+});
+
+test("Role search, QR and rain tools", async ({ page }) => {
+  await page.route("http://127.0.0.1:8000/**", async (r) =>
+    r.fulfill({
+      response: await r.fetch({
+        url: r.request().url().replace(":8000", ":8021"),
+      }),
+    }),
+  );
+  await page.goto("/");
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Launch demo");
+  await page.getByText("How can we help?").waitFor();
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(() => document.body.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  await click("All tools");
+  const search = page.getByLabel("Search tools");
+  await search.fill("Rescue");
+  await expect(
+    page.getByRole("dialog").getByRole("button", { name: "Rescue" }),
+  ).toHaveCount(0);
+  await search.fill("garbgae");
+  await expect(
+    page.getByRole("dialog").getByRole("button", { name: "Schedule" }),
+  ).toBeVisible();
+  await search.fill("DEMO-001");
+  await search.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await click("Report at this asset");
+  await expect(page.getByRole("combobox",{name:"Category",exact:true})).toHaveValue("Blocked drain");
+  await click("Officer");
+  await click("Rescue");
+  await click("Compare drains");
+  await page.getByText(/Oldest feasible/).waitFor();
+  await click("All tools");
+  await click("Rain checks");
+  await page.getByText(/Completed drain jobs/).waitFor();
+  await click("Administrator");
+  await click("Performance");
+  await page.getByText("Audit history").waitFor();
 });

@@ -1,5 +1,18 @@
 "use client";
 import { ToolGuide, guidance } from "./tool-guide";
+import {
+  Gateway,
+  RainQueue,
+  CitizenHome,
+  Assets,
+  Rescue,
+  CaseWatch,
+  CitizenStart,
+  Performance,
+  type Asset,
+  type Civic,
+  type Watch,
+} from "./civic";
 import { GlobalAlerts } from "./sky-camera";
 import { useState, useEffect, useRef } from "react";
 import { Fleet, Street, Share, River, type Road } from "./field";
@@ -31,11 +44,13 @@ import type { LabResult } from "./lab";
 const Lab = dynamic(() => import("./lab").then((m) => m.Lab));
 const Replay = dynamic(() => import("./lab").then((m) => m.Replay));
 function Landing({
+  hi,
   go,
   demo,
   busy,
 }: {
   busy: boolean;
+  hi: boolean;
   go: (role: string) => void;
   demo: (role?: string, target?: string) => void;
 }) {
@@ -77,7 +92,36 @@ function Landing({
   }, [rain, retry]);
   return (
     <>
-      <section className="storm">
+      <section className="entry">
+        <div className="entryIntro">
+          <div className="eyebrow">
+            {hi ? "कानपुर नगर सेवाएँ" : "KANPUR · CIVIC SERVICES"}
+          </div>
+          <h1>
+            {hi ? "अपने शहर की" : "Your city,"}
+            <br />
+            <em>{hi ? "देखभाल करें।" : "one task at a time."}</em>
+          </h1>
+          <p>
+            {hi
+              ? "फ़ोटो या आवाज़ से शिकायत करें, सफ़ाई की प्रगति देखें और बस का समय जानें।"
+              : "Report a problem, follow the cleanup or check your next bus. Choose your role to sign in."}
+          </p>
+          <button className="primary" disabled={busy} onClick={() => demo()}>
+            {hi ? "डेमो देखें" : "Launch demo"} <ArrowRight />
+          </button>
+          <small>
+            {hi
+              ? "बिना खाते के चारों भूमिकाएँ आज़माएँ।"
+              : "No sign-in · Four roles · Sample data only"}
+          </small>
+          <a href="#storm">
+            {hi ? "बारिश का असर देखें" : "Explore the storm simulation"} ↓
+          </a>
+        </div>
+        <Gateway hi={hi} go={go} />
+      </section>
+      <section className="storm" id="storm">
         <article>
           <div className="eyebrow">
             <CloudRain /> KANPUR · STORM PLANNING
@@ -92,14 +136,6 @@ function Landing({
             rainfall, compare two cleanup scenarios, then try dispatching a
             crew.
           </p>
-          <div className="row leadActions">
-            <button className="primary" disabled={busy} onClick={() => demo()}>
-              {busy ? "Opening demo..." : "Launch demo"} <ArrowRight />
-            </button>
-            <button className="outline" onClick={() => go("citizen")}>
-              Citizen portal <ArrowUpRight />
-            </button>
-          </div>
           <div className="quickStart">
             <strong>
               Try a task <small>No login required</small>
@@ -354,7 +390,11 @@ const base =
     ? ""
     : process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000") +
   "/api/v1";
-type Case = Pin & {
+export type Case = Pin & {
+  asset?: string;
+  checks?: Watch[];
+  supporters?: number;
+  separate?: boolean;
   quality?: string;
   channel?: string;
   deadline?: number;
@@ -370,7 +410,7 @@ type Case = Pin & {
   vehicle: number;
 };
 type Person = { id: string; role: string; scope?: string };
-type Data = {
+export type Data = {
   asOf: number;
   user: Person;
   cases: Case[];
@@ -509,6 +549,21 @@ export default function Page() {
     [worker, U] = useState(""),
     [vehicle, V] = useState(1),
     [priority, Y] = useState("Normal");
+  const [hi, setHi] = useState(false),
+    [directory, setDirectory] = useState<Civic>(),
+    [target, setTarget] = useState(""),
+    [linked, link] = useState<Asset>(),
+    [qr, setQR] = useState(""),
+    [banner, setBanner] = useState("");
+  useEffect(() => {
+    queueMicrotask(() => {
+      const code = new URLSearchParams(location.search).get("asset") || "";
+      if (/^(DEMO|KN)-[A-F0-9]{3,16}$/.test(code)) setQR(code);
+      try {
+        setHi(localStorage.getItem("nagar-lang") === "hi");
+      } catch {}
+    });
+  }, []);
   const token = useRef("");
   const sessionAuth = useRef<
     import("@supabase/supabase-js").SupabaseClient["auth"] | null
@@ -566,10 +621,19 @@ export default function Page() {
     }
   }
   const asOf = data?.asOf ?? 0;
-  async function refresh() {
+  async function refresh(expectedRole?: string) {
     const session = sessionAuth.current,
       current = token.current;
     const next = await api<Data>("/complaints");
+    if (expectedRole && next.user.role !== expectedRole) {
+      token.current = "";
+      sessionAuth.current = null;
+      if (session) void session.signOut({ scope: "local" }).catch(() => {});
+      throw Error(
+        "Account role does not match this portal. Choose the correct role.",
+      );
+    }
+    const directoryData = await api<Civic>("/civic").catch(() => undefined);
     if (
       session === sessionAuth.current &&
       token.current &&
@@ -587,6 +651,7 @@ export default function Page() {
             .register("/worker-sw.js")
             .catch(() => {});
       }
+      setDirectory(directoryData);
       D(next);
       M(undefined);
     }
@@ -608,6 +673,9 @@ export default function Page() {
     E("");
   }
   function select(s: string) {
+    setBanner("");
+    link(undefined);
+    setTarget("");
     draw(undefined);
     start(undefined);
     U("");
@@ -656,7 +724,11 @@ export default function Page() {
       P("");
       Q({});
       select("");
-      T(target);
+      if (qr && r === "citizen" && target === "Cases") {
+        setTarget(qr);
+        T("Assets");
+        setQR("");
+      } else T(r === "citizen" && target === "Cases" ? "Home" : target);
       window.scrollTo(0, 0);
       setForecast(undefined);
       if (r !== "worker") {
@@ -684,6 +756,7 @@ export default function Page() {
     setForecast(undefined);
     X([80.32, 26.48]);
     token.current = "";
+    setDirectory(undefined);
     D(undefined);
     P("");
     select("");
@@ -767,13 +840,18 @@ export default function Page() {
     URL.revokeObjectURL(a.href);
   }
   return (
-    <main className={light ? "light" : ""}>
+    <main lang={hi ? "hi" : "en"} className={light ? "light" : ""}>
       <header>
         <button
           className="brand"
           onClick={() => {
-            if (!data) window.scrollTo(0, 0);
-            else select("");
+            if (!data) {
+              P("");
+              window.scrollTo(0, 0);
+            } else {
+              select("");
+              if (role === "citizen") T("Home");
+            }
           }}
         >
           <img alt="" src="/mark.svg" />
@@ -781,7 +859,6 @@ export default function Page() {
         </button>
         {!data && (
           <div className="overviewLinks">
-            <button onClick={() => portalFor("officer")}>Command center</button>
             <a href="#workflow">How it works</a>
             <a href="#sources">Map data</a>
           </div>
@@ -790,6 +867,17 @@ export default function Page() {
           <span className="city">
             <MapPin size={16} /> Kanpur, UP
           </span>
+          <button
+            className="language"
+            onClick={() => {
+              setHi(!hi);
+              try {
+                localStorage.setItem("nagar-lang", !hi ? "hi" : "en");
+              } catch {}
+            }}
+          >
+            {hi ? "English" : "हिन्दी"}
+          </button>
           <button aria-label="Toggle theme" onClick={() => theme(!light)}>
             {light ? <Moon /> : <Sun />}
           </button>
@@ -802,11 +890,7 @@ export default function Page() {
                 <LogOut />
               </button>
             </>
-          ) : (
-            <button className="outline" onClick={() => portalFor("worker")}>
-              Staff sign in <ArrowUpRight />
-            </button>
-          )}
+          ) : null}
         </div>
       </header>
       {staff && (
@@ -859,6 +943,7 @@ export default function Page() {
       {!data ? (
         <>
           <Landing
+            hi={hi}
             go={portalFor}
             busy={busy}
             demo={(r = "citizen", target) => demoRole(r, target)}
@@ -894,9 +979,15 @@ export default function Page() {
                         },
                       ).auth;
                       const res = register
-                        ? await auth.signUp({ email: name, password })
+                        ? await auth.signUp({
+                            email: name.trim(),
+                            password,
+                            options: {
+                              emailRedirectTo: window.location.origin + "/",
+                            },
+                          })
                         : await auth.signInWithPassword({
-                            email: name,
+                            email: name.trim(),
                             password,
                           });
                       if (res.error) throw res.error;
@@ -905,8 +996,13 @@ export default function Page() {
                       sessionAuth.current = auth;
                       token.current = res.data.session.access_token;
                     }
-                    await refresh();
+                    await refresh(register ? "citizen" : portal);
                     select("");
+                    if (qr) {
+                      setTarget(qr);
+                      T("Assets");
+                      setQR("");
+                    } else if (portal === "citizen" || register) T("Home");
                   });
                 }}
               >
@@ -920,7 +1016,21 @@ export default function Page() {
                     ×
                   </button>
                 </div>
-                <h2>{register ? "Citizen registration" : "Sign in"}</h2>
+                <h2>
+                  {register
+                    ? hi
+                      ? "नागरिक पंजीकरण"
+                      : "Citizen registration"
+                    : hi
+                      ? "साइन इन"
+                      : "Sign in"}
+                </h2>
+                <small>
+                  {portal} ·{" "}
+                  {hi
+                    ? "खाते के अनुसार प्रवेश"
+                    : "Access is checked against your account."}
+                </small>
                 {health?.demo &&
                   !judge &&
                   health.supabase &&
@@ -973,7 +1083,7 @@ export default function Page() {
                   </>
                 )}
                 <label>
-                  {local ? "Username" : "Email"}
+                  {local ? "Username" : hi ? "ईमेल" : "Email"}
                   <input
                     type={local ? "text" : "email"}
                     required
@@ -982,7 +1092,7 @@ export default function Page() {
                   />
                 </label>
                 <label>
-                  Password
+                  {hi ? "पासवर्ड" : "Password"}
                   <input
                     required
                     minLength={8}
@@ -992,9 +1102,18 @@ export default function Page() {
                   />
                 </label>
                 <button className="primary" disabled={busy || !health}>
-                  {register ? "Register" : "Continue"} <ArrowRight />
+                  {register
+                    ? hi
+                      ? "पंजीकरण"
+                      : "Register"
+                    : busy
+                      ? "…"
+                      : hi
+                        ? "आगे बढ़ें"
+                        : "Continue"}{" "}
+                  <ArrowRight />
                 </button>
-                {!judge && (
+                {!judge && portal === "citizen" && (
                   <button
                     type="button"
                     onClick={() => {
@@ -1057,16 +1176,31 @@ export default function Page() {
               )}
             </div>
           )}
-          <nav aria-label="Workspace" className="row">
+          <nav inert={busy} aria-label="Workspace" className="row">
             <button aria-label="Toggle panel" onClick={() => H(!side)}>
               <PanelLeft />
             </button>
             <ToolGuide
+              key={data.user.id}
+              api={api}
+              data={data}
+              directory={directory}
+              hi={hi}
               role={data.user.role}
               local={!!local}
               tab={tab}
-              go={(t) => {
+              go={(t, value) => {
+                if (
+                  t === "Cases" &&
+                  value &&
+                  data.cases.some((c) => c.id === value)
+                ) {
+                  select(value);
+                  return;
+                }
                 select("");
+                Q(t === "Cases" && value ? { ward: value } : {});
+                setTarget(value || "");
                 T(t);
               }}
             />
@@ -1090,7 +1224,32 @@ export default function Page() {
               · {role} {busy ? "· Working…" : ""}
             </small>
           </nav>
+          {banner && (
+            <div className="taskHint" role="status">
+              {banner}
+            </div>
+          )}
+          {tab !== "Home" && (
+            <button
+              className="backLink"
+              onClick={() => {
+                select("");
+                Q({});
+                if (role === "citizen" && !id) T("Home");
+              }}
+            >
+              ←{" "}
+              {id
+                ? "All cases"
+                : role === "citizen"
+                  ? hi
+                    ? "मुख्य पृष्ठ"
+                    : "Home"
+                  : "Overview"}
+            </button>
+          )}
           {![
+            "Home",
             "Command Center",
             "Drone Intelligence",
             "Citizen Grievances",
@@ -1109,16 +1268,28 @@ export default function Page() {
               </span>
             </div>
           )}
-          {[
-            "Alert Center",
-            "Drone Intelligence",
-            "Citizen Grievances",
-            "Command Center",
-            "Smart Transit",
-            "Phone Services",
-          ].includes(tab) ? (
+          {tab === "Home" && role === "citizen" ? (
+            <CitizenHome
+              hi={hi}
+              local={!!local}
+              data={data}
+              go={(t) => {
+                select("");
+                Q({});
+                T(t === "Phone Services" && !local ? "Phone help" : t);
+              }}
+            />
+          ) : [
+              "Alert Center",
+              "Drone Intelligence",
+              "Citizen Grievances",
+              "Command Center",
+              "Smart Transit",
+              "Phone Services",
+            ].includes(tab) ? (
             <Operations
-              key={tab + role}
+              key={tab + role + target}
+              focus={target}
               api={api}
               role={data.user.role}
               demo={!!local}
@@ -1178,7 +1349,61 @@ export default function Page() {
                 plan={["Simulate", "Route"].includes(tab) ? plan : undefined}
               />
               {side && (
-                <aside className="stack" key={tab + id}>
+                <aside className="stack" key={tab + id + target}>
+                  {tab === "Assets" && (
+                    <Assets
+                      hi={hi}
+                      api={api}
+                      role={data.user.role}
+                      directory={directory}
+                      selected={target}
+                      refresh={refresh}
+                      report={(a) => {
+                        select("");
+                        link(a);
+                        X([a.x, a.y]);
+                        T("Report");
+                      }}
+                    />
+                  )}
+                  {tab === "Phone help" && (
+                    <div className="stack">
+                      <h2>Phone reporting</h2>
+                      <p>
+                        Use the local government number if your city has enabled
+                        the service. No verified number has been published here.
+                      </p>
+                      <button className="primary" onClick={() => T("Report")}>
+                        Report online
+                      </button>
+                    </div>
+                  )}
+                  {tab === "Civic alerts" && (
+                    <CitizenStart
+                      focus={target}
+                      directory={directory}
+                      hi={hi}
+                    />
+                  )}
+                  {tab === "Rain checks" && staff && (
+                    <RainQueue
+                      data={data}
+                      open={select}
+                      local={!!local}
+                      api={api}
+                      refresh={refresh}
+                    />
+                  )}
+                  {tab === "Rescue" && staff && (
+                    <Rescue api={api} open={select} />
+                  )}
+                  {tab === "Performance" && staff && (
+                    <Performance
+                      data={data}
+                      open={select}
+                      directory={directory}
+                    />
+                  )}
                   {staff && tab === "Field GPS" && (
                     <Fleet
                       api={api}
@@ -1225,10 +1450,16 @@ export default function Page() {
                   )}
                   {tab === "Report" && role === "citizen" && (
                     <Report
+                      refresh={refresh}
+                      hi={hi}
+                      asset={linked}
                       api={api}
                       done={async (id) => {
                         await refresh();
                         select(id);
+                        setBanner(
+                          (hi ? "शिकायत दर्ज हुई · " : "Report received · ") + id,
+                        );
                       }}
                       pos={pos}
                       pin={X}
@@ -1249,6 +1480,15 @@ export default function Page() {
                           {c.worker && " · " + c.worker + " / V" + c.vehicle}
                         </small>
                         <p>{c.description}</p>
+                        <CaseWatch
+                          key={c.id + (c.checks?.[0]?.state || "")}
+                          c={c}
+                          role={data.user.role}
+                          scoped={!!data.user.scope}
+                          api={api}
+                          local={!!local}
+                          refresh={refresh}
+                        />
                         {c.channel && (
                           <small>
                             {c.channel} · {c.quality}{" "}
@@ -1548,8 +1788,28 @@ export default function Page() {
                             </div>
                           ))}
                         </div>
+                        {staff && (
+                          <div className="row">
+                            {["Rescue", "Rain checks", "Performance"].map(
+                              (t) => (
+                                <button
+                                  key={t}
+                                  className="outline"
+                                  onClick={() => {
+                                    select("");
+                                    T(t);
+                                  }}
+                                >
+                                  {t}
+                                </button>
+                              ),
+                            )}
+                          </div>
+                        )}
                         <input
-                          placeholder="Find ward, text or ID"
+                          placeholder={
+                            hi ? "वार्ड या शिकायत नंबर" : "Find ward, text or ID"
+                          }
                           value={filters.search || ""}
                           onChange={(e) =>
                             Q({ ...filters, search: e.target.value })
@@ -1609,7 +1869,13 @@ export default function Page() {
                                 {x.ward} · {x.id} · {stamp(x.created)}
                               </small>
                             </span>
-                            <b>{x.status}</b>
+                            <b>
+                              {["Due", "Review"].includes(
+                                x.checks?.[0]?.state || "",
+                              )
+                                ? "Rain · " + x.checks?.[0]?.state
+                                : x.status}
+                            </b>
                           </button>
                         ))}
                       </>
@@ -1788,12 +2054,31 @@ export default function Page() {
                             : "No verified collection schedule supplied."}
                         </small>
                       )}
-                      {data.schedules.map((s) => (
-                        <div key={s.ward} className="between">
-                          {s.ward}
-                          <b>{s.slot}</b>
-                        </div>
-                      ))}
+                      {data.schedules
+                        .filter((s) => !target || s.ward === target)
+                        .map((s) => (
+                          <div key={s.ward} className="between">
+                            {s.ward}
+                            <b>{s.slot}</b>
+                            <small>
+                              {directory?.pickups.find((v) => v.ward === s.ward)
+                                ?.service_day || "No pickup recorded"}
+                            </small>
+                            {staff && (
+                              <button
+                                disabled={busy}
+                                onClick={() =>
+                                  act(async () => {
+                                    await api("/pickup", s);
+                                    await refresh();
+                                  })
+                                }
+                              >
+                                Record pickup
+                              </button>
+                            )}
+                          </div>
+                        ))}
                       <small>
                         Fleet ·{" "}
                         {data.vehicles.filter((v) => v.available).length}{" "}

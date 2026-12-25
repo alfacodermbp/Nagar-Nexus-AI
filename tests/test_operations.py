@@ -65,6 +65,24 @@ def test_connected_phone_inspection_to_resolution(users):
     send(w, url, {"status": "Completed", "image": pic()})
     send(o, url, {"status": "Citizen Verification"})
     assert phone(c, ["2", "2", ref, "420519"])["state"] == "resolve"
+    # Rain can trigger between the crew's sign-off and a resident's call.
+    token = main.trial.set(c["x-nagar-trial"])
+    try:
+        with main.db() as q:
+            q(
+                "insert into rain_checks(id,cid,cleaned,threshold_mm,state) values(?,?,?,20,'Due')",
+                "phone-watch",
+                cid,
+                main.now(),
+            )
+        assert (
+            "Rain inspection pending"
+            in phone(c, ["2", "2", ref, "420519", "1"])["prompt"]
+        )
+        with main.db() as q:
+            q("update rain_checks set state='Clear' where id='phone-watch'")
+    finally:
+        main.trial.reset(token)
     phone(c, ["2", "2", ref, "420519", "1"])
     assert "Resolved" in phone(c, ["2", "2", ref, "420519"])["prompt"]
     stats = send(o, "grievances/analytics")

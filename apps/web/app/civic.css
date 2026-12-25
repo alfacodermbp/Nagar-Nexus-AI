@@ -1,0 +1,186 @@
+.entry,
+.serviceHome {
+  width: min(1160px, 92%);
+  margin: auto;
+  padding: clamp(32px, 6vw, 96px) 0;
+}
+.entry {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+  align-items: center;
+}
+.entryIntro,
+.gateway {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.entry h1,
+.serviceHome h1 {
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  font-size: clamp(2.4rem, 4.2vw, 4rem);
+  line-height: 1.07;
+  margin: 0;
+}
+.entry h1 em,
+.entry a,
+.backLink,
+.serviceGrid svg,
+.gateway svg {
+  color: var(--mint, var(--accent));
+  font-style: normal;
+}
+.entryIntro p {
+  max-width: 42ch;
+  font-size: 1.17rem;
+  color: var(--muted);
+}
+.entryIntro .primary {
+  padding: 15px 24px;
+}
+.gateway {
+  width: 100%;
+  gap: 10px;
+}
+.gateway h2 {
+  font-size: 1.35rem;
+  font-weight: 650;
+}
+.gateway button,
+.serviceGrid button,
+.reportLine,
+.recentCase {
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 18px;
+  border-radius: 18px;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 16px;
+  white-space: normal;
+}
+.gateway button,
+.serviceGrid button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+.gateway small,
+.serviceGrid small {
+  display: block;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.gateway button:hover,
+.serviceGrid button:hover {
+  border-color: var(--mint, var(--accent));
+}
+.serviceHome h1 {
+  margin: 14px 0 30px;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+.serviceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.serviceGrid button {
+  min-height: 120px;
+}
+.serviceGrid button:first-child {
+  background: #075f59;
+  color: white;
+}
+.serviceGrid button:first-child :is(svg, small) {
+  color: #ddfffa;
+}
+.backLink,
+.language,
+summary {
+  min-height: 44px;
+  cursor: pointer;
+}
+.backLink {
+  margin-inline: 3%;
+}
+.assetCard svg {
+  border-radius: 10px;
+}
+.toolGroups button:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--mint, var(--accent));
+  outline-offset: 2px;
+}
+@media (max-width: 920px) {
+  .serviceGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .entry {
+    gap: 24px;
+  }
+  .gateway button {
+    gap: 10px;
+    padding: 14px;
+  }
+}
+@media (max-width: 720px) {
+  .entry,
+  .serviceGrid {
+    grid-template-columns: 1fr;
+  }
+  .entryIntro,
+  .gateway {
+    gap: 10px;
+  }
+  .entryIntro p {
+    font-size: 1rem;
+  }
+  .serviceGrid button {
+    min-height: 78px;
+    padding: 14px;
+  }
+  .serviceGrid {
+    gap: 9px;
+  }
+  header {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  header .row {
+    gap: 4px;
+  }
+  .entryIntro a {
+    display: none;
+  }
+  .entry h1 {
+    font-size: 2.22rem;
+  }
+  .gateway small {
+    font-size: 0.95rem;
+  }
+}
+@media print {
+  body:has(.assetCard) * {
+    visibility: hidden;
+  }
+  .assetCard,
+  .assetCard * {
+    visibility: visible !important;
+    color: black;
+  }
+  .assetCard {
+    position: fixed;
+    inset: 0;
+    background: white;
+  }
+  .assetCard button {
+    display: none;
+  }
+}

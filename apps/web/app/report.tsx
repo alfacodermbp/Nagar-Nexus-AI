@@ -10,6 +10,9 @@ type Speech = {
   onresult: (e: { results: { transcript: string }[][] }) => void;
 };
 type Props = {
+  hi?: boolean;
+  asset?: import("./civic").Asset;
+  refresh: () => Promise<void>;
   api: <T>(url: string, body: unknown) => Promise<T>;
   done: (id: string) => Promise<void>;
   pos: number[];
@@ -28,7 +31,7 @@ async function read(f: File) {
   });
 }
 // Budget the base64 JSON for all four photos below the function request limit.
-async function preparePhoto(file: File) {
+export async function preparePhoto(file: File) {
   const source = await read(file);
   if (source.length < 980000) return source;
   const bitmap = await createImageBitmap(file);
@@ -56,9 +59,21 @@ export default function Report({
   pin,
   categories,
   demo,
+  hi = false,
+  asset,
+  refresh,
 }: Props) {
+  type Match = { id: string; ward: string; status: string };
+  const [share, setShare] = useState(false),
+    [search, results] = useState<{ key: string; rows: Match[] }>();
   const [text, edit] = useState(""),
-    [category, choose] = useState(categories[0]),
+    [category, choose] = useState(
+      asset?.kind === "Drain"
+        ? "Blocked drain"
+        : asset?.kind === "Collection"
+          ? "Missed collection"
+          : categories[0],
+    ),
     [consent, allow] = useState(false),
     [auto, toggle] = useState(false),
     [confirmed, confirm] = useState(""),
@@ -95,6 +110,8 @@ export default function Report({
       wait("");
     }
   }
+  const key = category + pos.join();
+  const hits = search?.key === key ? search.rows : undefined;
   const voice = useRef(false);
   async function submit(description: string, kind: string) {
     if (!valid || (!demo && !locationOK))
@@ -109,6 +126,8 @@ export default function Report({
       x: pos[0],
       y: pos[1],
       category: kind,
+      share,
+      asset: asset?.id || "",
       description: description.trim(),
       images,
       consent,
@@ -257,7 +276,7 @@ export default function Report({
           )}
         </section>
         <label>
-          Category
+          {hi ? "श्रेणी" : "Category"}
           <select value={category} onChange={(e) => choose(e.target.value)}>
             {categories.map((x) => (
               <option key={x}>{x}</option>
@@ -265,14 +284,14 @@ export default function Report({
           </select>
         </label>
         <label>
-          Description
+          {hi ? "विवरण" : "Description"}
           <textarea
             required
             minLength={4}
             maxLength={1000}
             value={text}
             onChange={(e) => edit(e.target.value)}
-            placeholder="What needs attention?"
+            placeholder={hi ? "समस्या क्या है?" : "What needs attention?"}
           />
         </label>
         <label>
@@ -373,11 +392,71 @@ export default function Report({
                 toggle(false);
               }}
             />
-            I confirm the pin marks this issue
+            {hi ? "मैंने स्थान की पुष्टि की है" : "I confirm the pin marks this issue"}
           </label>
         )}
+        {asset && (
+          <b>
+            {asset.label} · {asset.id}
+          </b>
+        )}
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={share}
+            onChange={(e) => setShare(e.target.checked)}
+          />
+          {hi
+            ? "आसपास के लोगों को प्रकार, वार्ड, नंबर और स्थिति दिखाएँ"
+            : "Let neighbours find this report by category, ward, ID and status"}
+        </label>
+        <button
+          type="button"
+          className="outline"
+          disabled={!valid}
+          onClick={() =>
+            run("Searching…", async () =>
+              results({
+                key,
+                rows: await api<Match[]>("/nearby", {
+                  category,
+                  x: pos[0],
+                  y: pos[1],
+                }),
+              }),
+            )
+          }
+        >
+          {hi ? "आसपास की शिकायत खोजें" : "Check nearby reports"}
+        </button>
+        {hits?.length === 0 && (
+          <small>No shared matches within 180 m this week.</small>
+        )}
+        {hits?.map((h) => (
+          <button
+            type="button"
+            className="outline"
+            key={h.id}
+            onClick={() =>
+              run("Saving…", async () => {
+                await api(
+                  "/community/" + h.id,
+                  images.length ? { image: images[0], consent: true } : {},
+                );
+                results(undefined);
+                say("Following " + h.id + ". Check Civic alerts for updates.");
+                await refresh();
+              })
+            }
+          >
+            {h.id} · {h.ward} · {h.status} ·{" "}
+            {images.length
+              ? "Follow and send first photo to staff"
+              : "Follow instead of submitting"}
+          </button>
+        ))}
         <button className="primary" disabled={!valid || (!demo && !locationOK)}>
-          Submit report <ArrowRight />
+          {hi ? "शिकायत भेजें" : "Submit report"} <ArrowRight />
         </button>
       </fieldset>
       {stage === "Listening…" && (

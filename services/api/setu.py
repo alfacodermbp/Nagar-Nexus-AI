@@ -291,11 +291,19 @@ def call(m, q, sid, owner, step, key, mode="Simulated"):
     elif state == "resolve" and key in ("1", "2"):
         c = q("select * from complaints where id=?", d["cid"])[0]
         require(c["status"] == "Citizen Verification", "Status changed", 409)
-        target = "Resolved" if key == "1" else "Disputed"
-        q("update complaints set status=? where id=?", target, c["id"])
-        m.history(q, c["id"], target, c["owner"], "PIN verified by phone")
+        if key == "1" and q(
+            "select id from rain_checks where cid=? and state in ('Due','Review')",
+            c["id"],
+        ):
+            target = None
+            msg = tr("Rain inspection pending.", "बारिश के बाद जाँच बाकी है।")
+        else:
+            target = "Resolved" if key == "1" else "Disputed"
         dest = "end"
-        msg = tr("Response received.", "उत्तर दर्ज हुआ।")
+        if target:
+            q("update complaints set status=? where id=?", target, c["id"])
+            m.history(q, c["id"], target, c["owner"], "PIN verified by phone")
+            msg = tr("Response received.", "उत्तर दर्ज हुआ।")
     else:
         d["errors"] += 1
         dest = state if d["errors"] < 3 else "end"

@@ -25,3 +25,13 @@ create table if not exists sky_samples(session text, at bigint, latency double p
 create table if not exists sky_findings(id text primary key, session text, at bigint, ward text, cid text, alert text, evidence text, detail text, reviewer text, state text);
 create index if not exists sky_recent on sky_findings(ward,at);
 create table if not exists sky_clock(id integer primary key,state text,tick bigint,idx integer);
+create table if not exists civic_assets(id text primary key, label text not null, kind text not null, x double precision not null, y double precision not null, ward text not null, source text not null, verified_at bigint not null);
+create table if not exists asset_cases(cid text primary key references complaints(id), asset text not null references civic_assets(id));
+create table if not exists rain_checks(id text primary key,cid text not null references complaints(id),asset text references civic_assets(id),cleaned bigint not null,threshold_mm double precision not null,state text not null,triggered bigint,rain_mm double precision,origin text,proof text,reviewed bigint,reviewer text,note text,cleanup_hash text, unique(cid,cleaned));
+create index if not exists rain_by_state on rain_checks(state,cleaned);
+create table if not exists civic_support(cid text references complaints(id),actor text references profiles(id),at bigint,proof text,primary key(cid,actor));
+create table if not exists separate_reports(cid text primary key references complaints(id),actor text not null,note text not null,at bigint not null);
+create table if not exists rain_readings(at bigint primary key, mm double precision not null,source text not null,received bigint not null);
+create table if not exists pickup_log(id text primary key,ward text not null,slot text not null,actor text not null,at bigint not null,service_day text not null,unique(ward,slot,service_day));
+create table if not exists shared_cases(cid text primary key references complaints(id));
+create table if not exists proof_hashes(cid text references complaints(id),hash text,primary key(cid,hash));

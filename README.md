@@ -14,6 +14,17 @@ Hack Uttar Pradesh · PS 04 · Sanitation and road access
 
 A missed pickup can leave waste in a drain. During heavy rain, a blocked drain can interrupt access to a hospital. Nagar Nexus connects the report, the crew assignment and the cleanup evidence so a city team can compare the consequences of acting now or waiting.
 
+## Preview walkthrough
+
+Choose **Launch demo** to try four isolated roles. Use sample images only. The Hindi toggle covers portal selection and core citizen actions. Advanced tools use English.
+
+1. **Citizen** → **Scan infrastructure QR** → enter `DEMO-001`. Review the drain history, download its QR or report an issue. Use **Check nearby reports** before submitting. Sharing is optional.
+2. **Officer** → **Rescue**. Compare no action, the oldest feasible drain and a recommended single visit. Review the case and assign a worker. A suspected duplicate needs a reason before separate dispatch.
+3. **Worker** → open the assignment and submit cleanup proof. **Officer** → **Rain checks** → simulate 35 mm. Return as the worker with a different inspection photo. The officer can request another photo, confirm clearance or reopen at high priority. Citizens confirm resolution.
+4. **Administrator** → **Performance** for ward comparisons, recurring failures, audit history and recorded pickups. Service categories stand in for departments until an official roster is supplied.
+
+**All tools** searches permitted cases, services, schedules, assets, notices and transit. Use arrow keys and Enter. The rescue model estimates access on a simulation grid. Its risk reduction is the share of 84 grid links restored. It does not predict flood depth.
+
 ## PS 04 coverage
 
 [Open the public transit simulation](https://nagar-nexus-ai.vercel.app/#city-preview) · [Judge walkthrough](docs/DEMO_SCRIPT.md) · [API and architecture](docs/PS04.md) · [Benchmarks](docs/BENCHMARKS.md)
