@@ -726,6 +726,8 @@ export default function Page() {
       }
       hosted(false);
       guide(true);
+      N("");
+      W("");
       P("");
       Q({});
       select("");
@@ -940,7 +942,7 @@ export default function Page() {
           </div>
         </div>
       )}
-      {error && (
+      {error && (!portal || data) && (
         <button role="alert" className="error" onClick={() => E("")}>
           {error} ×
         </button>
@@ -959,6 +961,7 @@ export default function Page() {
                 className="panel login stack"
                 onSubmit={(e) => {
                   e.preventDefault();
+                  if (busy || !health) return;
                   act(async () => {
                     sessionAuth.current = null;
                     token.current = "";
@@ -1012,15 +1015,51 @@ export default function Page() {
                 }}
               >
                 <div className="between">
-                  <b>{local ? "SEED · Local demo" : "Supabase"}</b>
+                  <b>
+                    {
+                      (
+                        {
+                          citizen: hi ? "नागरिक" : "Citizen",
+                          officer: hi ? "नगर अधिकारी" : "Municipal Officer",
+                          worker: hi ? "क्षेत्र कर्मचारी" : "Field Worker",
+                          admin: hi ? "प्रशासक" : "Government Administrator",
+                        } as Record<string, string>
+                      )[portal]
+                    }
+                  </b>
                   <button
                     type="button"
                     aria-label="Close"
-                    onClick={() => P("")}
+                    disabled={busy}
+                    onClick={() => {
+                      P("");
+                      E("");
+                      N("");
+                      W("");
+                    }}
                   >
                     ×
                   </button>
                 </div>
+                {!register && (
+                  <div className="demoEntry">
+                    <button
+                      type="button"
+                      className="primary"
+                      disabled={busy}
+                      onClick={() => demoRole(portal)}
+                    >
+                      {hi ? "बिना लॉगिन डेमो देखें" : "Try demo without signing in"}{" "}
+                      <ArrowRight />
+                    </button>
+                    <small>
+                      {hi
+                        ? "केवल नमूना डेटा · 90 मिनट"
+                        : "Sample data only · 90 minutes"}
+                    </small>
+                  </div>
+                )}
+                {error && <output role="alert">{error}</output>}
                 <h2>
                   {register
                     ? hi
@@ -1030,12 +1069,6 @@ export default function Page() {
                       ? "साइन इन"
                       : "Sign in"}
                 </h2>
-                <small>
-                  {portal} ·{" "}
-                  {hi
-                    ? "खाते के अनुसार प्रवेश"
-                    : "Access is checked against your account."}
-                </small>
                 {health?.demo &&
                   !judge &&
                   health.supabase &&
@@ -1106,7 +1139,10 @@ export default function Page() {
                     onChange={(e) => W(e.target.value)}
                   />
                 </label>
-                <button className="primary" disabled={busy || !health}>
+                <button
+                  className={register ? "primary" : "outline"}
+                  disabled={busy || !health}
+                >
                   {register
                     ? hi
                       ? "पंजीकरण"

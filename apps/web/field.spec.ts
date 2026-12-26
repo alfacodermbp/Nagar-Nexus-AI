@@ -1,4 +1,40 @@
 import { test, expect } from "@playwright/test";
+test("Portal demos skip authentication and open the selected role", async ({
+  page,
+}) => {
+  const auth: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/auth/")) auth.push(r.method());
+  });
+  await page.route("http://127.0.0.1:8000/**", async (r) =>
+    r.fulfill({
+      response: await r.fetch({
+        url: r.request().url().replace(":8000", ":8021"),
+      }),
+    }),
+  );
+  await page.goto("/");
+  for (const [i, role] of [
+    "Citizen",
+    "Officer",
+    "Worker",
+    "Administrator",
+  ].entries()) {
+    await page.locator(".gateway button").nth(i).click();
+    await page.locator(".login input[type=password]").fill("");
+    await page
+      .getByRole("button", { name: "Try demo without signing in" })
+      .click();
+    await expect(page.locator('.roleTabs [aria-pressed="true"]')).toHaveText(
+      role,
+      { timeout: 15000 },
+    );
+    const end = page.waitForResponse((r) => r.url().endsWith("/guide/end"));
+    await page.getByText("End guide", { exact: true }).click();
+    expect((await end).ok()).toBeTruthy();
+  }
+  expect(auth).toEqual([]);
+});
 test("Street fleet, sensor alert and storm review", async ({ page }) => {
   await page.route("http://127.0.0.1:8000/**", async (route) =>
     route.fulfill({
@@ -66,21 +102,17 @@ test("Receiver replay works offline after initial visit", async ({
     battery: 50,
     altitude: 40,
   };
-  await page
-    .locator("#file")
-    .setInputFiles({
-      name: "sample.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify([frame, { ...frame, at: 2 }])),
-    });
+  await page.locator("#file").setInputFiles({
+    name: "sample.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify([frame, { ...frame, at: 2 }])),
+  });
   await expect(page.locator("#count")).toHaveText("2");
   await page.getByText("Clear", { exact: true }).click();
-  await page
-    .locator("#file")
-    .setInputFiles({
-      name: "bad.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify([frame, frame])),
-    });
+  await page.locator("#file").setInputFiles({
+    name: "bad.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify([frame, frame])),
+  });
   await expect(page.locator("#count")).toHaveText("0");
 });

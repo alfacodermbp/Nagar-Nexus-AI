@@ -173,3 +173,23 @@ main .serviceGrid button:hover,
     --glass: var(--panel);
   }
 }
+.login .demoEntry {
+  display: grid;
+  gap: 8px;
+  text-align: center;
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 16px;
+}
+.login .demoEntry button {
+  min-height: 50px;
+  justify-content: center;
+  white-space: normal;
+}
+.login output[role="alert"] {
+  color: var(--accent);
+}
+.veil .login {
+  margin-block: 14px;
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+}
