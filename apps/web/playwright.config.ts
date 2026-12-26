@@ -17,6 +17,7 @@ export default defineConfig({
       env: {
         ALLOWED_ORIGINS: "http://127.0.0.1:3021",
         APP_ENV: "demo",
+        NAGAR_E2E: "1",
         GEMINI_API_KEY: "",
         NAGAR_DB: "e2e-" + Date.now() + ".db",
       },

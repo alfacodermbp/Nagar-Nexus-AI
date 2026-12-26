@@ -345,8 +345,25 @@ def board(q, t=None):
             a["headway"] = round((b["metres"] - a["metres"]) / max(1, a["speed"]))
     for stop in stops.values():
         stop["times"].sort(key=lambda entry: entry[1])
+    # Use complete trips, not a merged line. Only the synthetic fleet repeats.
+    running = {v["trip"]: v for v in vehicles if not v["stale"]}
+    journeys = []
+    for r in feed.trips:
+        vehicle = running.get(r.id, {})
+        trip_times = [
+            (p[0], p[4] + vehicle.get("delay", 0))
+            for p in r.stops
+            if p[0] not in vehicle.get("skipped", [])
+        ]
+        journeys.append(dict(route=r.route, stops=trip_times))
+        if not stored:
+            period = (len(r.stops) - 1) * 180
+            journeys.append(
+                dict(route=r.route, stops=[(k, at + period) for k, at in trip_times])
+            )
     return dict(
         routes=routes,
+        journeys=journeys,
         vehicles=vehicles,
         stops=list(stops.values()),
         notices=feed.notices,

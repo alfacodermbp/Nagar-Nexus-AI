@@ -14,7 +14,19 @@ Hack Uttar Pradesh · PS 04 · Sanitation and road access
 
 A missed pickup can leave waste in a drain. During heavy rain, a blocked drain can interrupt access to a hospital. Nagar Nexus connects the report, the crew assignment and the cleanup evidence so a city team can compare the consequences of acting now or waiting.
 
-## Preview walkthrough
+## Field operations
+
+[Officer dashboard](docs/field-storm.png) · [Device setup](docs/API_SETUP.md#field-devices)
+
+Choose **Launch demo → Officer**. Try the three actions above the case filters.
+
+* **Storm desk** → Assess risk. Open a drain to see the score. Follow the recommended case into inspection, review the affected bus routes and assign a crew. Follow up under Rain checks. Reports within 350 m, previous failures and rainfall drive this screening score. The road recovery comparison uses the scenario grid.
+* **Smart bins** → simulate 92%. Open the new report, review, verify and assign it. As Worker, complete it with a sample photo. As Officer, simulate 15% after completion. Reopen the case card and select Verify empty bin. An officer must confirm the new low reading before closure.
+* **Street routes** → select verified jobs, set a depot and plan. Each truck returns to the depot via directed OpenStreetMap roads. The first 12 eligible jobs are considered by priority unless selected manually. Capacity is measured in stops. Inspect off-road snap gaps, unserved jobs and the comparison against separate round trips. Select a stop to manually assign the suggested truck. Replan when availability changes.
+
+These are decision aids. The road snapshot lacks live closures, turn restrictions and truck clearance. Check before dispatch. Emissions estimates use editable example inputs. Fill time is a linear projection of recent sensor readings. Neither is a measured saving.
+
+## Role walkthrough
 
 Choose **Launch demo** to try four isolated roles. Use sample images only. The Hindi toggle covers portal selection and core citizen actions. Advanced tools use English.
 

@@ -55,3 +55,17 @@ Apply `009_civic_followup.sql` and `010_support_privacy.sql` in order after 008.
 Under `/api/v1`, authenticated clients use GET `/civic` and POST `/nearby`, `/community/{cid}`, `/assets`, `/pickup`, `/distinct/{cid}`, `/rescue`, `/rain/process`, `/rain/{id}/proof` and `/rain/{id}/review`. Access depends on role, ward and assignment.
 
 Schedule `python scripts/process_rain.py` hourly in an environment with the production API dependencies, APP_ENV=production and server variables. No new provider key is needed. Check its exit code and retry failures. Unscoped officers can run the processor manually from Rain checks. The processor replays up to seven days of completed Open-Meteo hours at one Kanpur reference point. These are modeled estimates, not gauge measurements. Set RAIN_TRIGGER_MM before cleanup to change the 20 mm rolling 24-hour threshold. Monitor outages longer than seven days manually. No external scheduler is configured by the repository.
+
+## Field devices
+
+Register each verified Collection asset as an administrator. In hosted API settings only, set BIN_DEVICE_KEYS to a JSON object mapping each asset ID to its own random key of 32 or more characters. Send HTTPS POST requests to `/api/v1/bins/reading` with the X-Bin-Key header. The JSON body contains asset, integer fill (0–100) and at (Unix seconds). Keep clocks synchronized. Reports older than five minutes, more than 15 seconds ahead or out of order are rejected. No live receiver runs in demo mode.
+
+A reading at 85% starts a case unless an active collection case exists. Sensor cases need a worker photo, an empty reading ≤25% after completion and officer approval within 15 minutes of that reading. ETA uses at least three unbroken rising readings spanning 15 minutes. The field UI supports manual refresh. Polling and transport from hardware require an operator bridge.
+
+Open Drone Intelligence → Inspection fleet → Offline Bluetooth receiver once online and bookmark `/receiver/index.html` after the offline indicator appears. Use a browser with Web Bluetooth over HTTPS or loopback. The passive bridge must advertise Nordic UART Service 6e400001-b5a3-f393-e0a9-e50e24dcca9e and notify on 6e400003-b5a3-f393-e0a9-e50e24dcca9e. Each newline-delimited JSON packet needs increasing integer at, longitude x, latitude y, altitude in metres, speed in m/s and battery percent. Sample packet for a bench test
+
+```json
+{"at":1,"x":80.32,"y":26.48,"altitude":20,"speed":4,"battery":86}
+```
+
+The receiver keeps up to 1,000 points in memory and can export or replay a JSON array. Tracks contain precise positions. No flight controls, network upload or Bluetooth Mesh forwarding are included. Existing MAVLink ingestion remains separate.

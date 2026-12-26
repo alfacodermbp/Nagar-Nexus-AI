@@ -128,6 +128,7 @@ def test_telemetry(users):
 def test_transit_and_alerts(users):
     c, o, w, a = users
     b = send(c, "transit/board")
+    assert any(j["stops"][0][1] >= b["at"] for j in b["journeys"])
     assert len(b["vehicles"]) == 4 and any(v["delay"] >= 300 for v in b["vehicles"])
     assert all(v["arrivals"] for v in b["vehicles"])
     assert any(v["headway"] for v in b["vehicles"])

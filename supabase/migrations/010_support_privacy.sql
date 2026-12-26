@@ -1,3 +1,4 @@
+begin;
 create or replace function nagar.evidence_allowed(path text, operation text)
 returns boolean language sql stable security definer set search_path='' as $$
  select
@@ -13,3 +14,4 @@ returns boolean language sql stable security definer set search_path='' as $$
     and t.uploader=auth.uid() and t.expires>now()
  ) and not exists(select 1 from nagar.complaint_media m where m.body=path))
 $$;
+commit;

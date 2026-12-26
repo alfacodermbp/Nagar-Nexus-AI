@@ -2,7 +2,7 @@
 import type { Api, Civic } from "./civic";
 import type { Data } from "./page";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, LayoutGrid, Search, X } from "lucide-react";
+import { ArrowUpRight, Search, X } from "lucide-react";
 
 export const guidance: Record<string, string> = {
   Home: "Choose a citizen service.",
@@ -12,6 +12,10 @@ export const guidance: Record<string, string> = {
   "Rain checks": "Verify drain cleanup after rainfall.",
   "Civic alerts": "Check notices and reports you follow.",
   "Phone help": "Check local call availability.",
+  "Street routes":
+    "Plan verified jobs on mapped streets. Open each stop to assign its truck.",
+  "Smart bins": "Track fill levels and verify collection after cleanup.",
+  "Storm desk": "Rank drains, check transit disruption and send a crew.",
   Cases:
     "Open a report on the map to check its status, evidence and next step.",
   Report:
@@ -54,9 +58,19 @@ export const guidance: Record<string, string> = {
 };
 const groups = [
   ["Overview", "Home", "Cases", "Command Center", "Copilot", "Updates"],
-  ["Sanitation", "Report", "Schedule", "Route", "FutureLab", "Field GPS"],
+  [
+    "Sanitation",
+    "Smart bins",
+    "Street routes",
+    "Report",
+    "Schedule",
+    "Route",
+    "FutureLab",
+    "Field GPS",
+  ],
   [
     "Infrastructure",
+    "Storm desk",
     "Assets",
     "Rescue",
     "Rain checks",
@@ -137,7 +151,14 @@ export function ToolGuide({
     ...primary,
     "Assets",
     ...(staff
-      ? ["Performance", "Rescue", "Rain checks"]
+      ? [
+          "Performance",
+          "Rescue",
+          "Rain checks",
+          "Storm desk",
+          "Smart bins",
+          "Street routes",
+        ]
       : role === "citizen"
         ? ["Civic alerts", ...(!local ? ["Phone help"] : [])]
         : []),
@@ -282,7 +303,7 @@ export function ToolGuide({
           dialog.current?.scrollTo(0, 0);
         }}
       >
-        <LayoutGrid />
+        <Search />
         {hi ? "खोजें" : "All tools"}
       </button>
       <dialog

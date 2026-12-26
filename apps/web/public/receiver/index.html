@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Nexus Sky · Field receiver</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 760px;
+      padding: 6vw 20px;
+      background:
+        radial-gradient(circle at 90% 10%, #194844, transparent 60%), #101e2e;
+      color: #f0fffc;
+      font: 17px/1.55 system-ui;
+      min-height: 100vh;
+    }
+    article,
+    section {
+      border: 1px solid #ffffff29;
+      border-radius: 24px;
+      background: #ffffff09;
+      padding: 20px;
+      box-shadow: 0 16px 45px #00102026;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 18px 0;
+    }
+    strong {
+      display: block;
+      font-size: 1.48rem;
+    }
+    small,
+    a {
+      color: #9defd7;
+    }
+    button,
+    label {
+      display: inline-block;
+      font: inherit;
+      color: inherit;
+      border: 1px solid #ffffff40;
+      background: #ffffff12;
+      border-radius: 16px;
+      padding: 12px 18px;
+      margin: 4px 0;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    #connect {
+      background: #ffbd96;
+      color: #16232c;
+    }
+    h1 {
+      line-height: 1.1;
+    }
+    output {
+      display: block;
+      margin: 14px 0;
+      color: #ffe1ca;
+    }
+    input {
+      width: 100%;
+    }
+    canvas {
+      width: 100%;
+      background: #051625;
+      border-radius: 16px;
+    }
+  </style>
+  <main>
+    <small>NAGAR NEXUS &nbsp; / &nbsp; SKY</small>
+    <h1>Field receiver</h1>
+    <article>
+      <small id="offline">Checking offline access…</small>
+      <p>
+        Receive telemetry from a paired BLE bridge. Read only. Nothing is
+        uploaded.
+      </p>
+      <button id="connect">Connect Bluetooth</button>
+      <button id="stop" disabled>Disconnect</button>
+      <output id="status" aria-live="polite">Waiting for a device</output>
+      <section>
+        <div>Altitude<strong id="alt">—</strong></div>
+        <div>Battery<strong id="battery">—</strong></div>
+        <div>Speed<strong id="speed">—</strong></div>
+        <div>Samples<strong id="count">0</strong></div>
+      </section>
+      <canvas
+        width="640"
+        height="180"
+        aria-label="Relative GPS trail, north up"
+      ></canvas>
+      <p id="fix">No GPS fix</p>
+      <button id="download" disabled>Save track</button>
+      <button id="clear">Clear</button>
+      <details>
+        <summary>Replay a saved track</summary>
+        <input type="file" id="file" accept=".json,application/json" />
+      </details>
+      <small
+        >Keep the last 1,000 samples in this tab. Export before leaving. Tracks
+        include location.</small
+      >
+    </article>
+  </main>
+  <script src="./read.js"></script>
+</html>

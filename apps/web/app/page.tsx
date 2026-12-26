@@ -1,4 +1,5 @@
 "use client";
+import Dispatch from "./dispatch";
 import { ToolGuide, guidance } from "./tool-guide";
 import {
   Gateway,
@@ -512,6 +513,9 @@ export default function Page() {
     }
     await refresh();
   }
+  const [overlay, paint] = useState<{ line: Point[]; pin?: Point }>({
+    line: [],
+  });
   const [road, draw] = useState<Road>(),
     [origin, start] = useState<Point>(),
     [positions, showPositions] = useState<Position[]>([]);
@@ -673,6 +677,7 @@ export default function Page() {
     E("");
   }
   function select(s: string) {
+    paint({ line: [] });
     setBanner("");
     link(undefined);
     setTarget("");
@@ -1250,6 +1255,9 @@ export default function Page() {
           )}
           {![
             "Home",
+            "Street routes",
+            "Smart bins",
+            "Storm desk",
             "Command Center",
             "Drone Intelligence",
             "Citizen Grievances",
@@ -1327,14 +1335,20 @@ export default function Page() {
           ) : (
             <section className="workspace">
               <Twin
-                road={tab === "Cases" && c ? road?.line : undefined}
+                road={
+                  tab === "Street routes"
+                    ? overlay.line
+                    : tab === "Cases" && c
+                      ? road?.line
+                      : undefined
+                }
                 positions={tab === "Field GPS" ? positions : []}
                 pins={["Report", "Field GPS"].includes(tab) ? [] : active}
                 open={select}
                 marker={
                   tab === "Report"
                     ? pos
-                    : origin || (c ? [c.x, c.y] : undefined)
+                    : overlay.pin || origin || (c ? [c.x, c.y] : undefined)
                 }
                 pick={
                   tab === "Report"
@@ -1350,6 +1364,28 @@ export default function Page() {
               />
               {side && (
                 <aside className="stack" key={tab + id + target}>
+                  {staff &&
+                    ["Smart bins", "Street routes", "Storm desk"].includes(
+                      tab,
+                    ) && (
+                      <Dispatch
+                        tab={tab}
+                        api={api}
+                        data={data}
+                        local={!!local}
+                        refresh={refresh}
+                        open={(id, v) => {
+                          select(id);
+                          if (v) V(v);
+                        }}
+                        go={(t, v) => {
+                          select("");
+                          setTarget(v || "");
+                          T(t);
+                        }}
+                        paint={(line, pin) => paint({ line, pin })}
+                      />
+                    )}
                   {tab === "Assets" && (
                     <Assets
                       hi={hi}
@@ -1480,6 +1516,33 @@ export default function Page() {
                           {c.worker && " · " + c.worker + " / V" + c.vehicle}
                         </small>
                         <p>{c.description}</p>
+                        {staff &&
+                          c.channel === "Sensor" &&
+                          c.status === "Completed" && (
+                            <button
+                              className="primary"
+                              disabled={busy}
+                              onClick={() =>
+                                act(async () => {
+                                  await api("/bins/" + c.id + "/verify", {});
+                                  await refresh();
+                                })
+                              }
+                            >
+                              Verify empty bin
+                            </button>
+                          )}
+                        {staff && c.status === "Verified" && (
+                          <button
+                            className="outline"
+                            onClick={() => {
+                              select("");
+                              T("Street routes");
+                            }}
+                          >
+                            Plan street routes
+                          </button>
+                        )}
                         <CaseWatch
                           key={c.id + (c.checks?.[0]?.state || "")}
                           c={c}
@@ -1688,7 +1751,9 @@ export default function Page() {
                           c.status === "In Progress" &&
                           file()}
                         {(staff
-                          ? steps[c.status]
+                          ? c.channel === "Sensor" && c.status === "Completed"
+                            ? ["Reopened"]
+                            : steps[c.status]
                           : role === "worker"
                             ? (
                                 {
@@ -1790,20 +1855,25 @@ export default function Page() {
                         </div>
                         {staff && (
                           <div className="row">
-                            {["Rescue", "Rain checks", "Performance"].map(
-                              (t) => (
-                                <button
-                                  key={t}
-                                  className="outline"
-                                  onClick={() => {
-                                    select("");
-                                    T(t);
-                                  }}
-                                >
-                                  {t}
-                                </button>
-                              ),
-                            )}
+                            {[
+                              "Storm desk",
+                              "Smart bins",
+                              "Street routes",
+                              "Rescue",
+                              "Rain checks",
+                              "Performance",
+                            ].map((t) => (
+                              <button
+                                key={t}
+                                className="outline"
+                                onClick={() => {
+                                  select("");
+                                  T(t);
+                                }}
+                              >
+                                {t}
+                              </button>
+                            ))}
                           </div>
                         )}
                         <input

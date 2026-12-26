@@ -1,0 +1,175 @@
+main {
+  --glass: color-mix(in srgb, var(--panel) 83%, transparent);
+  --edge: color-mix(in srgb, var(--text) 13%, transparent);
+  --aqua: #83e5d4;
+  --shadow: 0 14px 40px #071b3012;
+  background-image:
+    radial-gradient(ellipse at 6% 4%, #56beae21, transparent 46rem),
+    radial-gradient(ellipse at 99% 10%, #ffb27d29, transparent 45rem);
+}
+main.light {
+  --aqua: #086257;
+}
+main header,
+main nav.row,
+.roleBar,
+.gateway button,
+.serviceGrid button,
+.workspace aside,
+.toolDialog,
+.glassRow,
+.panel.login {
+  background-color: var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+  border-color: var(--edge);
+}
+.gateway button,
+.serviceGrid button,
+.toolDialog,
+.glassRow,
+.panel.login {
+  box-shadow:
+    var(--shadow),
+    inset 0 1px #ffffff1c;
+}
+.gateway button svg:first-child,
+.serviceGrid button svg:first-child {
+  box-sizing: content-box;
+  background: #3ba79b1a;
+  padding: 10px;
+  border-radius: 15px;
+}
+.gateway button svg:last-child,
+.serviceGrid button svg:last-child {
+  width: 17px;
+}
+main .serviceGrid button:first-child {
+  background: linear-gradient(120deg, #09544e, #107268);
+}
+main .gateway button:hover,
+main .serviceGrid button:hover,
+.dispatch button:hover {
+  border-color: var(--aqua);
+}
+.dispatchTabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 5px;
+  background: var(--edge);
+  border-radius: 18px;
+}
+.dispatchTabs button {
+  padding: 8px 2px;
+  min-width: 0;
+  font-size: 0.95rem;
+  min-height: 46px;
+  gap: 5px;
+  justify-content: center;
+  border-radius: 14px;
+}
+.dispatch button[aria-pressed="true"] {
+  background: #095e56;
+  color: white;
+}
+.glassRow {
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  padding: 16px;
+  text-align: left;
+  white-space: normal;
+}
+.dispatch progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: var(--aqua);
+}
+.dispatch progress.full {
+  accent-color: #d36137;
+}
+.dispatch input[type="range"] {
+  accent-color: var(--aqua);
+  height: 34px;
+  width: 100%;
+}
+.dispatch small {
+  font-size: 0.94rem;
+}
+.dispatch .between {
+  width: 100%;
+  flex-wrap: wrap;
+}
+.dispatch .filters {
+  grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+}
+.dispatch summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dispatch summary:after {
+  content: "+";
+  color: var(--aqua);
+  font-size: 1.3rem;
+}
+.dispatch details[open] > summary:after {
+  content: "−";
+}
+.dispatch output,
+.bleLink {
+  color: var(--aqua);
+  font-weight: 600;
+}
+.dispatch output[role="alert"] {
+  color: var(--accent);
+}
+.bleLink {
+  display: inline-block;
+  padding: 10px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gateway button,
+  .serviceGrid button,
+  .dispatch button {
+    transition:
+      transform 0.16s ease,
+      border-color 0.16s ease,
+      box-shadow 0.16s ease;
+  }
+  .gateway button:active,
+  .serviceGrid button:active,
+  .dispatch button:active {
+    transform: scale(0.98);
+  }
+  @media (hover: hover) {
+    .gateway button:hover,
+    .serviceGrid button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 9px 26px #0b5f551a;
+    }
+  }
+}
+@media (max-width: 680px) {
+  .gateway button svg:first-child,
+  .serviceGrid button svg:first-child {
+    padding: 6px;
+    width: 21px;
+    height: 21px;
+  }
+  .dispatchTabs button {
+    flex-direction: column;
+  }
+  .workspace aside {
+    backdrop-filter: none;
+    background-color: var(--panel);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  main {
+    --glass: var(--panel);
+  }
+}

@@ -24,6 +24,8 @@ try {
     "migrations/006_operations.sql",
     "migrations/007_judge_sessions.sql",
     "migrations/008_sky.sql",
+    "migrations/009_civic_followup.sql",
+    "migrations/010_support_privacy.sql",
     "seed/demo.sql",
     "policy_test.sql",
   ]) {

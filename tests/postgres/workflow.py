@@ -149,4 +149,15 @@ with (
     for kind in ["before", "before2", "before3", "before4", "after"]:
         assert call("citizen", "media/" + cid + "/" + kind)[0]["expiresIn"] == 60
     assert call("admin", "complaints")["cases"][0]["status"] == "Resolved"
+    import json
+    asset=call("admin","assets",dict(label="Market test",kind="Collection",x=80.32,y=26.48))["id"]
+    b=dict(asset=asset,fill=91,at=int(time.time()))
+    call("officer","bins/sample",b,403)
+    key=uuid4().hex
+    with patch.dict(os.environ,BIN_DEVICE_KEYS=json.dumps({asset:key})):
+        assert client.post("/api/v1/bins/reading",json=b).status_code==403
+        ok=client.post("/api/v1/bins/reading",json=b,headers={"X-Bin-Key":key})
+        assert ok.status_code==200
+        assert call("officer","bins")[0]["job"]["id"]==ok.json()["case"]
+        assert client.post("/api/v1/bins/reading",json=b,headers={"X-Bin-Key":key}).status_code==409
 print("PostgreSQL and API workflow passed with simulated Auth and Storage HTTP")

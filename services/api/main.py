@@ -27,7 +27,7 @@ import alerts
 from copilot import Ask, answer
 from vision import analyze, photo, voice_draft
 import evidence
-import signals, operations, sys, guide, camera, civic
+import signals, operations, sys, guide, camera, civic, fieldops
 from typing import Literal
 
 root = Path(__file__).resolve().parent
@@ -301,7 +301,13 @@ async def guard(req: Request, call):
     hits[key] += 1
     if len(hits) > 5000:
         hits.clear()
-    if hits[key] > 240:
+    # Playwright runs all independent browser contexts through one loopback proxy.
+    local_suite = (
+        mode == "demo"
+        and os.getenv("NAGAR_E2E") == "1"
+        and key[0] in ("127.0.0.1", "::1")
+    )
+    if hits[key] > (960 if local_suite else 240):
         return JSONResponse({"detail": "Slow down"}, 429)
     if req.method == "POST":
         if not req.headers.get("content-length", "").isdigit() or int(
@@ -807,6 +813,12 @@ def update(cid: str, b: Update, tasks: BackgroundTasks, u=User):
         if t == "Verified":
             check(b.priority in ["High", "Normal"])
             q("update complaints set priority=? where id=?", b.priority, cid)
+        if t == "Citizen Verification":
+            check(
+                not c["owner"].startswith("sensor:"),
+                "Verify using a fresh bin reading",
+                409,
+            )
         if t in ("Resolved", "Citizen Verification"):
             check(
                 not q(
@@ -863,7 +875,7 @@ def update(cid: str, b: Update, tasks: BackgroundTasks, u=User):
             not local_data()
             and t in ("Assigned", "Completed", "Resolved", "Escalated")
             and os.getenv("ALERT_DELIVERY_MODE") == "consented-desk"
-            and not c["owner"].startswith("ivr:")
+            and not c["owner"].startswith(("ivr:", "sensor:"))
         ):
             operations.enqueue(q, cid, t, c["ward"])
             tasks.add_task(operations.deliver, sys.modules[__name__])
@@ -983,7 +995,7 @@ def change(name: str, role: str, u=User):
     check(u["role"] == "admin" and name != u["id"] and role in roles)
     with db() as q:
         check(
-            not name.startswith("ivr:")
+            not name.startswith(("ivr:", "sensor:"))
             and q("select id from profiles where id=?", name)
         )
         q("update profiles set role=? where id=?", role, name)
@@ -1189,6 +1201,7 @@ def river(u=User):
 
 
 civic.install(sys.modules[__name__])
+fieldops.install(sys.modules[__name__])
 camera.install(sys.modules[__name__])
 operations.install(sys.modules[__name__])
 app.include_router(api)

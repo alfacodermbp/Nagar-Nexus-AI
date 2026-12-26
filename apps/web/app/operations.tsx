@@ -79,6 +79,7 @@ type Board = {
     x: number;
     y: number;
   }[];
+  journeys: { route: string; stops: [string, number][] }[];
   notices: string[];
   vehicles: Vehicle[];
 };
@@ -390,6 +391,8 @@ export default function Operations(props: Props) {
     if (voice) speak(next);
     if (next.reference || call?.state === "resolve") await refresh();
   }
+  const [depart, setDepart] = useState(""),
+    [arrive, setArrive] = useState("");
   const routeId =
       route && board?.routes[route]
         ? route
@@ -434,7 +437,9 @@ export default function Operations(props: Props) {
     )
     .sort((a, b) => Number(b.channel === "IVR") - Number(a.channel === "IVR"));
   const wards = [...new Set(cases.map((c) => c.ward))];
-  const [cid, select] = useState("");
+  const [cid, select] = useState(
+    props.start === "Drone Intelligence" ? props.focus || "" : "",
+  );
   const selected = available.find((c) => c.id === cid) || available[0];
   const origin =
     tab === 1
@@ -614,7 +619,9 @@ export default function Operations(props: Props) {
                         {v.offset} m off line ·{" "}
                         {v.headway === null
                           ? "No leader"
-                          : minute(v.headway) + " min headway"}{" "}
+                          : v.headway < 90
+                            ? "Close spacing · under 90 s"
+                            : minute(v.headway) + " min headway"}{" "}
                         · {v.skipped.length} skipped stops
                       </small>
                     )}
@@ -751,6 +758,75 @@ export default function Operations(props: Props) {
                 <small>Routes here · {station?.routes.join(" / ")}</small>
               </section>
               <section className="panel stack">
+                <h3>Plan a direct trip</h3>
+                <div className="filters">
+                  <select
+                    aria-label="From stop"
+                    value={depart}
+                    onChange={(e) => setDepart(e.target.value)}
+                  >
+                    <option value="">From</option>
+                    {stops.map((s) => (
+                      <option value={s.id} key={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="To stop"
+                    value={arrive}
+                    onChange={(e) => setArrive(e.target.value)}
+                  >
+                    <option value="">To</option>
+                    {stops
+                      .filter((s) => s.id !== depart)
+                      .map((s) => (
+                        <option value={s.id} key={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+                {depart &&
+                  arrive &&
+                  (() => {
+                    const options = (board.journeys || [])
+                      .flatMap((j) => {
+                        const i = j.stops.findIndex(
+                            (s) => s[0] === depart && s[1] >= board.at,
+                          ),
+                          k = j.stops.findIndex(
+                            (s, x) => x > i && s[0] === arrive,
+                          );
+                        return i < 0 || k < 0
+                          ? []
+                          : [
+                              {
+                                id: j.route,
+                                start: j.stops[i][1],
+                                end: j.stops[k][1],
+                              },
+                            ];
+                      })
+                      .sort((a, b) => a.end - b.end);
+                    return options.length ? (
+                      options.slice(0, 3).map((o, i) => (
+                        <button
+                          key={i}
+                          className="outline"
+                          onClick={() => {
+                            R(o.id);
+                            S(depart);
+                          }}
+                        >
+                          {o.id} · {clock(o.start * 1000000)} →{" "}
+                          {clock(o.end * 1000000)} IST
+                        </button>
+                      ))
+                    ) : (
+                      <small>No upcoming direct service.</small>
+                    );
+                  })()}
                 <h3>Find a stop</h3>
                 <input
                   aria-label="Search stops or routes"
@@ -824,6 +900,14 @@ export default function Operations(props: Props) {
                 <div className="between">
                   <div className="row">
                     <h3>Inspection fleet</h3>
+                    <a
+                      className="bleLink"
+                      href="/receiver/index.html"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Offline Bluetooth receiver ↗
+                    </a>
                     <small>
                       {fleet.devices.length}{" "}
                       {fleet.devices.length === 1 ? "device" : "devices"}
