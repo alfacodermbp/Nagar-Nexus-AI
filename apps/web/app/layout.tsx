@@ -6,6 +6,7 @@ import "./field.css";
 export const metadata = {
   title: "Nagar Nexus AI · Kanpur",
   description: "Civic intelligence for Kanpur",
+  icons: { icon: "/mark.svg" },
   manifest: "/manifest.webmanifest",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
