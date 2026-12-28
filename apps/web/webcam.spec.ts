@@ -174,3 +174,69 @@ test("civic scan prompts review and clears stale alerts", async ({ page }) => {
   await closed;
   await page.unrouteAll({ behavior: "wait" });
 });
+
+test("Waste-only capture downloads a crop and queues a scoped report", async ({
+  page,
+}) => {
+  let seen = 0;
+  await page.route("http://127.0.0.1:8000/**", async (route) => {
+    const url = route.request().url().replace(":8000", ":8021");
+    if (url.endsWith("/sky/scan")) {
+      const objects = [
+        { label: "Person", box: [0, 0, 80, 80] },
+        { label: "Car", box: [90, 0, 90, 90] },
+      ];
+      if (seen++) objects.push({ label: "Waste", box: [120, 90, 180, 120] });
+      await route.fulfill({
+        json: {
+          issue: seen === 1 ? "Clear" : "Discarded litter",
+          material: "Metal",
+          visible: "Synthetic test",
+          objects,
+        },
+      });
+    } else await route.fulfill({ response: await route.fetch({ url }) });
+  });
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).first().click();
+  await page.goto("/");
+  await click("Launch demo");
+  await click("Officer");
+  await click("Command Center");
+  await click("Drone Intelligence");
+  await page.getByLabel("Inspection source").selectOption("Webcam");
+  await page.getByLabel("Auto-download waste crops").check();
+  await click("Start analysis");
+  await expect(page.locator(".scanResult")).toContainText("Clear", {
+    timeout: 12000,
+  });
+  await expect(page.locator(".captureReview")).toHaveCount(0);
+  const save = page.waitForEvent("download");
+  await click("Scan now");
+  expect((await save).suggestedFilename()).toMatch(/Webcam-Metal.*jpg/);
+  await expect(page.locator(".captureReview")).toContainText("Dry · Metal");
+  await click("Scan now");
+  await expect(page.locator(".captureReview")).toHaveCount(1);
+  await click("Stop analysis");
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 920 });
+    expect(
+      await page.evaluate(() => document.body.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await page
+      .locator(".skyDesk")
+      .screenshot({ path: "../../.vercel/waste-" + width + ".png" });
+  }
+  await page.locator(".captureReview select").last().selectOption("KN-206");
+  await click("Send for officer review");
+  await expect(
+    page.getByRole("button", { name: "Link evidence" }),
+  ).toBeVisible();
+  await expect(page.locator(".skyDesk")).toContainText(
+    "Discarded litter · Metal",
+  );
+  const end = page.waitForResponse((r) => r.url().endsWith("/guide/end"));
+  await click("End guide");
+  await end;
+  await page.unrouteAll({ behavior: "wait" });
+});

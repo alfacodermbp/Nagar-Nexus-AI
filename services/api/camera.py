@@ -5,7 +5,7 @@ from PIL import Image
 from pydantic import BaseModel, Field
 from typing import Literal
 from signals import now, SECOND, require, uid, alarm, event, limit, permitted
-import can_model, sky, vision
+import can_model, sky, vision, field_camera
 
 VERSION = "can-v1"
 
@@ -82,10 +82,57 @@ def track(previous, objects, captured):
 class Scan(Sample):
     consent: Literal[True]
 
+    local: bool = False
+
+
+class ObjectBox(BaseModel):
+    label: Literal[
+        "Person",
+        "Car",
+        "Bus",
+        "Truck",
+        "Motorcycle",
+        "Bicycle",
+        "Bottle",
+        "Drink can",
+        "Cup",
+        "Waste",
+        "Bin",
+        "Drain",
+        "Water",
+    ]
+    bounds: list[int] = Field(min_length=4, max_length=4)
+
+
+Material = Literal[
+    "Plastic",
+    "Metal",
+    "Glass",
+    "Paper",
+    "Cardboard",
+    "Textile Trash",
+    "Miscellaneous Trash",
+    "Food Organics",
+    "Vegetation",
+    "Mixed",
+    "Possible medical",
+    "Uncertain",
+]
+
+
+class Candidate(Sample):
+    cid: str = Field(min_length=1, max_length=40)
+    source: Literal["Webcam", "Bridge", "Replay", "MP4"]
+    material: Material
+    issue: Literal["Garbage pile", "Overflowing bin", "Discarded litter"]
+
 
 class Scene(BaseModel):
+    objects: list[ObjectBox] = Field(max_length=12)
+    material: Material
     issue: Literal[
         "Garbage pile",
+        "Discarded litter",
         "Overflowing bin",
         "Blocked drain",
         "Waterlogging",
@@ -107,6 +154,9 @@ def inspect_scene(im):
                     "Overflowing bin needs waste visibly spilling above the rim. Blocked drain needs a visible inlet or channel clogged by debris. "
                     "Waterlogging needs standing floodwater covering a road, path or built area. Exclude rivers, waterfalls, ordinary wet pavement, "
                     "clean bins, garbage trucks and contained waste. Use Clear for no issue, Uncertain for ambiguous or blurry scenes. "
+                    "Discarded litter requires a clearly abandoned item such as a drink can on the street. Never flag held, worn or in-use objects, people, vehicles or a gesture alone. "
+                    "Identify the dominant discarded material only. Possible medical means recognizable discarded medical supplies, never infer contamination. Otherwise use Uncertain. "
+                    "Give up to twelve tight objects with bounds [top,left,bottom,right] in 0 to 1000. Include Waste around each actual waste area even if also labeling a Drink can. Do not identify people. "
                     "In visible give one short visual reason without identities, exact locations, or speculation."
                 )
             },
@@ -122,6 +172,32 @@ def inspect_scene(im):
     )
 
 
+def normalize(result, im):
+    boxes = []
+    for item in result.get("objects", []):
+        y, x, b, r = item["bounds"]
+        if not (0 <= x < r <= 1000 and 0 <= y < b <= 1000):
+            continue
+        box = [
+            round(x * im.width / 1000),
+            round(y * im.height / 1000),
+            round((r - x) * im.width / 1000),
+            round((b - y) * im.height / 1000),
+        ]
+        if min(box[2:]) >= 3:
+            boxes.append({"label": item["label"], "box": box})
+    if (
+        result["issue"] in ("Garbage pile", "Overflowing bin", "Discarded litter")
+        and "objects" in result
+        and not any(o["label"] == "Waste" for o in boxes)
+    ):
+        result.update(
+            issue="Uncertain", visible="No waste region confirmed. Try a closer view."
+        )
+    result["objects"] = boxes
+    return result
+
+
 def install(m):
     api = m.api
     User = m.User
@@ -131,15 +207,92 @@ def install(m):
         require(m.staff(u))
         require(abs(now() - b.captured) < 30 * SECOND, "Check the camera clock", 422)
         im = decode(b.image)
+        if b.local:
+            require(field_camera.enabled(), "Start the local camera server first.", 503)
+            with m.db() as q:
+                limit(q, "local-frame-" + u["id"], 90)
+            try:
+                return field_camera.infer(im)
+            except (RuntimeError, ImportError, OSError, ValueError):
+                require(
+                    False,
+                    "Local vision unavailable. Check model files and dependencies.",
+                    503,
+                )
         m.guide.budget(m)
         with m.db() as q:
             limit(q, "scene-" + u["id"], 8)
         result = inspect_scene(im)
         # A failed upstream call still counts against the guided demo budget.
-        return result or {
-            "issue": "Unavailable",
-            "visible": "AI unavailable. Try again later.",
-        }
+        return (
+            normalize(result, im)
+            if result
+            else {
+                "issue": "Unavailable",
+                "visible": "AI unavailable. Try again later.",
+            }
+        )
+
+    @api.post("/sky/candidate")
+    def candidate(b: Candidate, u=User):
+        require(m.staff(u))
+        require(b.source != "Replay" or m.local_data(), "Replay is demo only", 403)
+        require(
+            -30 * SECOND <= now() - b.captured <= 1800 * SECOND,
+            "Capture expired. Scan again.",
+            422,
+        )
+        im = decode(b.image)
+        with m.db() as q:
+            limit(q, "camera-report-" + u["id"], 8)
+            rows = q("select * from complaints where id=?", b.cid)
+            require(rows and m.visible(u, rows[0]), "Select an accessible case", 403)
+            case = rows[0]
+            require(
+                case["status"] not in ("Completed", "Resolved", "Rejected"),
+                "Select an active case",
+                409,
+            )
+            require(
+                not q(
+                    "select id from sky_findings where cid=? and state='Pending' and at>?",
+                    b.cid,
+                    now() - 300 * SECOND,
+                ),
+                "A recent capture is already pending",
+                409,
+            )
+            key = uid()
+            origin = "Simulated" if m.local_data() else "Reported"
+            alert = alarm(
+                q, "Waste capture · review", case["ward"], b.cid, origin, "Warning"
+            )
+            detail = dict(
+                label=b.issue + " · " + b.material,
+                source=b.source,
+                device="",
+                mission="",
+                area=None,
+                risk="Staff submission",
+                count=1,
+                model="review",
+                score=None,
+            )
+            q(
+                "insert into sky_findings values(?,?,?,?,?,?,?,?,?,?)",
+                key,
+                key,
+                b.captured,
+                case["ward"],
+                b.cid,
+                alert,
+                crop(im, [0, 0, im.width, im.height]),
+                json.dumps(detail),
+                "",
+                "Pending",
+            )
+            m.log(q, u["id"], "Submitted camera capture " + key)
+            return {"id": key}
 
     @api.post("/sky/start")
     def start(b: Start, u=User):
@@ -364,6 +517,7 @@ def install(m):
                 f["detail"] = json.loads(f["detail"])
             return dict(
                 model=VERSION if ready() else None,
+                localCamera=field_camera.enabled(),
                 session=current,
                 samples=samples[::-1],
                 findings=findings,
@@ -431,7 +585,7 @@ def install(m):
                     cid,
                     kind,
                     u["id"],
-                    "Suspected litter · " + detail["source"],
+                    detail["label"] + " · " + detail["source"],
                     row["detail"],
                     decision,
                 )

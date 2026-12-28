@@ -1,4 +1,4 @@
-from test_operations import users, send
+from test_operations import users as users, send
 from test_api import client, main
 from unittest.mock import patch
 import sky, can_model, base64
@@ -115,3 +115,48 @@ def test_civic_review_requires_consent_staff_and_valid_frame(users):
             assert send(o, "sky/scan", b)["issue"] == issue
     send(o, "sky/scan", b, 429)
     assert send(o, "sky/status")["findings"] == []
+
+
+def test_waste_gate_and_evidence(users):
+    c, o, w, a = users
+    img = (
+        "data:image/jpeg;base64,"
+        + base64.b64encode(Path(__file__).with_name("sky.jpg").read_bytes()).decode()
+    )
+    sample = dict(captured=main.now(), consent=True, image=img)
+    scene = dict(
+        issue="Discarded litter",
+        material="Metal",
+        visible="Check can",
+        objects=[dict(label="Person", bounds=[0, 0, 1000, 1000])],
+    )
+    with patch("vision.generate", return_value=scene.copy()):
+        assert send(o, "sky/scan", sample)["issue"] == "Uncertain"
+    scene["objects"].append(dict(label="Waste", bounds=[50, 50, 900, 900]))
+    with patch("vision.generate", return_value=scene):
+        assert send(o, "sky/scan", sample)["issue"] == "Discarded litter"
+    with patch("field_camera.enabled", return_value=False):
+        send(o, "sky/scan", dict(sample, local=True), 503)
+    capture = dict(
+        source="Webcam",
+        cid="KN-201",
+        material="Metal",
+        issue="Discarded litter",
+        captured=main.now(),
+        image=img,
+    )
+    send(c, "sky/candidate", capture, 403)
+    send(w, "sky/candidate", capture, 403)
+    send(o, "sky/candidate", dict(capture, issue="Person"), 422)
+    send(o, "sky/candidate", dict(capture, cid="KN-000"), 403)
+    key = send(o, "sky/candidate", capture)["id"]
+    send(o, "sky/candidate", capture, 409)
+    send(c, "sky/evidence/" + key, status=403)
+    assert send(a, "sky/evidence/" + key)["url"].startswith("data:image/jpeg")
+    send(a, "sky/review/" + key + "/Approved", {})
+    assert (
+        "before"
+        in next(x for x in send(c, "complaints")["cases"] if x["id"] == "KN-201")[
+            "photos"
+        ]
+    )

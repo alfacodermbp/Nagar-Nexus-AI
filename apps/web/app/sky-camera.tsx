@@ -1,9 +1,20 @@
 "use client";
+import {
+  CaptureReview,
+  kind,
+  overlay,
+  save,
+  snapshot,
+  wasteIssues,
+  type Draft,
+  type Reading,
+} from "./waste-capture";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell, Maximize, ScanLine, Volume2 } from "lucide-react";
 type Api = <T>(path: string, body?: unknown) => Promise<T>;
 const hazards = new Set([
   "Garbage pile",
+  "Discarded litter",
   "Waterlogging",
   "Overflowing bin",
   "Blocked drain",
@@ -199,6 +210,7 @@ type Finding = {
   };
 };
 type Status = {
+  localCamera?: boolean;
   model: string | null;
   session?: { id: string; state: string; source: string };
   samples: { latency: number; objects: number; at: number }[];
@@ -268,7 +280,11 @@ export function Camera({
     [file, upload] = useState<File>(),
     [live, start] = useState(false),
     [civic, setCivic] = useState(!demo || webcam),
-    [reading, setReading] = useState<{ issue: string; visible: string }>(),
+    [reading, setReading] = useState<Reading>(),
+    [localVision, localSet] = useState(false),
+    [downloads, auto] = useState(false),
+    [drafts, queue] = useState<Draft[]>([]),
+    [notice, message] = useState(""),
     [checks, setChecks] = useState<{ issue: string; time: string }[]>([]),
     [scanning, setScanning] = useState(false),
     [problem, error] = useState(""),
@@ -340,6 +356,8 @@ export function Camera({
       screen = canvas.current!,
       ctx = screen.getContext("2d")!,
       request = api;
+    screen.width = 640;
+    screen.height = 360;
     video.muted = true;
     video.playsInline = true;
     let callback = 0,
@@ -363,7 +381,7 @@ export function Camera({
       setReading(undefined);
       video.onerror = null;
       video.onended = null;
-      ctx.clearRect(0, 0, 640, 360);
+      ctx.clearRect(0, 0, screen.width, screen.height);
       draw(undefined);
       stream?.getTracks().forEach((t) => t.stop());
       video.pause();
@@ -462,6 +480,9 @@ export function Camera({
         const thumb = tiny.getContext("2d", { willReadFrequently: true })!;
         let lastHazard = "",
           lastAlarm = 0;
+        let matches = 0,
+          lastIssue = "",
+          lastCapture = 0;
         let previous: Uint8ClampedArray | undefined,
           pending = false,
           count = 0;
@@ -474,6 +495,7 @@ export function Camera({
             const prior = previous;
             if (
               !force &&
+              !localVision &&
               prior &&
               pixels.reduce((sum, v, i) => sum + Math.abs(v - prior[i]), 0) /
                 pixels.length <
@@ -489,18 +511,40 @@ export function Camera({
             previous = pixels;
             count++;
             paint.drawImage(video, 0, 0, sample.width, sample.height);
-            const result = await request<{ issue: string; visible: string }>(
-              "/sky/scan",
-              {
-                captured: Date.now() * 1000,
-                consent: true,
-                image: sample.toDataURL("image/jpeg", 0.83),
-              },
-            );
+            const captured = Date.now() * 1000;
+            const result = await request<Reading>("/sky/scan", {
+              captured,
+              local: localVision,
+              consent: true,
+              image: sample.toDataURL("image/jpeg", 0.83),
+            });
             if (done) return;
             setReading(result);
+            overlay(screen, sample, result.objects || []);
+            clearTimeout(erase);
+            erase = setTimeout(
+              () => ctx.clearRect(0, 0, screen.width, screen.height),
+              1800,
+            );
+            matches = result.issue === lastIssue ? matches + 1 : 1;
+            lastIssue = result.issue;
+            const stable = !localVision || matches >= 3;
+            if (
+              stable &&
+              wasteIssues.has(result.issue) &&
+              Date.now() - lastCapture > 30000
+            ) {
+              const d = snapshot(sample, result, source, captured);
+              if (d) {
+                lastCapture = Date.now();
+                queue((old) => [...old.slice(-4), d]);
+                message("");
+                if (downloads) save(d);
+              }
+            }
             if (result.issue === "Clear") lastHazard = "";
             if (
+              stable &&
               hazards.has(result.issue) &&
               (force ||
                 result.issue !== lastHazard ||
@@ -523,10 +567,16 @@ export function Camera({
                 ...old,
               ].slice(0, 4),
             );
-            if (count < 4 && result.issue !== "Unavailable")
-              timer = setTimeout(() => void inspect(), 8000);
+            if ((localVision || count < 4) && result.issue !== "Unavailable")
+              timer = setTimeout(
+                () => void inspect(),
+                localVision ? 850 : 8000,
+              );
           } catch (e) {
-            if (!done) error((e as Error).message + " Try Scan now.");
+            if (!done) {
+              matches = 0;
+              error((e as Error).message + " Try Scan now.");
+            }
           } finally {
             pending = false;
             if (!done) setScanning(false);
@@ -607,6 +657,23 @@ export function Camera({
           ctx.fillText(source + " / " + stamp(result.at), 12, 351);
           draw(result);
           if (result.finding) {
+            if (downloads) {
+              const can = result.objects.find((o) => o.count >= hold);
+              if (can) {
+                const draft = snapshot(
+                  sample,
+                  {
+                    issue: "Discarded litter",
+                    material: "Metal",
+                    visible: "Replay",
+                    objects: [{ label: "Waste", box: can.box }],
+                  },
+                  source,
+                  captured,
+                );
+                if (draft) save(draft);
+              }
+            }
             const fresh = await request<Status>("/sky/status");
             if (!done) {
               set(fresh);
@@ -687,6 +754,7 @@ export function Camera({
             onChange={(e) => {
               setChecks([]);
               sourceSet(e.target.value);
+              localSet(false);
               setCivic(e.target.value !== "Replay");
               error("");
               pickCamera("");
@@ -750,19 +818,37 @@ export function Camera({
             onChange={(e) => upload(e.target.files?.[0])}
           />
         )}
-        {source !== "Replay" && (
+        {
           <label>
             Analysis mode
             <select
               disabled={live}
-              value={civic ? "scene" : "can"}
-              onChange={(e) => setCivic(e.target.value === "scene")}
+              value={localVision ? "local" : civic ? "scene" : "can"}
+              onChange={(e) => {
+                localSet(e.target.value === "local");
+                setCivic(e.target.value !== "can");
+                setReading(undefined);
+              }}
             >
               <option value="scene">Civic issues · Gemini</option>
+              {state?.localCamera && (
+                <option value="local">Local Python · experimental</option>
+              )}
               <option value="can">Red can test</option>
             </select>
           </label>
-        )}
+        }
+        {
+          <label className="check captureOpt">
+            <input
+              type="checkbox"
+              disabled={live}
+              checked={downloads}
+              onChange={(e) => auto(e.target.checked)}
+            />
+            Auto-download waste crops
+          </label>
+        }
         {!civic && (
           <>
             <label>
@@ -892,15 +978,26 @@ export function Camera({
                   {reading.issue}
                 </strong>
                 <span>{reading.visible}</span>
+                {reading.material && wasteIssues.has(reading.issue) && (
+                  <b>{kind(reading.material)}</b>
+                )}
+                {!!reading.objects?.length && (
+                  <small>
+                    In view · {reading.objects.map((o) => o.label).join(" · ")}
+                  </small>
+                )}
               </div>
             )}
             <small>
-              {live
-                ? "Last sample only. Use Scan now for a fresh check. No automatic dispatch."
-                : "Starting enables sound unless muted and sends up to four scene samples to Gemini. Scan now sends one more frame. Use authorized footage only."}
+              {localVision
+                ? "Local API · sampled every second. Experimental pile drafts require three matches. People and vehicles can suppress a capture."
+                : live
+                  ? "Last sample only. Use Scan now for a fresh check. No automatic dispatch."
+                  : "Starting enables sound unless muted and sends up to four scene samples to Gemini. Scan now sends one more frame. Use authorized footage only."}
             </small>
             <small>
-              Garbage piles · Overflowing bins · Blocked drains · Waterlogging
+              Keep up to five drafts in this view. Downloads remain on this
+              device. Only use authorized footage.
             </small>
           </>
         ) : (
@@ -921,6 +1018,44 @@ export function Camera({
       {civic ? (
         <div className="panel stack scanHistory">
           <div className="eyebrow">Session checks</div>
+          {notice && <output>{notice}</output>}
+          {!live && state?.findings.some((f) => f.state === "Pending") && (
+            <button
+              className="outline"
+              onClick={() => {
+                localSet(false);
+                setCivic(false);
+              }}
+            >
+              Open pending reviews
+            </button>
+          )}
+          {drafts.length > 0 && (
+            <small>{drafts.length} waste captures · review oldest first</small>
+          )}
+          {drafts.slice(0, 1).map((d) => (
+            <CaptureReview
+              key={d.captured}
+              draft={d}
+              cases={cases}
+              discard={() => queue((old) => old.filter((item) => item !== d))}
+              submit={async (id, material) => {
+                const sent = await api<{ id: string }>("/sky/candidate", {
+                  ...d,
+                  material,
+                  cid: id,
+                });
+                queue((old) => old.filter((item) => item !== d));
+                message("Sent for review · " + id);
+                pick(sent.id);
+                if (!live && drafts.length === 1) {
+                  localSet(false);
+                  setCivic(false);
+                }
+                set(await api<Status>("/sky/status"));
+              }}
+            />
+          ))}
           <h3>{checks.length ? "Recent samples" : "Ready to scan"}</h3>
           {checks.length ? (
             checks.map((item, i) => (
@@ -936,9 +1071,12 @@ export function Camera({
             </small>
           )}
           <small>
-            Verify each alert before reporting. No photos are saved to the case.
+            Waste drafts stay here until shared. Only approved photos enter a
+            case.
           </small>
-          {demo && <small>Demo limit · 10 shared AI requests per guide.</small>}
+          {demo && !localVision && (
+            <small>Demo limit · 10 shared AI requests per guide.</small>
+          )}
         </div>
       ) : (
         <>
@@ -977,7 +1115,9 @@ export function Camera({
                 )}
                 <strong>
                   {finding.detail.label} ·{" "}
-                  {(finding.detail.score * 100).toFixed(2)}%
+                  {finding.detail.score == null
+                    ? "Manual review"
+                    : (finding.detail.score * 100).toFixed(2) + "%"}
                 </strong>
                 <small>
                   {finding.detail.source} · {finding.detail.risk} ·{" "}
