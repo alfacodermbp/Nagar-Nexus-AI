@@ -1,15 +1,24 @@
 """Synthetic fixtures and offline GTFS importer. No arbitrary URL fetch in API."""
 
-import csv, io, math, json, time, datetime, zipfile
+import csv
+import datetime
+import io
+import json
+import math
+import time
+import zipfile
 from collections import defaultdict
+from typing import ClassVar
+
 import networkx as nx
-from pydantic import BaseModel, Field, model_validator
-from engine import point, model, snap
+from engine import model, point, snap
 from kanpur import distance
+from pydantic import BaseModel, Field, model_validator
 from signals import alarm
 
 
 class Trip(BaseModel):
+    bounds: ClassVar = (80.26, 26.425, 80.4, 26.535)
     id: str = Field(min_length=1, max_length=100)
     route: str = Field(min_length=1, max_length=100)
     name: str = Field(max_length=180)
@@ -20,8 +29,9 @@ class Trip(BaseModel):
 
     @model_validator(mode="after")
     def check(self):
+        west, south, east, north = self.bounds
         if len(self.shape) < 2 or any(
-            not (80.26 <= x <= 80.4 and 26.425 <= y <= 26.535)
+            not (west <= x <= east and south <= y <= north)
             for x, y in self.shape + [(s[2], s[3]) for s in self.stops]
         ):
             raise ValueError("Outside service area")
@@ -58,7 +68,18 @@ class Feed(BaseModel):
         return self
 
 
-def import_gtfs(data, day, rt=None):
+class KochiTrip(Trip):
+    bounds: ClassVar = (76.20, 9.85, 76.50, 10.20)
+
+
+class KochiFeed(Feed):
+    trips: list[KochiTrip] = Field(min_length=1, max_length=300)
+
+
+def import_gtfs(data, day, rt=None, *, city="Kanpur"):
+    if city not in {"Kanpur", "Kochi"} or (city == "Kochi" and rt is not None):
+        raise ValueError("Unsupported feed")
+    trip_type, feed_type = (Trip, Feed) if city == "Kanpur" else (KochiTrip, KochiFeed)
     z = zipfile.ZipFile(io.BytesIO(data))
     if sum(f.file_size for f in z.infolist()) > 80000000:
         raise ValueError("Large archive")
@@ -123,7 +144,7 @@ def import_gtfs(data, day, rt=None):
             s[2:4] for s in path
         ]
         trips.append(
-            Trip(
+            trip_type(
                 id=t["trip_id"],
                 route=t["route_id"],
                 name=routes[t["route_id"]],
@@ -177,7 +198,7 @@ def import_gtfs(data, day, rt=None):
                         skipped=skipped,
                     )
                 )
-    return Feed(trips=trips, buses=buses, notices=notices)
+    return feed_type(trips=trips, buses=buses, notices=notices)
 
 
 def project(p, path):

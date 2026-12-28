@@ -1,0 +1,34 @@
+{
+  "source": "https://kochimetro.org/opendata/KMRLOpenData.zip",
+  "days": {
+    "20250105": 195,
+    "20250106": 255
+  },
+  "stations": [
+    "Aluva",
+    "Ambattukavu",
+    "Changampuzha Park",
+    "Cochin University",
+    "Companypady",
+    "Edapally",
+    "Elamkulam",
+    "Ernakulam South",
+    "JLN Stadium",
+    "Kadavanthra",
+    "Kalamassery",
+    "Kaloor",
+    "MG Road",
+    "Maharajas College",
+    "Muttom",
+    "Palarivattom",
+    "Pathadipalam",
+    "Pettah",
+    "Pulinchodu",
+    "SN Junction",
+    "Thykoodam",
+    "Town Hall",
+    "Tripunithura",
+    "Vadakkekotta",
+    "Vyttila"
+  ]
+}

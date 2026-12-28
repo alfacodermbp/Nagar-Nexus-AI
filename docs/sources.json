@@ -1,0 +1,77 @@
+[
+  {
+    "artifact": "kanpur.json.gz",
+    "source": [
+      "https://overpass-api.de/api/interpreter",
+      "https://github.com/datameet/Municipal_Spatial_Data/blob/master/Kanpur/Kanpur_wards.geojson"
+    ],
+    "license": [
+      "ODbL 1.0",
+      "CC BY 4.0"
+    ],
+    "attribution": [
+      "© OpenStreetMap contributors",
+      "DataMeet India"
+    ],
+    "sha256": "d65ee59ef2e557566a17dd06fb32e0480b668f823235d850e52fff22f07c301f",
+    "retrieval_or_local_snapshot": "2026-12-21",
+    "count": "62078 nodes, 70673 segments, 57 ward features",
+    "coverage": "Kanpur crop",
+    "limits": "2018 community wards, incomplete road graph, shared artifact checksum"
+  },
+  {
+    "artifact": "terrain.json.gz",
+    "source": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N26_00_E080_00_DEM/Copernicus_DSM_COG_10_N26_00_E080_00_DEM.tif",
+    "license": "Copernicus DEM GLO-30 free licence",
+    "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+    "sha256": "bdcb99fe4cfe2885b348d585d6d7a54790b1053255724a4baa658ca1e0710f65",
+    "retrieval_or_local_snapshot": "2026-12-28",
+    "count": "396x504 input to 132x168 cells",
+    "coverage": "80.26–80.40 E, 26.425–26.535 N",
+    "limits": "Derived surface and slope including buildings, checksum of crop"
+  },
+  {
+    "artifact": "kochi.zip",
+    "source": "https://kochimetro.org/opendata/KMRLOpenData.zip",
+    "license": "https://kochimetro.org/opendata/TermsOfUse.pdf",
+    "attribution": "Kochi Metro Rail Ltd.",
+    "sha256": "26347766f41574bbde22e57c1ac12d8c169baed10ea7ea232008ffb428fcb158",
+    "retrieval_or_local_snapshot": "2026-12-28",
+    "count": "25 stops, 450 trips",
+    "coverage": "Kochi",
+    "limits": "Service expired 2025-12-31, static only"
+  },
+  {
+    "artifact": "waste.zip",
+    "source": "https://zenodo.org/records/18301651",
+    "license": "CC BY 4.0",
+    "attribution": "Patrick Kalonde, Multi-Class Waste Mapping Dataset",
+    "sha256": "e172d25c3cec630d98ff23cb530c2d0056133471f2dcb44c3b77a92368732c8d",
+    "retrieval_or_local_snapshot": "2026-12-24",
+    "count": "1026 aerial tiles, 981 retained",
+    "coverage": "Single aerial survey, 2024-03-28",
+    "limits": "No Kanpur field validation. Original tiled_data.zip"
+  },
+  {
+    "artifact": "Street traffic.webm",
+    "source": "https://commons.wikimedia.org/wiki/File:Street_traffic.webm",
+    "license": "CC BY 3.0",
+    "attribution": "https://www.youtube.com/user/Editor",
+    "sha256": "e5facb24baf755f0c1193999d823e99f6032661ad2bdef5cc28cc1cbbfde03e2",
+    "retrieval_or_local_snapshot": "2026-12-24",
+    "count": 1,
+    "coverage": "Unverified location",
+    "limits": "Short negative control only, no redistribution"
+  },
+  {
+    "artifact": "Water flowing down a drain.webm",
+    "source": "https://commons.wikimedia.org/wiki/File:Water_flowing_down_a_drain.webm",
+    "license": "CC BY-SA 4.0",
+    "attribution": "Secretlondon (talk)",
+    "sha256": "2b844e575954a830604cf036d7cdf82bec79ed9be6ba4cbd9120e9f219fa27b2",
+    "retrieval_or_local_snapshot": "2026-12-24",
+    "count": 1,
+    "coverage": "Unverified location",
+    "limits": "Short negative control only, no redistribution"
+  }
+]
