@@ -67,6 +67,9 @@ Launch demo → Administrator → Command Center → Drone Intelligence. Run sim
 
 ## Try the demo
 
+On the preview branch, choose **Launch demo → Judge evidence**. Each step switches roles within the same temporary session. The three-minute tour covers a QR grievance, drone review, GIS risk, transit disruption, pre-storm intervention, waste routing, worker proof and government oversight. No dispatch or phone calls are sent. See [verification status](IMPLEMENTATION_STATUS.md), [measurements](docs/BENCHMARKS.md) and [source manifest](docs/sources.json).
+
+
 On the [live site](https://nagar-nexus-ai.vercel.app), move the rainfall slider to explore a modeled scenario. Use Citizen portal to register or sign in through Supabase. Hosted reports persist.
 
 Open [the live app](https://nagar-nexus-ai.vercel.app) and select **Launch demo**. Use sample photos. The guide lets you switch roles without creating accounts.

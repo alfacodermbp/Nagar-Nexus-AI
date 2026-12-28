@@ -75,6 +75,9 @@ test("Street fleet, sensor alert and storm review", async ({ page }) => {
       fullPage: true,
     });
   }
+  await expect(
+    page.getByText(/Inspect first · No pre-storm route/),
+  ).toBeVisible();
   await click("Inspect this case");
   await expect(page.getByLabel("Inspection case")).toHaveValue("KN-206");
   await expect(page.getByText("Offline Bluetooth receiver ↗")).toBeVisible();

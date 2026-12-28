@@ -23,7 +23,6 @@ import httpx
 from engine import wards, ward, index, Scenario, solve, model
 from futurelab import compare
 import kanpur
-import alerts
 from copilot import Ask, answer
 from vision import analyze, photo, voice_draft
 import evidence

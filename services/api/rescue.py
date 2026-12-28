@@ -1,9 +1,11 @@
 """Local scenario for one pre-storm visit. Same graph and trip units as FutureLab."""
 
 import math
+
 import networkx as nx
-from ortools.sat.python import cp_model
 from engine import model, snap
+from ortools.sat.python import cp_model
+from streetplan import closest, leg
 
 
 def rescue(s, rows, fleet):
@@ -27,10 +29,13 @@ def rescue(s, rows, fleet):
     # A drain influences only nearby grid edges. Forced closures never reopen.
     for r in sorted(drains, key=lambda c: c["created"])[:80]:
         i = snap(r)
+        depot, _ = closest(80.32, 26.48)
+        site, gap_m = closest(r["x"], r["y"])
+        out, back = (
+            (leg(depot, site), leg(site, depot)) if gap_m <= 500 else (None, None)
+        )
         distance = (
-            nx.shortest_path_length(dry, 24, i, weight="d") * 2
-            if nx.has_path(dry, 24, i)
-            else None
+            out[0] + back[0] if out and back and nx.has_path(dry, 24, i) else None
         )
         cost = 250 + math.ceil((distance or 0) * 0.025)
         mins = 10 + math.ceil((distance or 0) / 300)
@@ -68,6 +73,13 @@ def rescue(s, rows, fleet):
                 cost=cost,
                 minutes=mins,
                 risk=risk,
+                urgent=r.get("priority") == "High",
+                inspect=gap_m > 100
+                or not r.get("asset")
+                or r.get("status") != "Verified",
+                gap=gap_m,
+                metres=distance,
+                efficiency=round(current["roads"] * 1000 / cost, 2),
                 reason=", ".join(reasons),
                 score=score,
                 **current,
@@ -92,6 +104,8 @@ def rescue(s, rows, fleet):
     return dict(
         base=zero,
         oldest=eligible[0] if eligible else zero,
+        nearest=min(eligible, key=lambda j: j["metres"], default=zero),
+        priority=max(eligible, key=lambda j: j["urgent"], default=zero),
         best=best,
         candidates=jobs,
         total=len(rows),

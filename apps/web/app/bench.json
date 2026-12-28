@@ -1,0 +1,56 @@
+{
+  "No action": {
+    "km": 0.0,
+    "cost": 0,
+    "coverage": 0.0,
+    "risk": 0,
+    "missed": 3,
+    "utility": 0,
+    "suite_ms": 20.8
+  },
+  "FIFO": {
+    "km": 17.01,
+    "cost": 775.9,
+    "coverage": 13.28,
+    "risk": 1.33,
+    "missed": 2.3,
+    "utility": 292.8,
+    "suite_ms": 20.8
+  },
+  "Nearest": {
+    "km": 11.84,
+    "cost": 704.93,
+    "coverage": 14.83,
+    "risk": 1.5,
+    "missed": 2.3,
+    "utility": 377.13,
+    "suite_ms": 20.8
+  },
+  "Priority": {
+    "km": 16.47,
+    "cost": 795.67,
+    "coverage": 14.25,
+    "risk": 1.43,
+    "missed": 2.27,
+    "utility": 358.07,
+    "suite_ms": 20.8
+  },
+  "Optimized": {
+    "km": 14.72,
+    "cost": 793.63,
+    "coverage": 15.2,
+    "risk": 1.57,
+    "missed": 2.23,
+    "utility": 428.47,
+    "suite_ms": 20.8
+  },
+  "Equity": {
+    "km": 6.14,
+    "cost": 303.67,
+    "coverage": 6.39,
+    "risk": 0.57,
+    "missed": 2.6,
+    "utility": 148.9,
+    "suite_ms": 20.8
+  }
+}

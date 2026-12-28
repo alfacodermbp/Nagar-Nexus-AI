@@ -1,13 +1,17 @@
 """Collection telemetry, street dispatch and transparent rain triage."""
 
-import os, json, secrets
+import json
+import os
+import secrets
+
+import civic
+import transit
+from engine import Scenario
 from fastapi import Header
 from pydantic import BaseModel, Field
-from signals import now, SECOND, HOUR, require, limit, alarm, permitted, uid
-from streetplan import Trip, plan
-import civic, transit
-from engine import Scenario
 from rescue import rescue
+from signals import HOUR, SECOND, alarm, limit, now, permitted, require, uid
+from streetplan import Trip, plan
 
 
 class Sample(BaseModel):
@@ -123,6 +127,8 @@ def ingest(m, b, sim):
 
 
 def risk(a, rows, mm):
+    from kanpur import surface
+
     nearby = [r for r in rows if civic.distance(a, r) <= 350]
     open_jobs = [
         r
@@ -158,6 +164,7 @@ def risk(a, rows, mm):
         ward=a["ward"],
         x=a["x"],
         y=a["y"],
+        surface=surface(a["x"], a["y"]),
         score=sum(factors.values()),
         factors=factors,
         cases=[r["id"] for r in open_jobs],
@@ -311,6 +318,16 @@ def install(m):
         return dict(
             assets=ranking,
             first=p["best"],
+            inspection=next(
+                (
+                    {"id": j["id"], "reason": j["reason"], "gap": j["gap"]}
+                    for j in p["candidates"]
+                    if "No pre-storm route" in j["reason"]
+                ),
+                None,
+            )
+            if not p["best"]["id"]
+            else None,
             routes=list(impact["changes"]) if impact else None,
             inspected=[r["id"] for r in rows if r["id"] in approved],
             rain=b.rain,

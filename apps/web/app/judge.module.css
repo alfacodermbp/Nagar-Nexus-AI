@@ -1,0 +1,82 @@
+.sheet {
+  width: min(94vw, 590px);
+  max-height: 88dvh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: #f8faf7;
+  color: #183c38;
+  text-align: left;
+  font: 400 16px/1.5 system-ui;
+  overscroll-behavior: contain;
+}
+.sheet::backdrop {
+  background: #09262cc2;
+}
+.sheet header {
+  position: sticky;
+  top: 0;
+  background: #123d39;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+}
+.sheet header button,
+.sheet section button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  min-height: 44px;
+  font-size: 16px;
+}
+.sheet section {
+  padding: 20px;
+}
+.sheet p {
+  margin: 10px 0 18px;
+}
+.sheet section button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 48px 1fr;
+  text-align: left;
+  gap: 8px;
+  padding: 14px 4px;
+  border-top: 1px solid #c7d6ce;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.sheet section button:hover,
+.sheet summary:hover {
+  background: #e0f1e9;
+}
+.sheet section button span:first-child {
+  color: #85502d;
+  font-variant-numeric: tabular-nums;
+}
+.sheet b {
+  display: block;
+  color: #006457;
+}
+.sheet h3 {
+  margin: 22px 0 8px;
+}
+.sheet summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 600;
+}
+.sheet input {
+  width: 100%;
+  background: white;
+  color: #173632;
+  border: 1px solid #58746f;
+  padding: 10px;
+}
+.sheet :focus-visible {
+  outline: 3px solid #e98a53;
+  outline-offset: -3px;
+}

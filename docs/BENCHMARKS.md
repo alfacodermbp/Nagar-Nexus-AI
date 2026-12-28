@@ -1,4 +1,12 @@
-# Measured comparison
+# Two independent experiments
+
+Run from repository root with API dependencies. These are modeled outcomes on synthetic requests, never measured fuel or flood savings.
+
+* [Directed streets](roads.csv) via `python scripts/roads.py`. Seed 408, 30 scenarios, 3–12 stops, one to three vehicles, 2–5 stops per truck, 30–90 minutes, each route returns to its depot at 18 km/h with 5 minutes on site. Costs use ₹250 per stop plus ₹25 per km. Nearest feasible versus OR-Tools averaged 4.43 vs 4.47 jobs, 1.63 vs 2.50 urgent, 2.57 vs 2.30 synthetic wards, 12.30 vs 12.91 km and ₹1,415.85 vs ₹1,439.47. Nearest costs less in 13 runs. Priority can justify longer trips or concentrate service. Ward minima and deadlines are opt-in, tested separately. Timings include different cache states. No measured speedup claim.
+* [Storm grid](scenarios.csv) via `python scripts/yardstick.py`. Seed 404, 30 scenarios, 4–24 reports. Every strategy receives identical jobs and resource ceilings. Equity alone enforces the ward floor, infeasible on 26 runs, scored as zero service. Nearest often chooses cheap nearby jobs. Utility also rewards hazard severity, urgent work and facility proximity. [Mean values](../apps/web/app/bench.json) include missed ward floors and paired-suite runtime. Risk delta uses a grid heuristic, unrelated to physical flood depths.
+* Rescue uses OSM pre-storm round trip feasibility from a sample depot and limits snapping to 500 m. One intervention, 10 minutes on site. Modeled impact uses the existing grid with two illustrative facilities. One point of access risk is one percent of 84 grid edges. Positive scores do not establish hydraulic causality.
+
+## Earlier single scenario
 
 Run `python -m pytest tests/test_api.py -k lab_scope -s` with a new temporary database. Seeded Kanpur grid, rain 55 mm, obstruction 45%, waste 60%, ₹3,000, two crews and trucks, 120 minutes. Cost and risk are model outputs.
 
@@ -15,7 +23,6 @@ Optimized saved ₹184 and 7.32 km against FIFO for equal modeled risk. Nearest 
 
 Chrome local navigation measured 213.9 ms before and 152 ms after the redesign in individual runs. Cache and machine load varied. These are observations, not a performance guarantee.
 
-Final local run: nine API tests passed in 7.23 seconds, one Chrome workflow passed in 28.2 seconds. Four backend dependency deprecation warnings. Visual checks covered 390, 768, 1280 and 1440 px layouts.
 
 ## Local concurrent smoke check
 

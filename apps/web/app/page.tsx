@@ -1,4 +1,5 @@
 "use client";
+import Judge from "./judge";
 import Dispatch from "./dispatch";
 import { ToolGuide, guidance } from "./tool-guide";
 import {
@@ -935,7 +936,7 @@ export default function Page() {
             )}
           </div>
           <div className="roleEnd">
-            <small>90 min demo</small>
+            <Judge go={demoRole} />
             <button disabled={busy} onClick={exit}>
               End guide
             </button>
@@ -1424,6 +1425,10 @@ export default function Page() {
                     )}
                   {tab === "Assets" && (
                     <Assets
+                      open={(id) => {
+                        T("Cases");
+                        select(id);
+                      }}
                       hi={hi}
                       api={api}
                       role={data.user.role}

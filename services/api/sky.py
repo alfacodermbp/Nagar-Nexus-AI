@@ -1,10 +1,13 @@
 """Read-only Kanpur inspection telemetry. No command uplink."""
 
-import math, os, json
+import json
+import math
+import os
 from typing import Literal
-from pydantic import BaseModel, Field
-from signals import event, alarm, SECOND, now, require, permitted
+
 from kanpur import distance, ward
+from pydantic import BaseModel, Field
+from signals import SECOND, alarm, event, now, permitted, require
 
 
 class Packet(BaseModel, extra="forbid", allow_inf_nan=False):
@@ -178,7 +181,7 @@ def clock(q, action="status"):
     row = q("select * from sky_clock where id=1")[0]
     state, tick, index = row["state"], row["tick"], row["idx"]
     t = now()
-    if state == "Running":
+    if state == "Running" and action != "reset":
         due = max(0, (t - tick) // SECOND)
         skip = max(0, due - 120)
         index += skip

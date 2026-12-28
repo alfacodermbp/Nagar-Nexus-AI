@@ -33,6 +33,7 @@ type Trips = {
   unserved: string[];
 };
 type Risk = {
+  surface?: { m: number; slope: number };
   id: string;
   label: string;
   score: number;
@@ -47,7 +48,8 @@ type Brief = {
   rain: number;
   routes: string[] | null;
   inspected: string[];
-  first: { id?: string; roads: number; cost: number };
+  inspection?: { id: string; reason: string; gap: number };
+  first: { inspect?: boolean; id?: string; roads: number; cost: number };
 };
 type Props = {
   api: Api;
@@ -134,7 +136,7 @@ export default function Dispatch({
       ),
   );
   const route = trips?.routes[selected];
-  const first = brief?.first.id;
+  const first = brief?.first.id || brief?.inspection?.id;
   const incident = data.cases.find((c) => c.id === first);
   return (
     <div className="dispatch stack">
@@ -284,6 +286,37 @@ export default function Dispatch({
                 </label>
               ))}
             </div>
+            <details>
+              <summary>Deadlines and ward coverage</summary>
+              <small>
+                Applies to the selected jobs, up to 12. Zero disables a
+                constraint. Allow five minutes per stop.
+              </small>
+              <div className="filters">
+                <label>
+                  Urgent work due · min
+                  <input
+                    type="number"
+                    name="urgent_by"
+                    required
+                    defaultValue={0}
+                    min={0}
+                    max={480}
+                  />
+                </label>
+                <label>
+                  Minimum stops per ward
+                  <input
+                    type="number"
+                    name="ward_floor"
+                    required
+                    defaultValue={0}
+                    min={0}
+                    max={12}
+                  />
+                </label>
+              </div>
+            </details>
             <details>
               <summary>Depot · change sample coordinates</summary>
               <div className="filters">
@@ -476,6 +509,21 @@ export default function Dispatch({
                     {a.label} · {a.score}/100
                   </summary>
                   <p>{a.ward}</p>
+                  {a.surface && (
+                    <details>
+                      <summary>
+                        Surface {a.surface.m} m · {a.surface.slope}% slope
+                      </summary>
+                      <small>
+                        Approximate 90 m cells include buildings and trees.
+                        Context only. Drain flow is unknown. Surface derived
+                        from Copernicus GLO-30, produced using Copernicus
+                        WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence
+                        and Space GmbH 2014-2018 provided under COPERNICUS by
+                        the European Union and ESA, all rights reserved.
+                      </small>
+                    </details>
+                  )}
                   {Object.entries(a.factors).map(([k, v]) => (
                     <small key={k}>
                       {k} +{v}{" "}
@@ -501,8 +549,19 @@ export default function Dispatch({
                     {first} · {incident.status}
                   </b>
                   <small>
-                    {brief.first.roads} road links restored · ₹
-                    {brief.first.cost} estimated
+                    {brief.inspection ? (
+                      <>
+                        Inspect first · {brief.inspection.reason}. Road gap{" "}
+                        {brief.inspection.gap} m. Confirm access before planning
+                        a visit.
+                      </>
+                    ) : (
+                      <>
+                        {brief.first.inspect && "Inspect first · "}
+                        {brief.first.roads} modeled road links restored · ₹
+                        {brief.first.cost} estimated
+                      </>
+                    )}
                   </small>
                   <button
                     className="outline"
@@ -514,7 +573,9 @@ export default function Dispatch({
                       : "Inspect this case"}
                   </button>
                   <button className="primary" onClick={() => open(first)}>
-                    Review & dispatch →
+                    {brief.inspection || brief.first.inspect
+                      ? "Review case →"
+                      : "Review & dispatch →"}
                   </button>
                 </article>
               ) : (

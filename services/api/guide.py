@@ -1,15 +1,24 @@
 """Short-lived, server-owned demo databases. Only a session handle leaves the API."""
 
-import base64, hashlib, io, os, secrets, sqlite3, tempfile, time, zlib
+import base64
+import hashlib
+import io
+import os
+import secrets
+import sqlite3
+import tempfile
+import time
+import zlib
 from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
 
+import sky
+import transit
 from fastapi import HTTPException
 from fastapi.concurrency import contextmanager_in_threadpool
 from fastapi.responses import JSONResponse
 from PIL import Image, ImageDraw
-import sky, transit
 
 path = ContextVar("guide_path", default="")
 ttl = 5400
@@ -165,7 +174,23 @@ def transaction(m, key):
         yield file, state
         if state["delete"]:
             q("delete from judge_sessions where id=?", key)
-        elif state["save"]:
+        else:
+            if not state["save"]:
+                # Roll back application writes but keep the provider attempt counter.
+                with sqlite3.connect(file) as temp:
+                    counter = temp.execute(
+                        "select * from civic_limits where id='guide-ai'"
+                    ).fetchone()
+                temp.close()
+                if not counter:
+                    return
+                file.write_bytes(zlib.decompress(row[0]))
+                with sqlite3.connect(file) as original:
+                    original.executescript((m.root / "operations.sql").read_text())
+                    original.execute(
+                        "insert or replace into civic_limits values(?,?,?)", counter
+                    )
+                original.close()
             body = pack(file)
             if body != row[0]:
                 q("update judge_sessions set body=? where id=?", body, key)

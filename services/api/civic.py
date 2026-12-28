@@ -1,15 +1,19 @@
 """Ward-scoped asset, recurrence and resident workflows. Timestamps are UTC microseconds."""
 
-import os, math, hashlib, secrets
-from datetime import datetime, timezone, timedelta
-import httpx
-from pydantic import BaseModel, Field
+import hashlib
+import math
+import os
+import secrets
+from datetime import datetime, timedelta, timezone
 from typing import Literal
-from signals import require, limit, permitted, alarm, now, SECOND
-from vision import photo
-from engine import Scenario
-from rescue import rescue
+
+import httpx
 import kanpur
+from engine import Scenario
+from pydantic import BaseModel, Field
+from rescue import rescue
+from signals import SECOND, alarm, limit, now, permitted, require
+from vision import photo
 
 HOUR = 3600 * SECOND
 DAY = 24 * HOUR
@@ -254,12 +258,16 @@ def install(m):
             records = {a["id"]: a for a in assets}
             for a in assets:
                 a["visits"] = []
+                a["reviews"] = []
+                a["records"] = []
             for row in q(
-                "select l.asset,c.status,c.id,c.created from asset_cases l join complaints c on c.id=l.cid order by c.created desc"
+                "select l.asset,c.status,c.id,c.created,c.ward from asset_cases l join complaints c on c.id=l.cid order by c.created desc"
             ):
                 if row["asset"] in records:
                     a = records[row["asset"]]
                     a.setdefault("status", row["status"])
+                    if m.staff(u) and m.visible(u, row):
+                        a["records"].append(row)
             for row in q(
                 "select l.asset,h.at from asset_cases l join complaint_status_history h on h.id=l.cid where h.status='Completed' order by h.at desc"
             ):
@@ -270,6 +278,7 @@ def install(m):
             ):
                 if row["asset"] in records:
                     records[row["asset"]].setdefault("inspection", row)
+                    records[row["asset"]]["reviews"].append(row)
             notices = [
                 dict(
                     title=r["title"],

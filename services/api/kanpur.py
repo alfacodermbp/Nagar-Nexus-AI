@@ -1,8 +1,11 @@
 """OSM topology and historical DataMeet polygons. All coordinates are lon, lat."""
 
-from pathlib import Path
+import gzip
+import json
+import math
 from functools import lru_cache
-import math, json, gzip
+from pathlib import Path
+
 import networkx as nx
 from fastapi import HTTPException
 
@@ -66,3 +69,19 @@ def route(start, end):
         startGap=first,
         endGap=last,
     )
+
+
+@lru_cache(1)
+def _surface():
+    return json.loads(
+        gzip.decompress(Path(__file__).with_name("terrain.json.gz").read_bytes())
+    )
+
+
+def surface(x, y):
+    if not (80.26 <= x <= 80.4 and 26.425 <= y <= 26.535):
+        return None
+    z, slope = _surface()[min(131, int((26.535 - y) * 1200))][
+        min(167, int((x - 80.26) * 1200))
+    ]
+    return dict(m=z / 10, slope=slope / 10)

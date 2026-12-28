@@ -1,0 +1,13 @@
+[Unit]
+Description=Nagar post-rain verification
+After=network-online.target
+[Service]
+Type=oneshot
+User=nagar
+WorkingDirectory=/opt/nagar
+EnvironmentFile=/etc/nagar/server.env
+ExecStart=/opt/nagar/.venv/bin/python scripts/process_rain.py
+TimeoutStartSec=300
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectSystem=strict

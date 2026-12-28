@@ -28,6 +28,8 @@ export type Asset = {
   x: number;
   y: number;
   source: string;
+  reviews: { state: string; reviewed: number }[];
+  records: { id: string; created: number; status: string }[];
   visits: number[];
   status?: string;
   inspection?: { reviewed: number; state: string };
@@ -221,6 +223,7 @@ export function CitizenHome({
 }
 
 export function Assets({
+  open,
   directory,
   role,
   selected,
@@ -229,6 +232,7 @@ export function Assets({
   refresh,
   hi,
 }: {
+  open: (id: string) => void;
   directory?: Civic;
   role: string;
   selected: string;
@@ -290,12 +294,34 @@ export function Assets({
               ? date(a.inspection.reviewed) + " · " + a.inspection.state
               : "No inspection recorded"}
           </p>
-          <strong>Cleaning history</strong>
-          {a.visits.length ? (
-            a.visits.map((t) => <small key={t}>{date(t)}</small>)
-          ) : (
-            <small>No cleanup recorded</small>
-          )}
+          <strong>Asset health passport</strong>
+          <details>
+            <summary>Cleaning history · {a.visits.length} completed</summary>
+            <p>
+              Estimated labour ₹{250 * a.visits.length} at ₹250 per visit,
+              excluding travel.
+            </p>
+            <p>
+              {a.reviews.filter((r) => r.state === "Blocked").length} blocked
+              reviews · {a.reviews.length} post-rain checks reviewed
+            </p>
+            {a.reviews.map((r, i) => (
+              <small key={i}>
+                {date(r.reviewed)} · {r.state}
+              </small>
+            ))}
+            {a.records.map((r) => (
+              <button key={r.id} className="outline" onClick={() => open(r.id)}>
+                {r.id} · {r.status} · Evidence &amp; audit ↗
+              </button>
+            ))}
+            <strong>Maintenance dates</strong>
+            {a.visits.length ? (
+              a.visits.map((t) => <small key={t}>{date(t)}</small>)
+            ) : (
+              <small>No cleanup recorded</small>
+            )}
+          </details>
           {role === "citizen" && (
             <button className="primary" onClick={() => report(a)}>
               {hi ? "शिकायत दर्ज करें" : "Report at this asset"}
@@ -391,6 +417,10 @@ export function Assets({
   );
 }
 type PlanRow = {
+  inspect?: boolean;
+  efficiency?: number;
+  metres?: number;
+  gap?: number;
   id: string | null;
   cost: number;
   minutes: number;
@@ -404,6 +434,8 @@ type PlanRow = {
 };
 type Plans = {
   base: PlanRow;
+  nearest: PlanRow;
+  priority: PlanRow;
   oldest: PlanRow;
   best: PlanRow;
   candidates: PlanRow[];
@@ -486,12 +518,22 @@ export function Rescue({
           <small>
             {data.teams} teams available. We favor hospital access, then
             reachable reports and reopened road segments, with a cost penalty.
-            Check the actual site before assignment.
+            OSM round trip from the sample depot at 18 km/h. ₹250 plus ₹25/km.
+            Access gains use a scenario grid.
+            {data.best.inspect && (
+              <b>
+                {" "}
+                Inspect first. Confirm the asset, report and road access before
+                dispatch.
+              </b>
+            )}
           </small>
           {(
             [
               ["No action", data.base],
               ["Oldest feasible", data.oldest],
+              ["Nearest round trip", data.nearest],
+              ["Priority first", data.priority],
               ["Recommended", data.best],
             ] as const
           ).map(([name, x]) => (
@@ -504,7 +546,14 @@ export function Rescue({
                 reachable · {x.coverage}/{data.total} reports reachable
               </p>
               <small>
-                Access risk down {x.risk} pp · ₹{x.cost} · {x.minutes} min
+                Access risk down {x.risk} pp · ₹{x.cost} · {x.minutes} min{" "}
+                {x.id && (
+                  <>
+                    {" "}
+                    · {(Number(x.metres) / 1000).toFixed(1)} km · {x.gap} m off
+                    road · {x.efficiency} segments per ₹1,000
+                  </>
+                )}
               </small>
             </div>
           ))}
