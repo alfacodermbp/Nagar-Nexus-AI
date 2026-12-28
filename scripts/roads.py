@@ -25,6 +25,9 @@ for _ in range(100):
     if len(pool) == 15:
         break
 assert len(pool) == 15
+wards = {
+    node: str(i // 5) for i, node in enumerate(sorted(pool, key=lambda j: points[j][0]))
+}
 
 
 def seconds(a, b):
@@ -44,7 +47,7 @@ for run in range(30):
             "x": points[i][0],
             "y": points[i][1],
             "priority": "High" if k % 3 == 0 else "Normal",
-            "ward": str(k % 3),
+            "ward": wards[i],
         }
         for k, i in enumerate(nodes)
     ]
@@ -91,7 +94,7 @@ for run in range(30):
                 "shift": b.minutes,
                 "capacity": b.capacity,
                 "km": round(km, 2),
-                "inr": round(250 * len(served) + 25 * km, 2),
+                "inr": round(250 * len(served) + 25 * round(km, 2), 2),
                 "served": len(served),
                 "urgent": sum(r["priority"] == "High" for r in served),
                 "wards": len({r["ward"] for r in served}),
