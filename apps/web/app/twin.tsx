@@ -83,6 +83,7 @@ export default function Twin({
   plan,
   hero = false,
   marker,
+  lightMap = false,
 }: {
   road?: Point[];
   positions?: Position[];
@@ -94,6 +95,7 @@ export default function Twin({
   plan?: Plan;
   hero?: boolean;
   marker?: Point;
+  lightMap?: boolean;
 }) {
   const [geo, setGeo] = useState<BaseMap>();
   const [missing, failedGeo] = useState(false);
@@ -154,18 +156,44 @@ export default function Twin({
             pick?.(loc);
           }}
         >
-          <rect x="-500" y="-500" width="2000" height="1800" fill="#102234" />
+          <rect
+            x="-500"
+            y="-500"
+            width="2000"
+            height="1800"
+            fill={lightMap ? "#f2f1ec" : "#0b2238"}
+          />
           {geo && (
             <g fill="none" strokeLinejoin="round" strokeLinecap="round">
-              <path stroke="#324659" strokeWidth=".98" d={geo.streets} />
-              <path stroke="#6c8195" strokeWidth="1.85" d={geo.roads} />
-              <path stroke="#2373a2" strokeWidth="12" d={geo.rivers} />
-              <path stroke="#3993bc" strokeWidth="2" d={geo.water} />
-              <path stroke="#54e8f9" strokeWidth="5" d={geo.drains} />
+              <path
+                stroke={lightMap ? "#cbd5e1" : "#324659"}
+                strokeWidth=".98"
+                d={geo.streets}
+              />
+              <path
+                stroke={lightMap ? "#94a3b8" : "#6c8195"}
+                strokeWidth="1.85"
+                d={geo.roads}
+              />
+              <path
+                stroke={lightMap ? "#93c5fd" : "#2373a2"}
+                strokeWidth="12"
+                d={geo.rivers}
+              />
+              <path
+                stroke={lightMap ? "#60a5fa" : "#3993bc"}
+                strokeWidth="2"
+                d={geo.water}
+              />
+              <path
+                stroke={lightMap ? "#0969c7" : "#54e8f9"}
+                strokeWidth="5"
+                d={geo.drains}
+              />
               {show("Wards") && (
                 <path
-                  stroke="#c6a7f8"
-                  strokeOpacity=".52"
+                  stroke={lightMap ? "#64748b" : "#c6a7f8"}
+                  strokeOpacity={lightMap ? ".45" : ".52"}
                   strokeDasharray="4 5"
                   d={geo.wards}
                 />
@@ -292,22 +320,32 @@ export default function Twin({
                 }}
                 transform={"translate(" + px(p.x) + " " + py(p.y) + ")"}
                 fill={
-                  p.priority === "High"
-                    ? "#ffad89"
-                    : i % 2
-                      ? "#7debd6"
-                      : "#c3b1ff"
+                  lightMap
+                    ? p.priority === "High"
+                      ? "#f28a24"
+                      : i % 2
+                        ? "#8954e8"
+                        : "#0969c7"
+                    : p.priority === "High"
+                      ? "#ffad89"
+                      : i % 2
+                        ? "#7debd6"
+                        : "#c3b1ff"
                 }
                 style={{ cursor: "pointer" }}
               >
-                <circle r="31" opacity=".12" />
+                <circle r="31" opacity={lightMap ? ".16" : ".12"} />
                 <circle
                   r="18"
                   stroke="currentColor"
-                  strokeOpacity=".45"
-                  fillOpacity=".3"
+                  strokeOpacity={lightMap ? ".5" : ".45"}
+                  fillOpacity={lightMap ? ".24" : ".3"}
                 />
-                <circle r="8" stroke="#102532" strokeWidth="2" />
+                <circle
+                  r="8"
+                  stroke={lightMap ? "#ffffff" : "#102532"}
+                  strokeWidth="2"
+                />
               </g>
             ))}
           {marker && (

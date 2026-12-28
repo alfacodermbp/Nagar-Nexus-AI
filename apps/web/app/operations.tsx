@@ -458,27 +458,6 @@ export default function Operations(props: Props) {
   const live = call && call.state !== "end";
   return (
     <section className="ops">
-      {staff && (
-        <div className="opTabs">
-          {labels.map((label, i) => {
-            const Icon = icons[i];
-            return i !== 4 ? (
-              <button
-                key={label}
-                aria-pressed={tab === i}
-                onClick={() => {
-                  error("");
-                  say("");
-                  choose(i);
-                }}
-              >
-                <Icon />
-                {label}
-              </button>
-            ) : null;
-          })}
-        </div>
-      )}
       <div className="between opTitle">
         <div>
           <div className="eyebrow">

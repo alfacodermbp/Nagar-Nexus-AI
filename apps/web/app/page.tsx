@@ -37,9 +37,30 @@ import {
   Truck,
   CheckCircle2,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  Menu,
   PanelLeft,
+  SlidersHorizontal,
   Download,
   Printer,
+  Briefcase,
+  Compass,
+  GitBranch,
+  Activity,
+  History,
+  Sliders,
+  BarChart3,
+  Bot,
+  Calendar,
+  Bell,
+  Shield,
+  FilePlus2,
+  Bus,
+  Phone,
+  Route,
+  ClipboardList,
+  Clock,
 } from "lucide-react";
 import type { LabResult } from "./lab";
 const Lab = dynamic(() => import("./lab").then((m) => m.Lab));
@@ -547,6 +568,10 @@ export default function Page() {
     [note, O] = useState(""),
     [filters, Q] = useState<Record<string, string>>({}),
     [side, H] = useState(true),
+    [menu, openMenu] = useState(false),
+    [sidebarOpen, setSidebarOpen] = useState(true),
+    [showAllCases, setShowAllCases] = useState(false),
+    menuRef = useRef<HTMLDivElement>(null),
     [params, S] = useState(parameters),
     [sim, M] = useState<{ before: Plan; after: Plan }>(),
     [after, A] = useState(true),
@@ -728,6 +753,7 @@ export default function Page() {
       guide(true);
       N("");
       W("");
+      openMenu(false);
       P("");
       Q({});
       select("");
@@ -738,6 +764,7 @@ export default function Page() {
       } else T(r === "citizen" && target === "Cases" ? "Home" : target);
       window.scrollTo(0, 0);
       setForecast(undefined);
+    openMenu(false);
       if (r !== "worker") {
         owner.current = "";
         queued([]);
@@ -761,6 +788,7 @@ export default function Page() {
       trial.current = "";
     } else if (token.current) void api("/logout", {}).catch(() => {});
     setForecast(undefined);
+    openMenu(false);
     X([80.32, 26.48]);
     token.current = "";
     setDirectory(undefined);
@@ -775,6 +803,22 @@ export default function Page() {
   }
   const role = data?.user.role,
     staff = role === "officer" || role === "admin";
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") openMenu(false);
+    };
+    const onClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node))
+        openMenu(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mousedown", onClick);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousedown", onClick);
+    };
+  }, [menu]);
   const filtered =
     data?.cases.filter((c) =>
       Object.entries(filters).every(
@@ -847,30 +891,60 @@ export default function Page() {
     URL.revokeObjectURL(a.href);
   }
   return (
-    <main lang={hi ? "hi" : "en"} className={light ? "light" : ""}>
-      <header>
-        <button
-          className="brand"
-          onClick={() => {
-            if (!data) {
-              P("");
-              window.scrollTo(0, 0);
-            } else {
-              select("");
-              if (role === "citizen") T("Home");
-            }
-          }}
-        >
-          <img alt="" src="/mark.svg" />
-          NAGAR NEXUS <b>AI</b>
-        </button>
+    <main lang={hi ? "hi" : "en"} className={light ? "light citizenTheme" : ""}>
+      <header className={data ? "dashHeader" : ""}>
+        <div className="row headerLeft">
+          {data && (
+            <button
+              className="iconBtn"
+              aria-label="Toggle sidebar"
+              aria-expanded={sidebarOpen}
+              title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+              onClick={() => {
+                setSidebarOpen(!sidebarOpen);
+                openMenu(!menu);
+              }}
+            >
+              <Menu />
+            </button>
+          )}
+          <button
+            className="brand"
+            onClick={() => {
+              if (!data) {
+                P("");
+                window.scrollTo(0, 0);
+              } else {
+                select("");
+                if (role === "citizen") T("Home");
+              }
+            }}
+          >
+            <img alt="" src="/mark.svg" />
+            NAGAR NEXUS <b>AI</b>
+          </button>
+          {data && <span className="rolePill">{role}</span>}
+        </div>
         {!data && (
           <div className="overviewLinks">
             <a href="#workflow">How it works</a>
             <a href="#sources">Map data</a>
           </div>
         )}
-        <div className="row">
+        <div className="row headerRight">
+          {data && staff && (
+            <GlobalAlerts key={role} api={api} open={() => T("Alert Center")} />
+          )}
+          {data && (
+            <button
+              className="iconBtn"
+              aria-label="Refresh"
+              disabled={busy}
+              onClick={() => act(refresh)}
+            >
+              <RefreshCw />
+            </button>
+          )}
           <span className="city">
             <MapPin size={16} /> Kanpur, UP
           </span>
@@ -885,7 +959,11 @@ export default function Page() {
           >
             {hi ? "English" : "हिन्दी"}
           </button>
-          <button aria-label="Toggle theme" onClick={() => theme(!light)}>
+          <button
+            className="iconBtn"
+            aria-label="Toggle theme"
+            onClick={() => theme(!light)}
+          >
             {light ? <Moon /> : <Sun />}
           </button>
           {data ? (
@@ -893,16 +971,17 @@ export default function Page() {
               <span className="identity" title={data.user.id}>
                 {data.user.id}
               </span>
-              <button aria-label="Sign out" onClick={exit}>
+              <button className="iconBtn" aria-label="Sign out" onClick={exit}>
                 <LogOut />
               </button>
             </>
-          ) : null}
+          ) : (
+            <button className="outline" onClick={() => portalFor("worker")}>
+              Sign in <ArrowUpRight />
+            </button>
+          )}
         </div>
       </header>
-      {staff && (
-        <GlobalAlerts key={role} api={api} open={() => T("Alert Center")} />
-      )}
       {judge && (
         <div className="roleBar">
           <div className="roleTabs" role="group" aria-label="Demo roles">
@@ -1014,8 +1093,8 @@ export default function Page() {
                   });
                 }}
               >
-                <div className="between">
-                  <b>
+                <div className="between loginHead">
+                  <span className="eyebrow">
                     {
                       (
                         {
@@ -1026,9 +1105,10 @@ export default function Page() {
                         } as Record<string, string>
                       )[portal]
                     }
-                  </b>
+                  </span>
                   <button
                     type="button"
+                    className="closeBtn"
                     aria-label="Close"
                     disabled={busy}
                     onClick={() => {
@@ -1074,7 +1154,7 @@ export default function Page() {
                   health.supabase &&
                   process.env.NEXT_PUBLIC_SUPABASE_URL &&
                   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY && (
-                    <>
+                    <div className="stack">
                       <button
                         type="button"
                         className="outline"
@@ -1099,26 +1179,30 @@ export default function Page() {
                             : "Citizen preview · Separate local data. Use test data only."}
                         </small>
                       )}
-                    </>
+                    </div>
                   )}
                 {local && !register && (
-                  <>
-                    <small>
-                      Choose a seeded account · password Kanpur!2026
-                    </small>
-                    <div className="row">
+                  <label>
+                    Choose a seeded account · password Kanpur!2026
+                    <select
+                      aria-label="Seeded account"
+                      value={roles.includes(name) ? name : ""}
+                      onChange={(e) => {
+                        if (e.target.value) portalFor(e.target.value);
+                      }}
+                    >
+                      <option value="" disabled>
+                        Select account
+                      </option>
                       {roles.map((r) => (
-                        <button
-                          className={name === r ? "on" : ""}
-                          type="button"
-                          key={r}
-                          onClick={() => portalFor(r)}
-                        >
-                          {r}
-                        </button>
+                        <option key={r} value={r}>
+                          {r === "admin"
+                            ? "Administrator (admin)"
+                            : r[0].toUpperCase() + r.slice(1) + " (" + r + ")"}
+                        </option>
                       ))}
-                    </div>
-                  </>
+                    </select>
+                  </label>
                 )}
                 <label>
                   {local ? "Username" : hi ? "ईमेल" : "Email"}
@@ -1157,6 +1241,7 @@ export default function Page() {
                 {!judge && portal === "citizen" && (
                   <button
                     type="button"
+                    className="linkBtn"
                     onClick={() => {
                       Reg(!register);
                       N("");
@@ -1217,54 +1302,130 @@ export default function Page() {
               )}
             </div>
           )}
-          <nav inert={busy} aria-label="Workspace" className="row">
-            <button aria-label="Toggle panel" onClick={() => H(!side)}>
-              <PanelLeft />
-            </button>
-            <ToolGuide
-              key={data.user.id}
-              api={api}
-              data={data}
-              directory={directory}
-              hi={hi}
-              role={data.user.role}
-              local={!!local}
-              tab={tab}
-              go={(t, value) => {
-                if (
-                  t === "Cases" &&
-                  value &&
-                  data.cases.some((c) => c.id === value)
-                ) {
-                  select(value);
-                  return;
-                }
-                select("");
-                Q(t === "Cases" && value ? { ward: value } : {});
-                setTarget(value || "");
-                T(t);
-              }}
-            />
-            <button
-              aria-label="Refresh"
-              disabled={busy}
-              onClick={() => act(refresh)}
+          <div className="appShell">
+            <aside
+              className={
+                "appSidebar " + (sidebarOpen ? "expanded" : "collapsed")
+              }
+              ref={menuRef}
             >
-              <RefreshCw />
-            </button>
-            <small>
-              {judge
-                ? "GUIDED DEMO"
-                : health?.demo
-                  ? useHosted
-                    ? health.hosted
-                      ? "SUPABASE · HOSTED"
-                      : "SUPABASE · LOCAL DATA"
-                    : "SEED"
-                  : "LIVE DB"}{" "}
-              · {role} {busy ? "· Working…" : ""}
-            </small>
-          </nav>
+              <button
+                type="button"
+                className="mobileMenuTrigger"
+                aria-expanded={menu}
+                aria-haspopup="menu"
+                onClick={() => openMenu(!menu)}
+              >
+                <Menu />
+                <span>{tab}</span>
+                <ChevronDown />
+              </button>
+              <nav className={"sideNav " + (menu ? "open" : "")} role="menu">
+                {(
+                  [
+                    ["Cases", Briefcase],
+                    ...(role === "citizen"
+                      ? [
+                          ["Home", Briefcase],
+                          ["Report", FilePlus2],
+                          ["Smart Transit", Bus],
+                          ...(local ? [["Phone Services", Phone]] : []),
+                        ]
+                      : []),
+                    ...(staff
+                      ? [
+                          ["Command Center", Compass],
+                          ["FutureLab", Sliders],
+                          ["CityGraph", GitBranch],
+                          ["Pulse", Activity],
+                          ["Field GPS", MapPin],
+                          ["Replay", History],
+                          ["Simulate", CloudRain],
+                          ["Insights", BarChart3],
+                        ]
+                      : role === "worker"
+                        ? [["Route", Route]]
+                        : []),
+                    ["Copilot", Bot],
+                    ["Schedule", Calendar],
+                    ["Updates", Bell],
+                    ...(role === "admin" ? [["Admin", Shield]] : []),
+                  ] as [string, typeof Briefcase][]
+                ).map(([t, Icon]) =>
+                  t === "Command Center" ? (
+                    <div className="subWrap" key={t}>
+                      <button
+                        role="menuitem"
+                        aria-haspopup="menu"
+                        title={t}
+                        className={
+                          [
+                            "Command Center",
+                            "Smart Transit",
+                            "Drone Intelligence",
+                            "Citizen Grievances",
+                            "Alert Center",
+                          ].includes(tab)
+                            ? "on between"
+                            : "between"
+                        }
+                        onClick={() => {
+                          select("");
+                          T("Smart Transit");
+                          openMenu(false);
+                        }}
+                      >
+                        <span className="sideItem">
+                          <Icon />
+                          <span className="sideLabel">{t}</span>
+                        </span>
+                        <ChevronRight className="sideChevron" />
+                      </button>
+                      <div className="subMenu panel" role="menu">
+                        {[
+                          "Smart Transit",
+                          "Drone Intelligence",
+                          "Citizen Grievances",
+                          "Alert Center",
+                        ].map((sub) => (
+                          <button
+                            role="menuitem"
+                            className={sub === tab ? "on" : ""}
+                            key={sub}
+                            onClick={() => {
+                              select("");
+                              T(sub);
+                              openMenu(false);
+                            }}
+                          >
+                            {sub}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      role="menuitem"
+                      title={t}
+                      className={t === tab ? "on between" : "between"}
+                      key={t}
+                      onClick={() => {
+                        select("");
+                        T(t);
+                        openMenu(false);
+                      }}
+                    >
+                      <span className="sideItem">
+                        <Icon />
+                        <span className="sideLabel">{t}</span>
+                      </span>
+                      {t === tab && <ChevronRight className="sideChevron" />}
+                    </button>
+                  ),
+                )}
+              </nav>
+            </aside>
+            <div className="appMain">
           {banner && (
             <div className="taskHint" role="status">
               {banner}
@@ -1294,10 +1455,13 @@ export default function Page() {
             "Street routes",
             "Smart bins",
             "Storm desk",
+            "Alert Center",
             "Command Center",
             "Drone Intelligence",
             "Citizen Grievances",
             "Smart Transit",
+            "Drone Intelligence",
+            "Citizen Grievances",
             "Phone Services",
             "Alert Center",
           ].includes(tab) && (
@@ -1371,6 +1535,7 @@ export default function Page() {
           ) : (
             <section className="workspace">
               <Twin
+                lightMap={light}
                 road={
                   tab === "Street routes"
                     ? overlay.line
@@ -1542,58 +1707,66 @@ export default function Page() {
                   {tab === "Cases" &&
                     (c ? (
                       <>
-                        <button onClick={() => select("")}>← All cases</button>
-                        <b>
-                          {c.id} · {c.status}
-                        </b>
-                        <h2>{c.category}</h2>
-                        <small>
-                          {c.ward} · {c.priority} priority{" "}
-                          {c.worker && " · " + c.worker + " / V" + c.vehicle}
-                        </small>
-                        <p>{c.description}</p>
-                        {staff &&
-                          c.channel === "Sensor" &&
-                          c.status === "Completed" && (
+                        <button className="outline" onClick={() => select("")}>← All cases</button>
+                        <section className="panel stack">
+                          <b className="statusBadge" data-status={c.status}>
+                            {c.id} · {c.status}
+                          </b>
+                          <h2>{c.category}</h2>
+                          <small>
+                            {c.ward} · {c.priority} priority{" "}
+                            {c.worker && " · " + c.worker + " / V" + c.vehicle}
+                          </small>
+                          <p>{c.description}</p>
+                          {staff &&
+                            c.channel === "Sensor" &&
+                            c.status === "Completed" && (
+                              <button
+                                className="primary"
+                                disabled={busy}
+                                onClick={() =>
+                                  act(async () => {
+                                    await api("/bins/" + c.id + "/verify", {});
+                                    await refresh();
+                                  })
+                                }
+                              >
+                                Verify empty bin
+                              </button>
+                            )}
+                          {staff && c.status === "Verified" && (
                             <button
-                              className="primary"
-                              disabled={busy}
-                              onClick={() =>
-                                act(async () => {
-                                  await api("/bins/" + c.id + "/verify", {});
-                                  await refresh();
-                                })
-                              }
+                              className="outline"
+                              onClick={() => {
+                                select("");
+                                T("Street routes");
+                              }}
                             >
-                              Verify empty bin
+                              Plan street routes
                             </button>
                           )}
-                        {staff && c.status === "Verified" && (
-                          <button
-                            className="outline"
-                            onClick={() => {
-                              select("");
-                              T("Street routes");
-                            }}
-                          >
-                            Plan street routes
-                          </button>
-                        )}
-                        <CaseWatch
-                          key={c.id + (c.checks?.[0]?.state || "")}
-                          c={c}
-                          role={data.user.role}
-                          scoped={!!data.user.scope}
-                          api={api}
-                          local={!!local}
-                          refresh={refresh}
-                        />
-                        {c.channel && (
-                          <small>
-                            {c.channel} · {c.quality}{" "}
-                            {c.deadline ? " · SLA " + stamp(c.deadline) : ""}
-                          </small>
-                        )}
+                          <CaseWatch
+                            key={c.id + (c.checks?.[0]?.state || "")}
+                            c={c}
+                            role={data.user.role}
+                            scoped={!!data.user.scope}
+                            api={api}
+                            local={!!local}
+                            refresh={refresh}
+                          />
+                          {c.channel && (
+                            <small>
+                              {c.channel} · {c.quality}{" "}
+                              {c.deadline ? " · SLA " + stamp(c.deadline) : ""}
+                            </small>
+                          )}
+                          {c.duplicate && (
+                            <strong>
+                              Possible duplicate of {c.duplicate} · review
+                              together
+                            </strong>
+                          )}
+                        </section>
                         <Share id={c.id} status={record?.status || c.status} />
                         {(staff || role === "worker") && (
                           <>
@@ -1619,12 +1792,6 @@ export default function Page() {
                               </div>
                             )}
                           </>
-                        )}
-                        {c.duplicate && (
-                          <strong>
-                            Possible duplicate of {c.duplicate} · review
-                            together
-                          </strong>
                         )}
                         {c.assessment ? (
                           <div className="panel">
@@ -1730,19 +1897,21 @@ export default function Page() {
                           <small role="status">{comparison}</small>
                         )}
                         {Object.entries(photos).map(([k, v]) => (
-                          <div key={k}>
-                            {k}
-                            <img alt={k} src={v} referrerPolicy="no-referrer" />
+                          <div className="panel" key={k}>
+                            <small>{k}</small>
+                            <img className="casePhoto" alt={k} src={v} referrerPolicy="no-referrer" />
                           </div>
                         ))}
-                        {c.history.map((h) => (
-                          <div className="event" key={h.at}>
-                            {h.status}
-                            <small>
-                              {stamp(h.at)} IST · {h.note}
-                            </small>
-                          </div>
-                        ))}
+                        <section className="panel stack">
+                          {c.history.map((h) => (
+                            <div className="event" key={h.at}>
+                              {h.status}
+                              <small>
+                                {stamp(h.at)} IST · {h.note}
+                              </small>
+                            </div>
+                          ))}
+                        </section>
                         {staff && c.status === "Verified" && (
                           <>
                             <label>
@@ -1859,35 +2028,121 @@ export default function Page() {
                             </button>
                           </div>
                         ))}
-                        <button onClick={() => window.print()}>
+                        <button className="outline" onClick={() => window.print()}>
                           <Printer />
                           Print case / PDF
                         </button>
                       </>
                     ) : (
                       <>
-                        <h2>
-                          {staff
-                            ? "Command center"
-                            : role === "worker"
-                              ? "My tasks"
-                              : "My reports"}
-                        </h2>
+                        <div className="between cmdHead">
+                          <h2>
+                            {staff
+                              ? "Command center"
+                              : role === "worker"
+                                ? "My tasks"
+                                : "My reports"}
+                          </h2>
+                          <small className="seedBadge">
+                            {judge
+                              ? "GUIDED DEMO"
+                              : health?.demo
+                                ? useHosted
+                                  ? health.hosted
+                                    ? "SUPABASE · HOSTED"
+                                    : "SUPABASE · LOCAL DATA"
+                                  : "SEED"
+                                : "LIVE DB"}{" "}
+                            · {role} {busy ? "· Working…" : ""}
+                          </small>
+                        </div>
                         <div className="metrics">
                           {[
-                            [active.length, "Open"],
-                            [filtered.filter(overdue).length, "Over 24h"],
+                            [active.length, "Open", ClipboardList],
+                            [filtered.filter(overdue).length, "Over 24h", Clock],
                             [
                               filtered.filter((x) => x.status === "Resolved")
                                 .length,
                               "Resolved",
+                              CheckCircle2,
                             ],
-                          ].map(([n, l]) => (
-                            <div key={l}>
-                              {n}
-                              <small>{l}</small>
+                          ].map(([n, l, Icon]) => {
+                            const KpiIcon = Icon as typeof ClipboardList;
+                            return (
+                              <div className="kpiCard" key={String(l)}>
+                                <span className="kpiIcon">
+                                  <KpiIcon />
+                                </span>
+                                <div>
+                                  <strong>{n as number}</strong>
+                                  <small>{String(l)}</small>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <div className="filterPanel stack">
+                          <details open>
+                            <summary>
+                              <span className="row">
+                                <SlidersHorizontal />
+                                <span>
+                                  {
+                                    Object.entries(filters).filter(
+                                      ([k, v]) => k !== "search" && v,
+                                    ).length
+                                  }{" "}
+                                  active
+                                </span>
+                              </span>
+                              <ChevronDown />
+                            </summary>
+                            <div className="filterBody stack">
+                              <input
+                                placeholder="Find ward, text or ID"
+                                value={filters.search || ""}
+                                onChange={(e) =>
+                                  Q({ ...filters, search: e.target.value })
+                                }
+                              />
+                              <div className="filters">
+                                {(
+                                  ["ward", "category", "priority", "status"] as const
+                                ).map((k) => (
+                                  <select
+                                    aria-label={k}
+                                    key={k}
+                                    value={filters[k] || ""}
+                                    onChange={(e) =>
+                                      Q({ ...filters, [k]: e.target.value })
+                                    }
+                                  >
+                                    <option value="">All · {k}</option>
+                                    {Array.from(
+                                      new Set(data.cases.map((x) => x[k])),
+                                    ).map((s) => (
+                                      <option key={s}>{s}</option>
+                                    ))}
+                                  </select>
+                                ))}
+                              </div>
+                              <div className="row">
+                                <input
+                                  type="date"
+                                  aria-label="Date"
+                                  value={filters.date || ""}
+                                  onChange={(e) =>
+                                    Q({ ...filters, date: e.target.value })
+                                  }
+                                />
+                                <button className="outline" onClick={() => Q({})}>Reset</button>
+                                <button className="csvBtn" onClick={csv}>
+                                  <Download />
+                                  CSV
+                                </button>
+                              </div>
                             </div>
-                          ))}
+                          </details>
                         </div>
                         {staff && (
                           <div className="row">
@@ -1912,78 +2167,53 @@ export default function Page() {
                             ))}
                           </div>
                         )}
-                        <input
-                          placeholder={
-                            hi ? "वार्ड या शिकायत नंबर" : "Find ward, text or ID"
-                          }
-                          value={filters.search || ""}
-                          onChange={(e) =>
-                            Q({ ...filters, search: e.target.value })
-                          }
-                        />
-                        <div className="filters">
-                          {(
-                            ["ward", "category", "priority", "status"] as const
-                          ).map((k) => (
-                            <select
-                              aria-label={k}
-                              key={k}
-                              value={filters[k] || ""}
-                              onChange={(e) =>
-                                Q({ ...filters, [k]: e.target.value })
-                              }
-                            >
-                              <option value="">All · {k}</option>
-                              {Array.from(
-                                new Set(data.cases.map((x) => x[k])),
-                              ).map((s) => (
-                                <option key={s}>{s}</option>
-                              ))}
-                            </select>
-                          ))}
-                        </div>
-                        <div className="row">
-                          <input
-                            type="date"
-                            aria-label="Date"
-                            value={filters.date || ""}
-                            onChange={(e) =>
-                              Q({ ...filters, date: e.target.value })
-                            }
-                          />
-                          <button onClick={() => Q({})}>Reset</button>
-                          <button onClick={csv}>
-                            <Download />
-                            CSV
-                          </button>
-                        </div>
                         {!filtered.length && (
                           <p>No matching cases. Refresh for updates.</p>
                         )}
-                        {filtered.map((x) => (
-                          <button
-                            className="case"
-                            key={x.id}
-                            onClick={() => select(x.id)}
-                          >
-                            <i
-                              className={x.priority === "High" ? "amber" : ""}
-                            />
-                            <span>
-                              {x.category}
-                              <small>
-                                {x.ward} · {x.id} · {stamp(x.created)}
-                              </small>
-                            </span>
-                            <b>
-                              {["Due", "Review"].includes(
-                                x.checks?.[0]?.state || "",
-                              )
-                                ? "Rain · " + x.checks?.[0]?.state
-                                : x.status}
-                            </b>
-                          </button>
-                        ))}
+                        <div className="caseList panel">
+                          {(showAllCases ? filtered : filtered.slice(0, 3)).map((x) => (
+                            <button
+                              className={"case" + (x.id === id ? " selected" : "")}
+                              key={x.id}
+                              onClick={() => select(x.id)}
+                            >
+                              <i
+                                className={x.priority === "High" ? "amber" : ""}
+                              />
+                              <span>
+                                {x.category}
+                                <small>
+                                  {x.ward} · {x.id} · {stamp(x.created)}
+                                </small>
+                              </span>
+                              <b data-status={x.status}>
+                                {["Due", "Review"].includes(
+                                  x.checks?.[0]?.state || "",
+                                )
+                                  ? "Rain · " + x.checks?.[0]?.state
+                                  : x.status}
+                              </b>
+                              <ChevronRight className="caseArrow" />
+                            </button>
+                          ))}
+                          {filtered.length > 3 && (
+                            <button
+                              type="button"
+                              className="viewMoreBtn"
+                              onClick={() => setShowAllCases(!showAllCases)}
+                            >
+                              {showAllCases ? (
+                                <>
+                                  Show less <ChevronUp />
+                                </>
+                              ) : (
+                                <>
+                                  View more ({filtered.length - 3}) <ChevronDown />
+                                </>
+                              )}
+                            </button>
+                          )}
+                        </div>
                       </>
                     ))}
                   {["Simulate", "Route"].includes(tab) && (
@@ -2160,31 +2390,33 @@ export default function Page() {
                             : "No verified collection schedule supplied."}
                         </small>
                       )}
-                      {data.schedules
-                        .filter((s) => !target || s.ward === target)
-                        .map((s) => (
-                          <div key={s.ward} className="between">
-                            {s.ward}
-                            <b>{s.slot}</b>
-                            <small>
-                              {directory?.pickups.find((v) => v.ward === s.ward)
-                                ?.service_day || "No pickup recorded"}
-                            </small>
-                            {staff && (
-                              <button
-                                disabled={busy}
-                                onClick={() =>
-                                  act(async () => {
-                                    await api("/pickup", s);
-                                    await refresh();
-                                  })
-                                }
-                              >
-                                Record pickup
-                              </button>
-                            )}
-                          </div>
-                        ))}
+                      <section className="panel stack">
+                        {data.schedules
+                          .filter((s) => !target || s.ward === target)
+                          .map((s) => (
+                            <div key={s.ward} className="between">
+                              {s.ward}
+                              <b>{s.slot}</b>
+                              <small>
+                                {directory?.pickups.find((v) => v.ward === s.ward)
+                                  ?.service_day || "No pickup recorded"}
+                              </small>
+                              {staff && (
+                                <button
+                                  disabled={busy}
+                                  onClick={() =>
+                                    act(async () => {
+                                      await api("/pickup", s);
+                                      await refresh();
+                                    })
+                                  }
+                                >
+                                  Record pickup
+                                </button>
+                              )}
+                            </div>
+                          ))}
+                      </section>
                       <small>
                         Fleet ·{" "}
                         {data.vehicles.filter((v) => v.available).length}{" "}
@@ -2225,7 +2457,7 @@ export default function Page() {
                             />
                           </div>
                         ))}
-                      <button onClick={() => window.print()}>
+                      <button className="outline" onClick={() => window.print()}>
                         <Printer />
                         Print PDF
                       </button>
@@ -2233,63 +2465,71 @@ export default function Page() {
                   )}
                   {tab === "Admin" && (
                     <>
-                      <h2>Access control</h2>
-                      {data.people.map((p) => (
-                        <label key={p.id}>
-                          {p.id}
-                          <select
-                            disabled={
-                              p.id === data.user.id ||
-                              (judge && roles.includes(p.id))
+                      <section className="panel stack">
+                        <h2>Access control</h2>
+                        {data.people.map((p) => (
+                          <label key={p.id}>
+                            {p.id}
+                            <select
+                              disabled={
+                                p.id === data.user.id ||
+                                (judge && roles.includes(p.id))
+                              }
+                              value={p.role}
+                              onChange={(e) => {
+                                const r = e.target.value;
+                                if (confirm("Change access for " + p.id + "?"))
+                                  act(async () => {
+                                    await api("/roles/" + p.id + "/" + r, {});
+                                    await refresh();
+                                  });
+                              }}
+                            >
+                              {roles.map((r) => (
+                                <option key={r}>{r}</option>
+                              ))}
+                            </select>
+                          </label>
+                        ))}
+                      </section>
+                      <section className="panel stack">
+                        <h2>Fleet availability</h2>
+                        {data.vehicles.map((v) => (
+                          <button
+                            key={v.id}
+                            className="outline"
+                            disabled={busy}
+                            onClick={() =>
+                              act(async () => {
+                                await api(
+                                  "/vehicles/" + v.id + "/" + !v.available,
+                                  {},
+                                );
+                                await refresh();
+                              })
                             }
-                            value={p.role}
-                            onChange={(e) => {
-                              const r = e.target.value;
-                              if (confirm("Change access for " + p.id + "?"))
-                                act(async () => {
-                                  await api("/roles/" + p.id + "/" + r, {});
-                                  await refresh();
-                                });
-                            }}
                           >
-                            {roles.map((r) => (
-                              <option key={r}>{r}</option>
-                            ))}
-                          </select>
-                        </label>
-                      ))}
-                      <h2>Fleet availability</h2>
-                      {data.vehicles.map((v) => (
-                        <button
-                          key={v.id}
-                          className="outline"
-                          disabled={busy}
-                          onClick={() =>
-                            act(async () => {
-                              await api(
-                                "/vehicles/" + v.id + "/" + !v.available,
-                                {},
-                              );
-                              await refresh();
-                            })
-                          }
-                        >
-                          V{v.id} ·{" "}
-                          {v.available ? "Take offline" : "Return to service"}
-                        </button>
-                      ))}
-                      <h2>Audit log</h2>
-                      {data.audit.map((a) => (
-                        <small key={a.at}>
-                          {stamp(a.at)} · {a.actor} · {a.event}
-                        </small>
-                      ))}
+                            V{v.id} ·{" "}
+                            {v.available ? "Take offline" : "Return to service"}
+                          </button>
+                        ))}
+                      </section>
+                      <section className="panel stack">
+                        <h2>Audit log</h2>
+                        {data.audit.map((a) => (
+                          <small className="auditRow" key={a.at}>
+                            {stamp(a.at)} · {a.actor} · {a.event}
+                          </small>
+                        ))}
+                      </section>
                     </>
                   )}
                 </aside>
               )}
             </section>
           )}
+            </div>
+          </div>
         </>
       )}
     </main>
