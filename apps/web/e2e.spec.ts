@@ -506,7 +506,7 @@ test("Sky camera, global sound, navigation and case review", async ({
   await click("Stop simulation");
   await click("Reset simulation");
   await page.getByLabel("Inspection source").selectOption("MP4");
-  await page.locator('.skyDesk input[type="file"]').setInputFiles({
+  await page.locator('.skyDesk input[accept="video/mp4"]').setInputFiles({
     name: "bad.mp4",
     mimeType: "video/mp4",
     buffer: Buffer.from("corrupt"),

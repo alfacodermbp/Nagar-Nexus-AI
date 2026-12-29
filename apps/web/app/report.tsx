@@ -10,6 +10,7 @@ type Speech = {
   onresult: (e: { results: { transcript: string }[][] }) => void;
 };
 type Props = {
+  cancelCapture?: (discard: boolean) => void;
   transit?: boolean;
   capture?: import("./waste-capture").Draft;
   hi?: boolean;
@@ -55,6 +56,7 @@ export async function preparePhoto(file: File) {
   }
 }
 export default function Report({
+  cancelCapture,
   transit,
   capture,
   api,
@@ -76,6 +78,13 @@ export default function Report({
             capture.issue,
             capture.material,
             capture.source,
+            capture.model,
+            capture.score
+              ? "Scene score " +
+                Math.round(capture.score * 100) +
+                "% (unverified)"
+              : "Needs review",
+            "Extent unknown · Normal priority suggested",
             new Date(capture.captured / 1000).toISOString(),
           ].join(" · ")
         : "",
@@ -98,7 +107,9 @@ export default function Report({
     [consent, allow] = useState(false),
     [auto, toggle] = useState(false),
     [confirmed, confirm] = useState(""),
-    [images, set] = useState<string[]>(capture ? [capture.image] : []),
+    [images, set] = useState<string[]>(
+      capture ? [capture.image, ...(capture.extra || [])] : [],
+    ),
     [message, say] = useState(""),
     [stage, wait] = useState(""),
     [language, lang] = useState("en-IN");
@@ -134,13 +145,28 @@ export default function Report({
   const key = category + pos.join();
   const hits = search?.key === key ? search.rows : undefined;
   const voice = useRef(false);
+  const [scheduled, schedule] = useState(false);
+  useEffect(() => {
+    if (!scheduled || !locationOK || !capture || !images.length) return;
+    const timer = setTimeout(() => {
+      schedule(false);
+      void run("Submitting…", () => submit(text, category));
+    }, 8000);
+    return () => clearTimeout(timer);
+    // A new pin or any evidence change cancels the previous timer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scheduled, locationOK, capture, images, text, category]);
   async function submit(description: string, kind: string) {
     if (!valid || (!demo && !locationOK))
       throw Error("Confirm the issue location first.");
+    if (capture && !images.length)
+      throw Error("Add a photo before submitting.");
     if (description.trim().length < 4)
       throw Error("Please describe the issue in a few words.");
     wait("Submitting report…");
-    request.current ||= crypto.randomUUID();
+    request.current ||= capture
+      ? "camera-" + capture.captured
+      : crypto.randomUUID();
     const { id } = await api<{ id: string }>("/complaints", {
       channel: capture ? "Camera" : voice.current ? "Voice" : "Web",
       language: language.startsWith("hi") ? "hi" : "en",
@@ -230,8 +256,33 @@ export default function Report({
         void run("Submitting…", () => submit(text, category));
       }}
     >
-      <h2>Report an issue</h2>
-      <fieldset disabled={busy} className="stack">
+      <h2>
+        {hi ? "शिकायत दर्ज करें" : capture ? "Review report" : "Report an issue"}
+      </h2>
+      {capture && (
+        <div className="row">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => cancelCapture?.(false)}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => cancelCapture?.(true)}
+          >
+            Retake evidence
+          </button>
+        </div>
+      )}
+      {scheduled && (
+        <button type="button" onClick={() => schedule(false)}>
+          Cancel automatic submission · 8 seconds
+        </button>
+      )}
+      <fieldset disabled={busy || scheduled} className="stack">
         <label className="check">
           <input
             type="checkbox"
@@ -476,6 +527,15 @@ export default function Report({
               : "Follow instead of submitting"}
           </button>
         ))}
+        {capture && locationOK && images.length >= 3 && (
+          <button
+            type="button"
+            className="outline"
+            onClick={() => schedule(true)}
+          >
+            Auto-submit these photos at this pin in 8 seconds
+          </button>
+        )}
         <button className="primary" disabled={!valid || (!demo && !locationOK)}>
           {hi ? "शिकायत भेजें" : "Submit report"} <ArrowRight />
         </button>

@@ -6,9 +6,13 @@ export type Reading = {
   material?: string;
   objects?: Region[];
   local?: boolean;
+  sceneScore?: number;
 };
 export type Draft = {
   image: string;
+  extra?: string[];
+  score?: number;
+  model?: string;
   captured: number;
   issue: string;
   source: string;
@@ -96,6 +100,8 @@ export function snapshot(
   thumb.height = Math.max(48, Math.round(cut.height * scale));
   thumb.getContext("2d")!.drawImage(cut, 0, 0, thumb.width, thumb.height);
   return {
+    score: r.sceneScore,
+    model: r.local ? "Nexus scene v1" : "Gemini review",
     image: thumb.toDataURL("image/jpeg", 0.85),
     source,
     captured,
@@ -153,6 +159,13 @@ export function CaptureReview({
         src={draft.image}
         alt="Waste capture for review"
       />
+      {draft.extra?.length ? (
+        <div className="photoStrip">
+          {draft.extra.map((src, i) => (
+            <img key={i} alt={"Evidence " + (i + 2)} width={84} src={src} />
+          ))}
+        </div>
+      ) : null}
       <strong>
         {draft.issue} · {kind(draft.material)}
       </strong>
@@ -163,7 +176,7 @@ export function CaptureReview({
       <details>
         <summary>Check material</summary>
         <label>
-          Staff classification
+          Review classification
           <select
             disabled={busy}
             value={material}

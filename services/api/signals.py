@@ -151,6 +151,8 @@ def change(q, cid, status, is_local):
         x=c["x"] if not c["ref"] else None,
         y=c["y"] if not c["ref"] else None,
     )
+    if status == "Submitted" and c["channel"] == "Camera" and not c["duplicate"]:
+        alarm(q, "Waste report for review", c["ward"], cid, origin, "Warning")
     if status == "Submitted" and c["category"] == "Blocked drain":
         alarm(q, "Blocked drain", c["ward"], cid, origin, "High")
     if status in ("Escalated", "Disputed"):

@@ -66,7 +66,7 @@ export function useInbox(owner: string) {
         [owner]:
           typeof value === "number"
             ? current.filter((d) => d.captured !== value)
-            : [...current, value],
+            : current.some(d=>d.captured===value.captured)?current.map(d=>d.captured===value.captured?value:d):[...current, value],
       };
     });
     if (persist)

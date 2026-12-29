@@ -124,7 +124,7 @@ Material = Literal[
 
 class Candidate(Sample):
     cid: str = Field(min_length=1, max_length=40)
-    source: Literal["Webcam", "Bridge", "Replay", "MP4"]
+    source: Literal["Webcam", "Bridge", "Replay", "MP4","Photo"]
     material: Material
     issue: Literal["Garbage pile", "Overflowing bin", "Discarded litter"]
 

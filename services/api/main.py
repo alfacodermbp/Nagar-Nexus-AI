@@ -315,6 +315,8 @@ async def guard(req: Request, call):
             return JSONResponse({"detail": "Upload limit 3 MB"}, 413)
     # JWT shape selects an isolated data store. Supabase authenticates every such request.
     scope = req.headers.get("x-nagar-trial", "")
+    if hosted and (scope or req.url.path.rstrip("/") == "/api/v1/guide" or req.headers.get("authorization","").startswith("Bearer guide-")):
+        return JSONResponse({"detail":"Authentication required"},403)
     if re.fullmatch("[a-f0-9]{64}", scope):
         return await guide.dispatch(sys.modules[__name__], req, call, scope)
     if req.url.path.rstrip("/") == "/api/v1/guide":
@@ -411,7 +413,7 @@ def login(mode: str, b: Login):
 def identity(authorization: str = Header("")):
     check(authorization.startswith("Bearer "), "Sign in required", 401)
     token = authorization[7:]
-    if guide.path.get():
+    if not hosted and guide.path.get():
         name = token.removeprefix("guide-")
         check(name in roles)
         return {"id": name, "role": name}
@@ -516,6 +518,7 @@ def scores(rows):
 
 @api.post("/guide")
 def start_guide():
+    check(not hosted)
     return guide.create(sys.modules[__name__])
 
 

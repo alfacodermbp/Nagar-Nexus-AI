@@ -105,6 +105,12 @@ with (
         assert r.status_code == expected, (role, path, r.status_code, r.text[:100])
         return r.json()
 
+    assert client.post("/api/v1/guide").status_code==403
+    assert client.get("/api/v1/complaints",headers={"Authorization":"Bearer guide-admin","X-Nagar-Trial":"a"*64}).status_code==403
+    call("citizen","drones",expected=403)
+    call("worker","alerts",expected=403)
+    for account in ("citizen","worker","admin","officer"):
+        assert call(account,"complaints")["user"]["role"]==account
     cid = call(
         "citizen",
         "complaints",
@@ -144,7 +150,9 @@ with (
     assert call("officer", "transit/board")["origin"] == "No feed"
     assert call("officer", "drones")["devices"] == []
     call("officer", "transit/disruptions", {"rain": 60})
-    assert not call("officer", "alerts")["items"], "No transit alarms without a feed"
+    alerts = call("officer", "alerts")["items"]
+    assert any(a["title"] == "Waste report for review" for a in alerts)
+    assert not any("Transit" in a["title"] for a in alerts)
     call("citizen", "alerts", expected=403)
     assert len(objects) == 5
     for kind in ["before", "before2", "before3", "before4", "after"]:
@@ -159,7 +167,7 @@ with (
         assert client.post("/api/v1/bins/reading",json=b).status_code==403
         ok=client.post("/api/v1/bins/reading",json=b,headers={"X-Bin-Key":key})
         assert ok.status_code==200
-        assert call("officer", "alerts")["items"], "Registered bin should raise a real alert"
+        assert any(a["title"] == "Bin pickup needed" for a in call("officer","alerts")["items"])
         assert call("officer","bins")[0]["job"]["id"]==ok.json()["case"]
         assert client.post("/api/v1/bins/reading",json=b,headers={"X-Bin-Key":key}).status_code==409
 print("PostgreSQL and API workflow passed with simulated Auth and Storage HTTP")

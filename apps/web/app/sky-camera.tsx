@@ -29,7 +29,15 @@ type Alert = {
   ward: string;
   state: string;
 };
-export function GlobalAlerts({ api, open }: { api: Api; open: () => void }) {
+export function GlobalAlerts({
+  api,
+  open,
+  cameraOnly = false,
+}: {
+  api: Api;
+  open: () => void;
+  cameraOnly?: boolean;
+}) {
   const [volume, setVolume] = useState(0.4),
     [enabled, enable] = useState(false),
     [audioError, setAudioError] = useState(""),
@@ -127,7 +135,7 @@ export function GlobalAlerts({ api, open }: { api: Api; open: () => void }) {
     }
     window.addEventListener(armEvent, arm);
     window.addEventListener(alarmEvent, notifyCamera);
-    void listen();
+    if (!cameraOnly) void listen();
     return () => {
       window.removeEventListener(armEvent, arm);
       window.removeEventListener(alarmEvent, notifyCamera);
@@ -137,13 +145,15 @@ export function GlobalAlerts({ api, open }: { api: Api; open: () => void }) {
       void context.current?.close();
       context.current = null;
     };
-  }, [beep, unlock]);
+  }, [beep, unlock, cameraOnly]);
   return (
     <div className="skyAlerts row">
-      <button onClick={open}>
-        <Bell />
-        {count} open
-      </button>
+      {!cameraOnly && (
+        <button onClick={open}>
+          <Bell />
+          {count} open
+        </button>
+      )}
       <button
         aria-label={enabled ? "Mute alerts" : "Enable sound"}
         aria-pressed={enabled}
@@ -252,6 +262,19 @@ function Plot({ name, values }: { name: string; values: number[] }) {
     </div>
   );
 }
+function sharpEnough(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const a = ctx.getImageData(0, 0, w, h).data;
+  let total = 0,
+    n = 0;
+  for (let y = 1; y < h - 1; y += 5)
+    for (let x = 1; x < w - 1; x += 5) {
+      const i = (y * w + x) * 4 + 1;
+      total +=
+        (4 * a[i] - a[i - 4] - a[i + 4] - a[i - w * 4] - a[i + w * 4]) ** 2;
+      n++;
+    }
+  return n > 0 && total / n > 65;
+}
 export function Camera({
   webcam = false,
   citizen = false,
@@ -308,8 +331,10 @@ export function Camera({
     [picked, pick] = useState(""),
     [waiting, wait] = useState(false);
   const { drafts, update, notice: storageNote } = useContext(CaptureInbox)!;
+  const discarded = useRef(new Set<number>());
   const currentDraft =
     drafts.find((d) => d.captured === selectedTime) ?? drafts[0];
+  const [consent, allow] = useState(process.env.NAGAR_FIXTURES === "yes");
   const scanNow = useRef<() => void>(() => {});
   const candidate = reading && hazards.has(reading.issue);
   const preview = useRef<HTMLVideoElement>(null),
@@ -360,7 +385,7 @@ export function Camera({
     };
   }, [fid]);
   async function run() {
-    if (live) return;
+    if (live || (civic && !consent)) return;
     error("");
     if (civic) window.dispatchEvent(new Event(armEvent));
     start(true);
@@ -499,6 +524,8 @@ export function Camera({
           lastIssue = "",
           lastCapture = 0,
           lastPhoto: Uint8ClampedArray | undefined;
+        let group: Draft | undefined,
+          prints: Uint8ClampedArray[] = [];
         let previous: Uint8ClampedArray | undefined,
           pending = false,
           count = 0;
@@ -562,9 +589,39 @@ export function Camera({
               if (d) {
                 lastCapture = Date.now();
                 lastPhoto = pixels;
+                group = d;
+                prints = [pixels];
                 update(d);
                 message("");
                 if (downloads) save(d);
+              }
+            } else if (
+              stable &&
+              group &&
+              lastPhoto &&
+              result.issue === group.issue &&
+              prints.length < 4 &&
+              !changedScene(pixels, lastPhoto)
+            ) {
+              const different = prints.every(
+                (p) =>
+                  pixels.reduce((v, c, i) => v + Math.abs(c - p[i]), 0) /
+                    pixels.length >
+                  4,
+              );
+              if (
+                different &&
+                sharpEnough(paint, sample.width, sample.height)
+              ) {
+                const extra = snapshot(sample, result, source, captured);
+                if (extra) {
+                  group = {
+                    ...group,
+                    extra: [...(group.extra || []), extra.image],
+                  };
+                  prints.push(pixels);
+                  if (!discarded.current.has(group.captured)) update(group);
+                }
               }
             }
             if (result.issue === "Clear") lastHazard = "";
@@ -747,6 +804,66 @@ export function Camera({
       <div className="panel stack">
         <div className="eyebrow">Source</div>
         <h3>{device || "Field camera"}</h3>
+        {citizen && <GlobalAlerts cameraOnly api={api} open={() => {}} />}
+        {civic && (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={consent}
+              disabled={live}
+              onChange={(e) => allow(e.target.checked)}
+            />
+            I authorize sampled analysis and local evidence capture.
+          </label>
+        )}
+        {localVision && !live && (
+          <label>
+            Inspect a photo
+            <input
+              type="file"
+              disabled={!consent}
+              accept="image/png,image/jpeg,image/webp"
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (!f || !consent) return;
+                try {
+                  if (
+                    f.size > 3000000 ||
+                    !["image/png", "image/jpeg", "image/webp"].includes(f.type)
+                  )
+                    throw Error("Use a JPEG, PNG or WebP up to 3 MB.");
+                  const bitmap = await createImageBitmap(f);
+                  const img = document.createElement("canvas");
+                  const scale = Math.min(
+                    960 / bitmap.width,
+                    540 / bitmap.height,
+                    1,
+                  );
+                  img.width = bitmap.width * scale;
+                  img.height = bitmap.height * scale;
+                  img
+                    .getContext("2d")!
+                    .drawImage(bitmap, 0, 0, img.width, img.height);
+                  bitmap.close();
+                  const captured = Date.now() * 1000;
+                  const result = await api<Reading>("/sky/scan", {
+                    local: true,
+                    captured,
+                    consent: true,
+                    image: img.toDataURL("image/jpeg", 0.85),
+                  });
+                  setReading(result);
+                  const d = snapshot(img, result, "Photo", captured);
+                  if (d) update(d);
+                  error("");
+                } catch (e) {
+                  error((e as Error).message);
+                }
+              }}
+            />
+          </label>
+        )}
         {simulation && (
           <>
             <small>Simulator · {simulation}</small>
@@ -977,9 +1094,10 @@ export function Camera({
             className="primary"
             disabled={
               !live &&
-              (localVision
-                ? !citizen && !state?.localCamera
-                : !civic && (!cid || !state?.model))
+              ((civic && !consent) ||
+                (localVision
+                  ? !citizen && !state?.localCamera
+                  : !civic && (!cid || !state?.model)))
             }
             onClick={() => (live ? shutdown.current() : void run())}
           >
@@ -1012,6 +1130,11 @@ export function Camera({
                 <strong>
                   {candidate ? "Review · " : ""}
                   {reading.issue}
+                  {reading.sceneScore
+                    ? " · " +
+                      Math.round(reading.sceneScore * 100) +
+                      "% scene score"
+                    : ""}
                 </strong>
                 <span>{reading.visible}</span>
                 {reading.material && wasteIssues.has(reading.issue) && (
@@ -1092,13 +1215,17 @@ export function Camera({
               citizen={citizen}
               onReport={onReport}
               cases={cases}
-              discard={() => update(d.captured)}
+              discard={() => {
+                discarded.current.add(d.captured);
+                update(d.captured);
+              }}
               submit={async (id, material) => {
                 const sent = await api<{ id: string }>("/sky/candidate", {
-                  ...d,
+                  source:d.source,captured:d.captured,image:d.image,issue:d.issue,
                   material,
                   cid: id,
                 });
+                discarded.current.add(d.captured);
                 update(d.captured);
                 message("Sent for review · " + id);
                 pick(sent.id);

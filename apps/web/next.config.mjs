@@ -22,7 +22,7 @@ for (const [name, value] of Object.entries(process.env)) {
 export default {
   devIndicators: false,
   allowedDevOrigins: ["127.0.0.1"],
-  env: { NAGAR_SAME_ORIGIN: process.env.VERCEL ? "yes" : "no" },
+  env: { NAGAR_FIXTURES: !process.env.VERCEL && process.env.NAGAR_E2E==="1" ? "yes":"no", NAGAR_SAME_ORIGIN: process.env.VERCEL ? "yes" : "no" },
   poweredByHeader: false,
   async headers() {
     return [

@@ -198,23 +198,18 @@ def infer(im):
         kind = "Uncertain"
         if eligible:
             idx = max(eligible, key=lambda i: scores[i])
-            x, y, r, b = windows[idx]
             kind = material(head, run(mobile, [prep(views[idx])])[0][0])
             # A close-up label cannot characterize a scene spanning several regions.
             if len(eligible) >= 3 and kind != "Possible medical":
                 kind = "Uncertain"
-            objects.append(
-                dict(
-                    label="Waste", score=round(scores[idx], 3), box=[x, y, r - x, b - y]
-                )
-            )
         # Context only. The staged red-can classifier must never trigger a local waste report.
         objects.extend(can_model.detect(im, 0.95)[:2])
         return dict(
             issue="Garbage pile" if eligible else "Uncertain",
             material=kind,
             objects=objects,
-            visible="Possible waste in highlighted region. Confirm on site."
+            sceneScore=round(max(scores[i] for i in eligible),3) if eligible else None,
+            visible="Possible waste in this scene. Check before reporting."
             if eligible
             else "No confident pile. Keep waste centered.",
             local=True,

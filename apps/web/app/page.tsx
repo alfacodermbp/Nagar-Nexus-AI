@@ -68,6 +68,14 @@ import {
 import type { LabResult } from "./lab";
 const Lab = dynamic(() => import("./lab").then((m) => m.Lab));
 const Replay = dynamic(() => import("./lab").then((m) => m.Replay));
+const fixtures = process.env.NAGAR_FIXTURES==="yes";
+const loginKey="nagar-auth-v2";
+async function hostedAuth(){
+ const {createClient}=await import("@supabase/supabase-js");
+ return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,{
+ auth:{persistSession:true,storage:window.sessionStorage,storageKey:loginKey,autoRefreshToken:true,detectSessionInUrl:false}
+ }).auth;
+}
 function Landing({
   hi,
   go,
@@ -606,6 +614,9 @@ export default function Page() {
     const auth = sessionAuth.current;
     if (auth && token.current) {
       const { data, error } = await auth.getSession();
+      if((error || !data.session) && auth===sessionAuth.current && !fixtures){
+        sessionStorage.removeItem(loginKey+":role");sessionStorage.removeItem(loginKey);window.location.reload();
+      }
       if (error || !data.session || auth !== sessionAuth.current)
         throw Error("Session expired. Please sign in again.");
       token.current = data.session.access_token;
@@ -623,6 +634,9 @@ export default function Page() {
       method: body ? "POST" : "GET",
       body: body ? JSON.stringify(body) : undefined,
     });
+    if(r.status===401 && auth && auth===sessionAuth.current && !fixtures){
+       sessionStorage.removeItem(loginKey);sessionStorage.removeItem(loginKey+":role");window.location.reload();
+    }
     if (!r.ok) {
       const body = await r.json().catch(() => null);
       throw Error(
@@ -658,6 +672,10 @@ export default function Page() {
       current = token.current;
     const next = await api<Data>("/complaints");
     if (current!==token.current && !session) return;
+    if(session && session!==sessionAuth.current)return;
+    if(session && !expectedRole && data && next.user.role!==data.user.role){
+      sessionStorage.removeItem(loginKey+":role");window.location.reload();throw Error("Access changed. Sign in again.");
+    }
     if (expectedRole && next.user.role !== expectedRole) {
       token.current = "";
       sessionAuth.current = null;
@@ -697,13 +715,13 @@ export default function Page() {
       .catch(() => E("Service unavailable. Please reload and try again."));
   }, []);
   const [useHosted, hosted] = useState(false);
-  const local = judge || (health?.demo && !useHosted);
+  const local = fixtures && (judge || (health?.demo && !useHosted));
   function portalFor(r: string) {
     const real=!!health?.hosted && !!health?.supabase && !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     hosted(real);
     P(r);
-    N(health?.demo && !real ? r : "");
-    W(health?.demo && !real ? "Kanpur!2026" : "");
+    N(fixtures && health?.demo && !real ? r : "");
+    W(fixtures && health?.demo && !real ? "Kanpur!2026" : "");
     Reg(false);
     E("");
   }
@@ -742,7 +760,7 @@ export default function Page() {
   }>();
   const [switching, switchRole] = useState(false);
   function demoRole(r: string, target = "Cases") {
-    if (busy || switching) return;
+    if (!fixtures || busy || switching) return;
     setCapture(undefined);
     switchRole(true);
     void act(async () => {
@@ -789,6 +807,11 @@ export default function Page() {
   }
   function exit() {
     if (busy || switching) return;
+    if(!fixtures && sessionAuth.current){
+      sessionStorage.removeItem(loginKey+":role");
+      if(token.current)void fetch(process.env.NEXT_PUBLIC_SUPABASE_URL+"/auth/v1/logout?scope=local",{method:"POST",keepalive:true,headers:{apikey:process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,Authorization:"Bearer "+token.current}}).catch(()=>{});
+      sessionStorage.removeItem(loginKey);
+    }
     inbox.reset();
     setCapture(undefined);
     queued([]);
@@ -819,6 +842,22 @@ export default function Page() {
     E("");
     U("");
   }
+  const restored=useRef(false);
+  useEffect(()=>{
+    if(fixtures||!health?.hosted||restored.current)return;
+    restored.current=true;
+    const expected=sessionStorage.getItem(loginKey+":role");
+    if(!expected||!roles.includes(expected)||!sessionStorage.getItem(loginKey))return;
+    void act(async()=>{
+      const auth=await hostedAuth();
+      const {data:session}=await auth.getSession();
+      if(!session.session)return;
+      token.current=session.session.access_token;sessionAuth.current=auth;
+      await refresh(expected);select("");if(expected==="citizen")T("Home");
+    });
+    // Restore once after server capability discovery.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[health?.hosted]);
   const role = data?.user.role,
     staff = role === "officer" || role === "admin";
   useEffect(() => {
@@ -943,7 +982,7 @@ export default function Page() {
           </button>
           {data && <span className="rolePill">{role}</span>}
         </div>
-        {!data && (
+        {!data && fixtures && (
           <div className="overviewLinks">
             <a href="#workflow">How it works</a>
             <a href="#sources">Map data</a>
@@ -1014,7 +1053,7 @@ export default function Page() {
           </button>
           {data ? (
             <>
-              <select className="dataMode" aria-label="Data source" disabled={busy||switching} value={local?"demo":"actual"} onChange={e=>{
+              {fixtures && <select className="dataMode" aria-label="Data source" disabled={busy||switching} value={local?"demo":"actual"} onChange={e=>{
                 if(!role)return;
                 if(e.target.value==="actual"){
                   exit();portalFor(role);
@@ -1025,7 +1064,7 @@ export default function Page() {
               }}>
                 <option value="actual" disabled={!health?.hosted || !health?.supabase}>Actual data</option>
                 <option value="demo">Demo data</option>
-              </select>
+              </select>}
               {!judge && <button className="iconBtn" aria-label="Sign out" onClick={exit}>
                 <LogOut />
               </button>}
@@ -1041,7 +1080,7 @@ export default function Page() {
           )}
         </div>
       </header>
-      {judge && (
+      {fixtures && judge && (
         <div className="roleBar">
           <div className="roleTabs" role="group" aria-label="Demo roles">
             {roles.map((r) => (
@@ -1077,12 +1116,18 @@ export default function Page() {
       )}
       {!data ? (
         <>
-          <Landing
+          {!fixtures ? <section className="accessGate" aria-label="Nagar Nexus">
+          <div className="accessLead">
+          <div className="eyebrow"><MapPin size={16}/> {hi?"कानपुर · नगर सेवाएँ":"KANPUR · MUNICIPAL SERVICES"}</div>
+          <h1>{hi?"अपने शहर की":"Your city,"}<br/><em>{hi?"देखभाल करें।":"in your hands."}</em></h1>
+          <p>{hi?"समस्या की फ़ोटो भेजें, नक्शे पर स्थान चुनें और समाधान देखें।":"Report a problem, mark its location and follow the cleanup from your first photo to the final inspection."}</p>
+          </div>
+          <Gateway hi={hi} go={portalFor}/></section> : <Landing
             hi={hi}
             go={portalFor}
             busy={busy}
             demo={(r = "citizen", target) => demoRole(r, target)}
-          />
+          />}
           {portal && (
             <div className="veil">
               <form
@@ -1101,19 +1146,7 @@ export default function Page() {
                         )
                       ).token;
                     else {
-                      const { createClient } =
-                        await import("@supabase/supabase-js");
-                      const auth = createClient(
-                        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-                        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-                        {
-                          auth: {
-                            persistSession: false,
-                            autoRefreshToken: true,
-                            detectSessionInUrl: false,
-                          },
-                        },
-                      ).auth;
+                      const auth=await hostedAuth();
                       const res = register
                         ? await auth.signUp({
                             email: name.trim(),
@@ -1133,6 +1166,8 @@ export default function Page() {
                       token.current = res.data.session.access_token;
                     }
                     await refresh(register ? "citizen" : portal);
+                    if(!local)sessionStorage.setItem(loginKey+":role",register?"citizen":portal);
+                    W("");N("");
                     select("");
                     if (qr) {
                       setTarget(qr);
@@ -1170,7 +1205,7 @@ export default function Page() {
                     ×
                   </button>
                 </div>
-                {!register && (
+                {fixtures && !register && (
                   <div className="demoEntry">
                     <button
                       type="button"
@@ -1193,7 +1228,7 @@ export default function Page() {
                       ? "साइन इन"
                       : "Sign in"}
                 </h2>
-                {health?.demo && health.hosted &&
+                {fixtures && health?.demo && health.hosted &&
                   !judge &&
                   health.supabase &&
                   process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -1710,7 +1745,10 @@ export default function Page() {
                     </>
                   )}
                   {tab === "Report" && (role === "citizen" || (staff && capture)) && (
-                    <Report transit={transitReport} capture={capture}
+                    <Report cancelCapture={(discard)=>{
+                      if(discard && capture)inbox.update(capture.captured);
+                      select("");T(role==="citizen"?"Drone camera":"Drone Intelligence");
+                    }} transit={transitReport} capture={capture}
                       refresh={refresh}
                       hi={hi}
                       asset={linked}
