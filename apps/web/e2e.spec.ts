@@ -95,7 +95,11 @@ test("Kanpur response loop", async ({ page }) => {
       .nth(["Citizen portal", "Command center", "Staff sign in"].indexOf(n))
       .click();
     await click("Continue");
-    await page.getByRole("button", { name: "Cases", exact: true }).waitFor();
+    const casesBtn = page.getByRole("button", { name: "Cases", exact: true });
+    const toggle = page.getByLabel("Toggle sidebar");
+    await toggle.waitFor();
+    if (!(await casesBtn.isVisible())) await toggle.click();
+    await casesBtn.waitFor();
   };
   if (process.env.NAGAR_LIVE_TESTS === "1") {
     await page.locator(".gateway button").first().click();

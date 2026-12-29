@@ -1331,7 +1331,7 @@ export default function Page() {
             </div>
           )}
           <div className="appShell">
-            <aside
+            <div
               className={
                 "appSidebar " + (sidebarOpen ? "expanded" : "collapsed")
               }
@@ -1449,7 +1449,7 @@ export default function Page() {
                   ),
                 )}
               </nav>
-            </aside>
+            </div>
             <div className="appMain">
           {banner && (
             <div className="taskHint" role="status">
