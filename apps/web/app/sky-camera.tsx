@@ -281,7 +281,7 @@ export function Camera({
     [live, start] = useState(false),
     [civic, setCivic] = useState(!demo || webcam),
     [reading, setReading] = useState<Reading>(),
-    [localVision, localSet] = useState(false),
+    [localVision, localSet] = useState(!demo || webcam),
     [downloads, auto] = useState(false),
     [drafts, queue] = useState<Draft[]>([]),
     [notice, message] = useState(""),
@@ -506,7 +506,7 @@ export function Camera({
             }
             pending = true;
             setScanning(true);
-            setReading(undefined);
+            if (!localVision) setReading(undefined);
             error("");
             previous = pixels;
             count++;
@@ -754,7 +754,7 @@ export function Camera({
             onChange={(e) => {
               setChecks([]);
               sourceSet(e.target.value);
-              localSet(false);
+              localSet(e.target.value !== "Replay");
               setCivic(e.target.value !== "Replay");
               error("");
               pickCamera("");
@@ -830,10 +830,10 @@ export function Camera({
                 setReading(undefined);
               }}
             >
+              <option value="local" disabled={state?.localCamera === false}>
+                Python · Waste detection
+              </option>
               <option value="scene">Civic issues · Gemini</option>
-              {state?.localCamera && (
-                <option value="local">Local Python · experimental</option>
-              )}
               <option value="can">Red can test</option>
             </select>
           </label>
@@ -944,7 +944,12 @@ export function Camera({
         <div className="between">
           <button
             className="primary"
-            disabled={!live && !civic && (!cid || !state?.model)}
+            disabled={
+              !live &&
+              (localVision
+                ? !state?.localCamera
+                : !civic && (!cid || !state?.model))
+            }
             onClick={() => (live ? shutdown.current() : void run())}
           >
             {live ? "Stop analysis" : "Start analysis"}
@@ -990,7 +995,7 @@ export function Camera({
             )}
             <small>
               {localVision
-                ? "Local API · sampled every second. Experimental pile drafts require three matches. People and vehicles can suppress a capture."
+                ? "Starting sends sampled frames to Nagar’s Python server. Three consecutive matches create a draft for review. No Gemini calls."
                 : live
                   ? "Last sample only. Use Scan now for a fresh check. No automatic dispatch."
                   : "Starting enables sound unless muted and sends up to four scene samples to Gemini. Scan now sends one more frame. Use authorized footage only."}
@@ -1018,6 +1023,11 @@ export function Camera({
       {civic ? (
         <div className="panel stack scanHistory">
           <div className="eyebrow">Session checks</div>
+          {localVision && state?.localCamera === false && (
+            <small role="alert">
+              Python model unavailable. Choose another mode or retry later.
+            </small>
+          )}
           {notice && <output>{notice}</output>}
           {!live && state?.findings.some((f) => f.state === "Pending") && (
             <button

@@ -6,9 +6,9 @@ from collections import Counter
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "services/api"))
-from field_camera import infer, raw, models
+from field_camera import infer, raw, runtime
 
-models()
+runtime()
 results = []
 for name in [
     "Garbage",

@@ -727,8 +727,10 @@ export default function Page() {
     rain: number;
     date: string;
   }>();
+  const [switching, switchRole] = useState(false);
   function demoRole(r: string, target = "Cases") {
     if (busy) return;
+    switchRole(true);
     void act(async () => {
       const previous = token.current;
       if (!trial.current) {
@@ -765,12 +767,11 @@ export default function Page() {
       } else T(r === "citizen" && target === "Cases" ? "Home" : target);
       window.scrollTo(0, 0);
       setForecast(undefined);
-    openMenu(false);
       if (r !== "worker") {
         owner.current = "";
         queued([]);
       }
-    });
+    }).finally(() => switchRole(false));
   }
   function exit() {
     if (busy) return;
@@ -810,7 +811,7 @@ export default function Page() {
       if (e.key === "Escape") openMenu(false);
     };
     const onClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node))
+      if (menuRef.current && !menuRef.current.contains(e.target as Node) && !(e.target as Element).closest?.("[aria-label=\"Toggle sidebar\"]"))
         openMenu(false);
     };
     window.addEventListener("keydown", onKey);
@@ -902,8 +903,8 @@ export default function Page() {
               aria-expanded={sidebarOpen}
               title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
               onClick={() => {
-                setSidebarOpen(!sidebarOpen);
-                openMenu(!menu);
+                if (window.matchMedia("(max-width:960px)").matches) openMenu(!menu);
+                else setSidebarOpen(!sidebarOpen);
               }}
             >
               <Menu />
@@ -932,7 +933,7 @@ export default function Page() {
             <a href="#sources">Map data</a>
           </div>
         )}
-        <div className="row headerRight">
+        <div className="row headerRight" inert={switching}>
           {data && staff && (
             <GlobalAlerts key={role} api={api} open={() => T("Alert Center")} />
           )}
@@ -1042,7 +1043,7 @@ export default function Page() {
               <button onClick={() => T("Phone Services")}>Try keypad</button>
             )}
           </div>
-          <div className="roleEnd">
+          <div className="roleEnd" inert={switching}>
             <Judge go={demoRole} />
             <button disabled={busy} onClick={exit}>
               End guide
@@ -1331,7 +1332,7 @@ export default function Page() {
               )}
             </div>
           )}
-          <div className="appShell">
+          <div className="appShell" inert={switching} aria-busy={switching}>
             <div
               className={
                 "appSidebar " + (sidebarOpen ? "expanded" : "collapsed")

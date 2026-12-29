@@ -221,7 +221,7 @@ header.dashHeader .iconBtn:hover:not(:disabled) {
   padding: 12px 10px;
   display: flex;
   flex-direction: column;
-  transition: width 0.2s ease, padding 0.2s ease;
+  transition: background-color 0.2s ease;
 }
 
 .appSidebar.collapsed {
@@ -1638,4 +1638,23 @@ main.citizenTheme .filterPanel summary {
   font-size: 13px;
   min-height: 32px;
   white-space: nowrap;
+}
+
+/* Keep role changes reachable and command navigation usable without hover. */
+main:has(.roleBar) header.dashHeader { position: relative; }
+.appSidebar.expanded .subWrap:has(> button.on) .subMenu {
+  display: grid;
+  position: static;
+  margin: 4px 0;
+  min-width: 0;
+  box-shadow: none;
+  padding: 4px;
+}
+.appSidebar .subWrap:has(> button.on) .subMenu::before {display:none}
+@media(max-width:960px){
+  header.dashHeader {height:auto;min-height:54px;flex-wrap:wrap;gap:4px;padding-block:6px}
+  header.dashHeader .headerRight {display:contents}
+  header.dashHeader .skyAlerts{display:flex;flex:1 0 100%;order:3;justify-content:center;flex-wrap:wrap;gap:4px}
+  header.dashHeader .skyAlerts button {min-height:32px;font-size:12px;padding:4px 7px}
+  header.dashHeader .skyAlerts input[type=range]{width:55px}
 }

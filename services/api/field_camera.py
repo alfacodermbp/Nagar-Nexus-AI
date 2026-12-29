@@ -1,7 +1,7 @@
-"""Optional, local-only TorchVision inference. Scene scores are experimental."""
+"""CPU inference from exported TorchVision weights. Scene scores are experimental."""
 
 from functools import lru_cache
-import hashlib, os
+import hashlib
 from pathlib import Path
 from threading import Lock
 import numpy as np
@@ -13,15 +13,13 @@ ssd = raw / "ssdlite320_mobilenet_v3_large_coco-a79551df.pth"
 lock = Lock()
 
 
+bundle = Path(__file__).with_name("models")
+
+
 def enabled():
-    return os.environ.get("NAGAR_LOCAL_CAMERA") == "1" and all(
-        p.is_file()
-        for p in [
-            ssd,
-            raw / "mobile.pth",
-            ck / "materials.npz",
-            ck / "litter_gate.npz",
-        ]
+    return all(
+        (bundle / f).is_file()
+        for f in ("context.onnx", "features.onnx", "materials.npz", "litter_gate.npz")
     )
 
 
@@ -69,38 +67,84 @@ def material(head, vec):
     return str(head["classes"][idx]) if probs[idx] >= 0.75 else "Uncertain"
 
 
-def infer(im):
-    import torch
-    import can_model
-    from torchvision.transforms.functional import to_tensor
+@lru_cache(1)
+def runtime():
+    import onnxruntime as ort
 
-    labels = {
-        1: "Person",
-        2: "Bicycle",
-        3: "Car",
-        4: "Motorcycle",
-        6: "Bus",
-        8: "Truck",
-        44: "Bottle",
-        47: "Cup",
-    }
-    with lock, torch.inference_mode():
-        detector, mobile, prep, head, field = models()
-        pred = detector([to_tensor(im)])[0]
-        objects = []
-        for box, c, s in zip(pred["boxes"], pred["labels"], pred["scores"]):
-            if s < 0.6 or int(c) not in labels:
-                continue
-            x, y, r, b = map(int, box.tolist())
-            objects.append(
-                dict(
-                    label=labels[int(c)],
-                    score=round(float(s), 3),
-                    box=[x, y, r - x, b - y],
-                )
-            )
-            if len(objects) >= 12:
-                break
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 1
+    options.inter_op_num_threads = 1
+    options.enable_cpu_mem_arena = False
+
+    def session(name):
+        return ort.InferenceSession(
+            str(bundle / name), sess_options=options, providers=["CPUExecutionProvider"]
+        )
+
+    def load(name):
+        with np.load(bundle / name, allow_pickle=False) as data:
+            return dict(data)
+
+    return (
+        session("context.onnx"),
+        session("features.onnx"),
+        load("materials.npz"),
+        load("litter_gate.npz"),
+    )
+
+
+def run(net, images):
+    return net.run(
+        None, {"input": np.stack(images).transpose(0, 3, 1, 2).astype(np.float32)}
+    )
+
+
+def prep(im):
+    from PIL import Image
+
+    w, h = im.size
+    size = (int(w * 256 / min(w, h)), int(h * 256 / min(w, h)))
+    x, y = [round((n - 224) / 2) for n in size]
+    a = np.asarray(
+        im.resize(size, Image.Resampling.BILINEAR).crop((x, y, x + 224, y + 224)),
+        dtype=np.float32,
+    )
+    return (a / 255 - [0.485, 0.456, 0.406]) / [0.229, 0.224, 0.225]
+
+
+def context(net, im):
+    import can_model
+    from PIL import Image
+
+    labels = ["Person", "Bicycle", "Car", "Motorcycle", "Bus", "Truck", "Bottle", "Cup"]
+    a = np.asarray(im.resize((320, 320), Image.Resampling.BILINEAR), dtype=np.float32)
+    boxes, scores = run(net, [a / 127.5 - 1])
+    objects = []
+    hits = np.argwhere(scores >= 0.6)
+    for i, j in sorted(hits, key=lambda pair: -scores[tuple(pair)]):
+        x, y, r, b = (
+            (boxes[i] * [im.width, im.height, im.width, im.height]).astype(int).tolist()
+        )
+        box = [x, y, r - x, b - y]
+        if min(box[2:]) < 1 or any(
+            o["label"] == labels[j] and can_model.iou(o["box"], box) > 0.55
+            for o in objects
+        ):
+            continue
+        objects.append(
+            dict(label=labels[j], box=box, score=round(float(scores[i, j]), 3))
+        )
+        if len(objects) == 12:
+            break
+    return objects
+
+
+def infer(im):
+    import can_model
+
+    with lock:
+        detector, mobile, head, field = runtime()
+        objects = context(detector, im)
         # Evaluate coarse regions. A COCO label alone cannot establish discarded waste.
         w, h = im.size
         windows = [(0, 0, w, h)] + [
@@ -109,16 +153,10 @@ def infer(im):
             for x in (0, 0.4)
         ]
         views = [im.crop(box) for box in windows]
-        vec = torch.nn.functional.normalize(
-            mobile(torch.stack([prep(v.resize((256, 256))) for v in views])), dim=1
-        ).numpy()
-        scores = (
-            torch.sigmoid(
-                torch.tensor(vec @ field["waste_pile_w"].T + field["waste_pile_b"])
-            )
-            .flatten()
-            .tolist()
-        )
+        vec = run(mobile, [prep(v.resize((256, 256))) for v in views])[0]
+        vec /= np.maximum(np.linalg.norm(vec, axis=1, keepdims=True), 1e-10)
+        logits = vec @ field["waste_pile_w"].T + field["waste_pile_b"]
+        scores = (1 / (1 + np.exp(-np.clip(logits, -50, 50)))).flatten().tolist()
 
         def overlaps(area, obj):
             x, y, r, b = area
@@ -137,7 +175,7 @@ def infer(im):
         if eligible:
             idx = max(eligible, key=lambda i: scores[i])
             x, y, r, b = windows[idx]
-            kind = material(head, mobile(prep(views[idx])[None])[0].numpy())
+            kind = material(head, run(mobile, [prep(views[idx])])[0][0])
             objects.append(
                 dict(
                     label="Waste", score=round(scores[idx], 3), box=[x, y, r - x, b - y]

@@ -208,7 +208,11 @@ def install(m):
         require(abs(now() - b.captured) < 30 * SECOND, "Check the camera clock", 422)
         im = decode(b.image)
         if b.local:
-            require(field_camera.enabled(), "Start the local camera server first.", 503)
+            require(
+                field_camera.enabled(),
+                "Python detection unavailable. Try again later.",
+                503,
+            )
             with m.db() as q:
                 limit(q, "local-frame-" + u["id"], 90)
             try:
@@ -216,7 +220,7 @@ def install(m):
             except (RuntimeError, ImportError, OSError, ValueError):
                 require(
                     False,
-                    "Local vision unavailable. Check model files and dependencies.",
+                    "Python vision unavailable. Retry or select another mode.",
                     503,
                 )
         m.guide.budget(m)

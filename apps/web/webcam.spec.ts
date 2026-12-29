@@ -137,6 +137,7 @@ test("civic scan prompts review and clears stale alerts", async ({ page }) => {
   await click("Command Center");
   await click("Drone Intelligence");
   await page.getByLabel("Inspection source").selectOption("Webcam");
+  await page.getByLabel("Analysis mode").selectOption("scene");
   await click("Start analysis");
   await expect(page.locator(".scanResult")).toContainText("Garbage pile", {
     timeout: 15000,
@@ -205,6 +206,7 @@ test("Waste-only capture downloads a crop and queues a scoped report", async ({
   await click("Command Center");
   await click("Drone Intelligence");
   await page.getByLabel("Inspection source").selectOption("Webcam");
+  await page.getByLabel("Analysis mode").selectOption("scene");
   await page.getByLabel("Auto-download waste crops").check();
   await click("Start analysis");
   await expect(page.locator(".scanResult")).toContainText("Clear", {

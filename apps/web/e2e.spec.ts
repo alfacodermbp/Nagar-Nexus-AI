@@ -66,7 +66,10 @@ test("Kanpur response loop", async ({ page }) => {
   await click("Compare");
   await shot("lab");
   await click("All tools");
-  await click("CityGraph");
+  await page
+    .locator(".toolDialog")
+    .getByRole("button", { name: "CityGraph", exact: true })
+    .click();
   await click("Build CityGraph");
   await page
     .getByText(/synthetic Kanpur grid/)
@@ -74,14 +77,20 @@ test("Kanpur response loop", async ({ page }) => {
     .waitFor();
   await click("All tools");
   await page.getByLabel("Search tools").fill("hotspot");
-  await click("Pulse");
+  await page
+    .locator(".toolDialog")
+    .getByRole("button", { name: "Pulse", exact: true })
+    .click();
   await click("Find hotspots");
   await page
     .getByText(/synthetic Kanpur grid/)
     .first()
     .waitFor();
   await click("All tools");
-  await click("Replay");
+  await page
+    .locator(".toolDialog")
+    .getByRole("button", { name: "Replay", exact: true })
+    .click();
   await page.getByLabel("Event filter").waitFor();
   await click("Worker");
   await click("Administrator");
@@ -133,7 +142,10 @@ test("Kanpur response loop", async ({ page }) => {
   await click("Verified");
   await page.getByRole("button", { name: "Assigned", exact: true }).waitFor();
   await click("All tools");
-  await click("Simulate");
+  await page
+    .locator(".toolDialog")
+    .getByRole("button", { name: "Simulate", exact: true })
+    .click();
   await click("Run simulation");
   await page.getByText("Closed roads").waitFor();
   await shot("scenario");
@@ -232,15 +244,22 @@ test("Kanpur response loop", async ({ page }) => {
   await click("Sign out");
   await login("Command center");
   await click("All tools");
-  await click("Insights");
+  await page
+    .locator(".toolDialog")
+    .getByRole("button", { name: "Insights", exact: true })
+    .click();
   await page.getByText("Ward cleanliness").waitFor();
   await shot("insights");
   await click("All tools");
-  await click("Updates");
+  await page
+    .locator(".toolDialog")
+    .getByRole("button", { name: "Updates", exact: true })
+    .click();
   await expect(page.locator("aside button").first()).toContainText("Resolved");
   await click("Sign out");
   await page.locator(".gateway button").last().click();
   await click("Continue");
+  await click("Toggle sidebar");
   await click("Admin");
   await page.getByText("Audit log").waitFor();
   await shot("admin");
@@ -360,6 +379,10 @@ test("PS04 keypad to inspection, buses, signals and alarms", async ({
       .click();
   await page.getByText(/Save your reference/).waitFor();
   await click("Officer");
+  await expect(
+    page.getByRole("button", { name: "Officer", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await click("Toggle sidebar");
   await click("Command Center");
   await page.getByText("ARRIVALS AT").waitFor();
   await shot("transit-mobile");
@@ -432,6 +455,7 @@ test("Sky camera, global sound, navigation and case review", async ({
   await click("Drone Intelligence");
   await page.getByText("Simulator · Running").waitFor();
   expect(await page.locator("html").getAttribute("data-beeps")).toBeNull();
+  await page.getByLabel("Inspection source").selectOption("Replay");
   await click("Enable sound");
   await click("Start analysis");
   await page.getByRole("button", { name: "Link evidence" }).waitFor();
@@ -509,7 +533,9 @@ test("Role search, QR and rain tools", async ({ page }) => {
   await search.press("ArrowDown");
   await page.keyboard.press("Enter");
   await click("Report at this asset");
-  await expect(page.getByRole("combobox",{name:"Category",exact:true})).toHaveValue("Blocked drain");
+  await expect(
+    page.getByRole("combobox", { name: "Category", exact: true }),
+  ).toHaveValue("Blocked drain");
   await click("Officer");
   await click("Rescue");
   await click("Compare drains");
