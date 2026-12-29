@@ -7,7 +7,7 @@
 
 Hack Uttar Pradesh · PS 04 · Sanitation and road access
 
-[Watch the captioned tour](https://nagar-nexus-ai.vercel.app/ps04-tour.mp4) · [Open live site](https://nagar-nexus-ai.vercel.app) · [Try the demo](#try-the-demo) · [Run locally](#run-on-windows) · [Free API setup](docs/API_SETUP.md) · [Deployment](docs/DEPLOYMENT.md) · [Data sources](docs/DATA_PROVENANCE.md)
+[Watch the captioned tour](https://nagar-nexus-ai.vercel.app/ps04-tour.mp4) · [Open live site](https://nagar-nexus-ai.vercel.app) · [Sign in](#sign-in-and-report) · [Run locally](#run-on-windows) · [Free API setup](docs/API_SETUP.md) · [Deployment](docs/DEPLOYMENT.md) · [Data sources](docs/DATA_PROVENANCE.md)
 </div>
 
 ![Kanpur rainfall scenario and report entry points](docs/review/page-1440x900.png)
@@ -18,7 +18,7 @@ A missed pickup can leave waste in a drain. During heavy rain, a blocked drain c
 
 [Officer dashboard](docs/field-storm.png) · [Device setup](docs/API_SETUP.md#field-devices)
 
-Choose **Launch demo → Officer**. Try the three actions above the case filters.
+Sign in as a municipal officer to access case filters and authorized actions.
 
 * **Storm desk** → Assess risk. Open a drain to see the score. Follow the recommended case into inspection, review the affected bus routes and assign a crew. Follow up under Rain checks. Reports within 350 m, previous failures and rainfall drive this screening score. The road recovery comparison uses the scenario grid.
 * **Smart bins** → simulate 92%. Open the new report, review, verify and assign it. As Worker, complete it with a sample photo. As Officer, simulate 15% after completion. Reopen the case card and select Verify empty bin. An officer must confirm the new low reading before closure.
@@ -28,7 +28,7 @@ These are decision aids. The road snapshot lacks live closures, turn restriction
 
 ## Role walkthrough
 
-Choose **Launch demo** to try four isolated roles. Use sample images only. The Hindi toggle covers portal selection and core citizen actions. Advanced tools use English.
+Sign in with an assigned account. Use an isolated development instance for sample data.
 
 1. **Citizen** → **Scan infrastructure QR** → enter `DEMO-001`. Review the drain history, download its QR or report an issue. Use **Check nearby reports** before submitting. Sharing is optional.
 2. **Officer** → **Rescue**. Compare no action, the oldest feasible drain and a recommended single visit. Review the case and assign a worker. A suspected duplicate needs a reason before separate dispatch.
@@ -39,7 +39,7 @@ Choose **Launch demo** to try four isolated roles. Use sample images only. The H
 
 ## PS 04 coverage
 
-[Open the public transit simulation](https://nagar-nexus-ai.vercel.app/#city-preview) · [Judge walkthrough](docs/DEMO_SCRIPT.md) · [API and architecture](docs/PS04.md) · [Benchmarks](docs/BENCHMARKS.md)
+[API and architecture](docs/PS04.md) · [Benchmarks](docs/BENCHMARKS.md)
 
 | Challenge | Working path | Evidence and limits |
 | --- | --- | --- |
@@ -53,42 +53,13 @@ Choose **Launch demo** to try four isolated roles. Use sample images only. The H
 
 ![Inspection fleet and linked officer review](docs/ps04/sky.png)
 
-## Sky camera and hazard review
+## Sign in and report
 
-**Try scene review** in [Nagar Nexus](https://nagar-nexus-ai.vercel.app). Choose Launch demo, Officer, Command Center, Drone Intelligence and Webcam. Leave Civic issues selected. With permission to share the scene, start analysis. Hold a photo steady or point the camera at an issue. Scan now takes another sample.
+Choose Citizen, Municipal Officer, Field Worker or Government Administrator. Only citizens can register. The API authenticates Supabase sessions and checks database roles. A portal selection cannot grant access. Hosted deployments reject test sessions. The public site stays on its previous version until promotion.
 
-The server sends up to four automatic samples per run to Gemini and one per manual scan. The demo has ten shared AI requests. Review prompts cover garbage piles, overflowing bins, blocked drains and waterlogging. Verify them before acting. The app does not save these samples to a case or dispatch crews. See the [Indian footage evaluation](ml/evaluation/INDIA.md) for separate offline experiments.
+Citizens can open **Drone & webcam**. Staff use **Command Center → Drone Intelligence**. Give consent before sharing sampled frames with the Python server. Use an authorized camera, virtual drone feed, JPEG, PNG, WebP or MP4. Two consistent video samples can start a local draft. Inspect the photos, material and pin before submitting. The detector flags scenes for human review. Only actual object detections receive boxes.
 
-The camera preview runs independently of server inference. The [real-data experiment](ml/evaluation/FIELD.md) evaluates four additional hazards. Those candidates remain offline because of false alerts and missed blockages.
-
-![Camera analyzing the recorded synthetic red can in the judge sandbox](docs/ps04/camera.png)
-
-Launch demo → Administrator → Command Center → Drone Intelligence. Run simulation, enable sound, then start analysis. Wait for three matching frames. Acknowledge the suspected litter alert and inspect the crop before linking evidence. For a full walkthrough see [PS 04](docs/PS04.md). The [training run](ml/README.md) supports a staged red can only. The browser plays synthetic footage while the Python model evaluates each sample. No claim of real-world detection accuracy or physical flight is made.
-
-## Try the demo
-
-On the preview branch, choose **Launch demo → Judge evidence**. Each step switches roles within the same temporary session. The three-minute tour covers a QR grievance, drone review, GIS risk, transit disruption, pre-storm intervention, waste routing, worker proof and government oversight. No dispatch or phone calls are sent. See [verification status](IMPLEMENTATION_STATUS.md), [measurements](docs/BENCHMARKS.md) and [source manifest](docs/sources.json).
-
-
-On the [live site](https://nagar-nexus-ai.vercel.app), move the rainfall slider to explore a modeled scenario. Use Citizen portal to register or sign in through Supabase. Hosted reports persist.
-
-Open [the live app](https://nagar-nexus-ai.vercel.app) and select **Launch demo**. Use sample photos. The guide lets you switch roles without creating accounts.
-
-1. **Citizen** — Open Report and describe a blocked drain. Add up to four photos, check the pin and submit. Copy the case ID.
-2. **Officer** — Verify the report in Cases. Explore CityGraph and compare interventions in FutureLab. Change rainfall and budget, then assign a crew.
-3. **Worker** — Start the job and attach a different cleanup photo. Try disconnecting, completing the job and reconnecting in the same tab.
-4. **Officer and citizen** — Review the evidence, confirm resolution and inspect the event trail in Replay.
-
-~~~mermaid
-flowchart LR
-  A[Voice, text or photos] --> B[Citizen report]
-  B --> C[Officer verification]
-  C --> D[Compare dispatch plans]
-  D --> E[Assign a worker]
-  E --> F[Cleanup evidence]
-  F --> G[Review and resolution]
-  G -->|Reopen| C
-~~~
+See [release checks and limits](docs/AUTH_CAMERA_RELEASE.md) and [measured results](ml/evaluation/region_trial.json). Earlier screenshots and recordings illustrate internal fixtures.
 
 ## What makes it different
 
@@ -121,6 +92,7 @@ From the repository root, use Python 3.12 and Node 24 or 26. The tested environm
 python -m venv .venv
 .venv/Scripts/python -m pip install -r services/api/requirements.txt
 npm.cmd --prefix apps/web ci
+$env:NAGAR_E2E="1" # local automated tests only
 npm.cmd --prefix apps/web run build
 .venv/Scripts/python -m uvicorn main:app --app-dir services/api --port 8000
 ~~~
@@ -131,7 +103,7 @@ Start the UI from a second terminal at the same root.
 npm.cmd --prefix apps/web run start -- -H 127.0.0.1
 ~~~
 
-Open [the demo](http://127.0.0.1:3000) or [API docs](http://127.0.0.1:8000/docs). Use the prefilled profiles citizen, officer, worker and admin. The demo password is `Kanpur!2026`. Additional accounts worker2 and worker3 use the same password. Keep this instance private. To reset, stop the API and run `.\scripts\reset.ps1` to archive the SQLite database before restarting. Alternative setup with Docker installed is `docker compose up --build`. Docker uses its own volume.
+Open http://127.0.0.1:3000. Only the internal automated test build uses fixtures. Keep both local servers on loopback. For normal sign-in use an isolated Supabase project with APP_ENV=production and rebuild without NAGAR_E2E.
 
 ## Architecture
 
@@ -215,7 +187,7 @@ npm.cmd --prefix apps/web test
 
 The first command scans tracked files, reachable Git diffs, top-level application logs and the built client. The second calls provider APIs, including one Gemini request with a generated blank image, and reports missing settings by name. It exits nonzero if any integration is blocked. The last command requires Chrome, a built client, valid Mapbox and Supabase public settings and network access. It checks Mapbox rendering, simulated route overlays, weather, the Supabase login switch, offline fallback and the citizen lifecycle.
 
-Under APP_ENV=hybrid the email sign-in uses hosted Supabase Auth, PostgreSQL and private Storage. The separate seeded role logins stay in SQLite. Use the Citizen portal and select Use Supabase email to open the hosted flow. Under APP_ENV=demo the email option uses Supabase Auth. Verified accounts get a citizen-only local preview in a separate SQLite file derived from the project URL. This database contains no demo staff. Demo dispatch and preview reports are isolated. Use only test data. The demo reset script leaves the isolated email database untouched. Use the normal production configuration and schema for hosted municipal work. Keep DATABASE_URL in the root .env only and use the dashboard connection details with the actual URL-encoded password. Never use a database password placeholder.
+Hosted builds require Supabase credentials. Use APP_ENV=production on Vercel. Never expose an internal test instance.
 
 See [Mapbox with simulated tours](docs/geography.png). Open-Meteo supplies current temperature, daily min/max from hourly temperatures and daily precipitation. The simulation rounds daily precipitation to whole millimetres. Local fallback geometry and routes are synthetic.
 

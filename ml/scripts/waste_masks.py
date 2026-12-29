@@ -56,7 +56,7 @@ def encode(im):
     )
 
 
-def dataset():
+def dataset(size=96, axis=1):
     assert (
         hashlib.md5(path.read_bytes()).hexdigest() == "837bf862e457a76c4c05c5baa28776d8"
     )
@@ -83,14 +83,23 @@ def dataset():
             seen.add(fingerprint)
             coords.setdefault(group, []).append(xy)
             groups.append(group)
-            xs.append(encode(im))
+            xs.append(
+                encode(im)
+                if size == 96
+                else torch.tensor(
+                    np.asarray(im.convert("RGB").resize((size, size))),
+                    dtype=torch.float32,
+                ).permute(2, 0, 1)
+                / 127.5
+                - 1
+            )
             ys.append(
                 torch.tensor(
-                    np.array(mask.resize((96, 96), Image.Resampling.NEAREST)) > 0
+                    np.array(mask.resize((size, size), Image.Resampling.NEAREST)) > 0
                 ).float()[None]
             )
     # Keep all tiles from a source together. Spatially neighboring areas within 60m are excluded across splits.
-    ordered = sorted(coords, key=lambda g: np.mean(coords[g], axis=0)[1])
+    ordered = sorted(coords, key=lambda g: np.mean(coords[g], axis=0)[axis])
     ids = {}
     used = []
     for i, g in enumerate(ordered):

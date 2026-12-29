@@ -36,6 +36,8 @@ for name in [
             latency += time.perf_counter() - t
             labels.update(o["label"] for o in result["objects"])
             if result["issue"] == "Garbage pile":
+                assert not any(o["label"] == "Waste" for o in result["objects"])
+                labels["Waste scene"] += 1
                 run += 1
                 materials[result["material"]] += 1
             else:
