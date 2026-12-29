@@ -1622,3 +1622,20 @@ main.citizenTheme .seedBadge {
 main.citizenTheme .filterPanel summary {
   color: #0969c7;
 }
+
+.toolGuideHost {
+  display: inline-flex;
+  align-items: center;
+}
+
+.toolGuideHost > button:not(.toolTrigger) {
+  display: none;
+}
+
+.toolGuideHost .toolTrigger {
+  margin-left: 0;
+  padding: 6px 10px;
+  font-size: 13px;
+  min-height: 32px;
+  white-space: nowrap;
+}

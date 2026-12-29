@@ -936,6 +936,34 @@ export default function Page() {
             <GlobalAlerts key={role} api={api} open={() => T("Alert Center")} />
           )}
           {data && (
+            <div className="toolGuideHost">
+              <ToolGuide
+                key={data.user.id}
+                api={api}
+                data={data}
+                directory={directory}
+                hi={hi}
+                role={data.user.role}
+                local={!!local}
+                tab={tab}
+                go={(t, value) => {
+                  if (
+                    t === "Cases" &&
+                    value &&
+                    data.cases.some((c) => c.id === value)
+                  ) {
+                    select(value);
+                    return;
+                  }
+                  select("");
+                  Q(t === "Cases" && value ? { ward: value } : {});
+                  setTarget(value || "");
+                  T(t);
+                }}
+              />
+            </div>
+          )}
+          {data && (
             <button
               className="iconBtn"
               aria-label="Refresh"
@@ -1320,7 +1348,7 @@ export default function Page() {
                 <span>{tab}</span>
                 <ChevronDown />
               </button>
-              <nav className={"sideNav " + (menu ? "open" : "")} role="menu">
+              <nav className={"sideNav " + (menu ? "open" : "")} aria-label="Workspace">
                 {(
                   [
                     ["Cases", Briefcase],
@@ -1355,7 +1383,6 @@ export default function Page() {
                   t === "Command Center" ? (
                     <div className="subWrap" key={t}>
                       <button
-                        role="menuitem"
                         aria-haspopup="menu"
                         title={t}
                         className={
@@ -1381,7 +1408,7 @@ export default function Page() {
                         </span>
                         <ChevronRight className="sideChevron" />
                       </button>
-                      <div className="subMenu panel" role="menu">
+                      <div className="subMenu panel">
                         {[
                           "Smart Transit",
                           "Drone Intelligence",
@@ -1389,7 +1416,6 @@ export default function Page() {
                           "Alert Center",
                         ].map((sub) => (
                           <button
-                            role="menuitem"
                             className={sub === tab ? "on" : ""}
                             key={sub}
                             onClick={() => {
@@ -1405,7 +1431,6 @@ export default function Page() {
                     </div>
                   ) : (
                     <button
-                      role="menuitem"
                       title={t}
                       className={t === tab ? "on between" : "between"}
                       key={t}
