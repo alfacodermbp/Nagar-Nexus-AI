@@ -44,6 +44,8 @@ main {
   background: var(--bg);
   color: var(--text);
   min-height: 100dvh;
+  max-width: 100vw;
+  overflow-x: clip;
   color-scheme: dark;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -164,27 +166,51 @@ header {
 }
 
 header.dashHeader {
-  height: 56px;
+  height: auto;
+  min-height: 56px;
   background: #071d30;
   color: #f3f7fa;
   border-bottom: 1px solid #13314a;
-  padding: 0 16px;
+  padding: 6px 12px;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 header.dashHeader .brand {
   color: #ffffff;
+  font-size: 15px;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+header.dashHeader .headerLeft,
+header.dashHeader .headerRight {
+  gap: 6px;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 header.dashHeader .city {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.14);
   color: #cbd8e4;
+  white-space: nowrap;
+  padding: 4px 8px;
+  margin-right: 0;
+}
+
+@media (max-width: 1520px) {
+  header.dashHeader .city,
+  header.dashHeader .identity {
+    display: none;
+  }
 }
 
 header.dashHeader .identity {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.14);
   color: #e6f0f7;
+  max-width: 12ch;
 }
 
 header.dashHeader .iconBtn {
@@ -211,6 +237,8 @@ header.dashHeader .iconBtn:hover:not(:disabled) {
 .appShell {
   display: flex;
   min-height: calc(100dvh - 56px);
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 .appSidebar {
@@ -1122,6 +1150,9 @@ select:focus-visible {
 }
 
 @media (max-width: 960px) {
+  header.dashHeader {
+    position: relative;
+  }
   .appShell {
     flex-direction: column;
   }
@@ -1166,8 +1197,10 @@ select:focus-visible {
 
 @media (max-width: 640px) {
   header.dashHeader {
-    padding: 0 10px;
-    height: 54px;
+    padding: 6px 10px;
+    height: auto;
+    min-height: 54px;
+    flex-wrap: wrap;
   }
   header.dashHeader .rolePill {
     display: none;

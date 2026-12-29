@@ -10,6 +10,8 @@ test("Kanpur response loop", async ({ page }) => {
   await page.goto("/");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
+  const clickTool = (name: string) =>
+    page.getByRole("dialog").getByRole("button", { name, exact: true }).click();
   const shot = async (name: string) => {
     await page.waitForTimeout(450);
     await page.screenshot({
@@ -53,6 +55,9 @@ test("Kanpur response loop", async ({ page }) => {
   }
   await click("Launch demo");
   await click("Officer");
+  await expect(
+    page.getByRole("button", { name: "Officer", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   await click("Copilot");
   await click("Compare wards");
   await click("Ask");
@@ -259,8 +264,11 @@ test("Kanpur response loop", async ({ page }) => {
   await click("Sign out");
   await page.locator(".gateway button").last().click();
   await click("Continue");
-  await click("Toggle sidebar");
-  await click("Admin");
+  const adminBtn = page.getByRole("button", { name: "Admin", exact: true });
+  await page.getByLabel("Toggle sidebar").waitFor();
+  if (!(await adminBtn.isVisible()))
+    await page.getByLabel("Toggle sidebar").click();
+  await adminBtn.click();
   await page.getByText("Audit log").waitFor();
   await shot("admin");
   console.log(
@@ -321,6 +329,8 @@ test("Voice needs confirmation and stops on ambiguity", async ({ page }) => {
   await page.goto("/");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
+  const clickTool = (name: string) =>
+    page.getByRole("dialog").getByRole("button", { name, exact: true }).click();
   await page.locator(".gateway button").first().click();
   await click("Continue");
   await click("Report");
@@ -382,14 +392,19 @@ test("PS04 keypad to inspection, buses, signals and alarms", async ({
   await expect(
     page.getByRole("button", { name: "Officer", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
-  await click("Toggle sidebar");
-  await click("Command Center");
+  const ccBtn = page
+    .getByRole("button", { name: "Command Center", exact: true })
+    .first();
+  if (!(await ccBtn.isVisible()))
+    await page.getByLabel("Toggle sidebar").click();
+  await ccBtn.click();
   await page.getByText("ARRIVALS AT").waitFor();
   await shot("transit-mobile");
   await page.setViewportSize({ width: 1440, height: 900 });
   await click("Check road access");
   await page.getByText(/Modeled waterlogging/).waitFor();
   await shot("transit");
+  await page.getByRole("button", { name: "Command Center", exact: true }).hover();
   await click("Drone Intelligence");
   await click("Run simulation");
   await page.getByLabel("Mission replay").waitFor();
@@ -406,9 +421,11 @@ test("PS04 keypad to inspection, buses, signals and alarms", async ({
   await click("Pause simulation");
   await page.getByLabel("Mission replay").fill("10");
   await page.getByText(/SKY.*Replayed/).waitFor();
+  await page.getByRole("button", { name: "Command Center", exact: true }).hover();
   await click("Citizen Grievances");
   await page.getByText("IVR", { exact: true }).waitFor();
   await shot("signal");
+  await page.getByRole("button", { name: "Command Center", exact: true }).hover();
   await click("Alert Center");
   await click("Test sound");
   await click("Acknowledge");
@@ -448,10 +465,13 @@ test("Sky camera, global sound, navigation and case review", async ({
   await click("Launch demo");
   await click("Administrator");
   await click("Command Center");
+  await page.getByRole("button", { name: "Command Center", exact: true }).hover();
   await click("Drone Intelligence");
   await click("Run simulation");
+  await page.getByRole("button", { name: "Command Center", exact: true }).hover();
   await click("Citizen Grievances");
   await page.waitForTimeout(2400);
+  await page.getByRole("button", { name: "Command Center", exact: true }).hover();
   await click("Drone Intelligence");
   await page.getByText("Simulator · Running").waitFor();
   expect(await page.locator("html").getAttribute("data-beeps")).toBeNull();
@@ -511,6 +531,8 @@ test("Role search, QR and rain tools", async ({ page }) => {
   await page.goto("/");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
+  const clickTool = (name: string) =>
+    page.getByRole("dialog").getByRole("button", { name, exact: true }).click();
   await click("Launch demo");
   await page.getByText("How can we help?").waitFor();
   for (const width of [390, 768, 1440]) {

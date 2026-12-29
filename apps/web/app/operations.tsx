@@ -851,8 +851,9 @@ export default function Operations(props: Props) {
       )}
       {tab === 1 && fleet && (
         <>
-          <Camera onReport={props.onReport}
-            webcam={props.start === "Drone Intelligence"}
+          <Camera
+            onReport={props.onReport}
+            webcam={false}
             api={api}
             demo={demo}
             device={ground ? "" : p?.device || ""}

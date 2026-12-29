@@ -81,6 +81,9 @@ test("Street fleet, sensor alert and storm review", async ({ page }) => {
   await click("Inspect this case");
   await expect(page.getByLabel("Inspection case")).toHaveValue("KN-206");
   await expect(page.getByText("Offline Bluetooth receiver ↗")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Command Center", exact: true })
+    .hover();
   await click("Smart Transit");
   await page.getByLabel("From stop").selectOption({ index: 1 });
   await page.getByLabel("To stop").selectOption({ index: 1 });

@@ -490,18 +490,19 @@ nav.row button.on {
   padding: 0;
   border-bottom: 0;
   flex-wrap: nowrap;
-  gap: 6px;
+  gap: 4px;
 }
 
 .skyAlerts input[type="range"] {
-  width: 72px;
+  width: 58px;
   accent-color: #ffffff;
 }
 
 .skyAlerts button {
-  font-size: 13px;
-  padding: 5px 10px;
-  min-height: 32px;
+  font-size: 12.5px;
+  padding: 4px 8px;
+  min-height: 30px;
+  white-space: nowrap;
   color: #d6e4ef;
   border-color: rgba(255, 255, 255, 0.14);
 }

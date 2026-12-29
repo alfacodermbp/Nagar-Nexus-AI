@@ -135,6 +135,7 @@ test("civic scan prompts review and clears stale alerts", async ({ page }) => {
   await click("Launch demo");
   await click("Officer");
   await click("Command Center");
+  await page.getByRole("button", { name: "Command Center", exact: true }).hover();
   await click("Drone Intelligence");
   await page.getByLabel("Inspection source").selectOption("Webcam");
   await page.getByLabel("Analysis mode").selectOption("scene");
