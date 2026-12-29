@@ -1,47 +1,63 @@
 .ops {
   max-width: 1450px;
   margin: auto;
-  padding: 12px clamp(16px, 3vw, 48px) 52px;
+  padding: 16px clamp(16px, 3vw, 48px) 56px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: 20px;
   font-variant-numeric: tabular-nums;
 }
+
 .ops h2 {
-  font-size: clamp(26px, 3vw, 40px);
-  line-height: 1.1;
+  font-size: clamp(24px, 2.6vw, 34px);
+  line-height: 1.15;
 }
+
 .ops h3 {
-  font-size: 20px;
-  letter-spacing: -0.035em;
+  font-size: 17px;
+  letter-spacing: -0.02em;
   font-weight: 650;
 }
+
 .opTitle,
 .ops .between {
   gap: 12px;
   flex-wrap: wrap;
 }
+
 .opTitle .eyebrow {
   font-size: 11px;
   color: var(--mint);
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   text-transform: uppercase;
 }
+
 .opTabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
   border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
 }
+
 .opTabs button {
-  border-radius: 0;
-  border-bottom: 3px solid transparent;
-  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  padding: 8px 14px;
+  color: var(--muted);
 }
+
+.opTabs button:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
 .opTabs button[aria-pressed="true"] {
-  border-color: var(--accent);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
   color: var(--accent);
 }
+
 .opGrid,
 .phoneGrid {
   display: grid;
@@ -49,134 +65,395 @@
   align-items: start;
   gap: 18px;
 }
+
 .ops .twin {
   flex: auto;
-  min-height: clamp(310px, 47vh, 570px);
-  border-radius: 10px;
-  height: clamp(310px, 47vh, 570px);
+  min-height: clamp(310px, 47vh, 560px);
+  border-radius: var(--radius-md);
+  height: clamp(310px, 47vh, 560px);
+  border: 1px solid var(--line);
 }
+
 .ops :is(.panel, .stack, .row, .between),
 .ops :is(input, select, textarea) {
   min-width: 0;
   max-width: 100%;
 }
+
 .ops :is(input[type="range"], input[type="file"], textarea, meter) {
   width: 100%;
 }
+
 .ops :is(input, textarea, select, button) {
   min-height: 40px;
 }
+
 .ops input[type="checkbox"] {
   min-height: auto;
   accent-color: var(--mint);
 }
+
 .ops .row select {
   width: auto;
 }
+
 .ops .stack {
   gap: 12px;
 }
+
 .ops .panel {
-  padding: clamp(14px, 1.6vw, 24px);
+  padding: clamp(16px, 1.6vw, 22px);
 }
+
 .ops small {
   color: var(--muted);
   font-size: 13px;
 }
+
 .ops .outline,
 .ops .primary {
   justify-content: center;
 }
+
 .ops .opItem {
   border-top: 1px solid var(--line);
-  padding: 10px 0 0;
+  padding: 12px 0 0;
   display: flex;
   align-items: start;
   flex-direction: column;
   gap: 4px;
 }
+
 .opMetrics,
 .opCharts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border: 1px solid var(--line);
   background: var(--panel);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
+
 .opMetrics > div,
 .opChart {
-  padding: 15px 20px;
+  padding: 16px 20px;
   box-shadow: 0 0 0 1px var(--line);
 }
+
 .opMetrics b {
   display: block;
-  font-size: 28px;
-  letter-spacing: -0.04em;
-  line-height: 1.2;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  margin-top: 4px;
 }
+
 .opCharts {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+
 .opChart svg {
   color: var(--mint);
   margin-top: 10px;
 }
+
 .opChart:nth-child(2) svg {
   color: var(--accent);
 }
+
 .ops .opSeverity,
 .opWarn {
   font-weight: 650;
   color: var(--mint);
 }
+
 .ops .opSeverity:is([data-level="Critical"], [data-level="High"]),
 .opWarn {
   color: var(--accent);
 }
+
 .phoneGrid {
   max-width: 920px;
   margin: 0 auto;
   grid-template-columns: minmax(320px, 390px) minmax(0, 1fr);
-  gap: clamp(22px, 5vw, 70px);
+  gap: clamp(22px, 5vw, 64px);
 }
+
 .phoneGrid ol {
   list-style: decimal;
   padding-left: 1.5em;
 }
+
 .phoneGrid li {
   padding: 8px 0;
 }
+
 .phoneScreen {
-  background: #102838;
-  color: #f5f8fb;
+  background: #0d1d2c;
+  color: #f4f7fa;
   padding: 20px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
   min-height: 130px;
-  font-size: 17px;
+  font-size: 16px;
+  line-height: 1.5;
 }
+
 .phoneScreen div {
-  color: peachpuff;
+  color: #ffb894;
   letter-spacing: 0.18em;
   font-size: 22px;
+  margin-top: 8px;
 }
+
 .pad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
+
 .pad button {
   justify-content: center;
-  background: var(--bg);
-  font-size: 21px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  font-size: 20px;
   min-height: 50px;
 }
-.pad button:hover {
+
+.pad button:hover:not(:disabled) {
   background: var(--line);
 }
+
 .ops summary {
   cursor: pointer;
+  font-weight: 600;
 }
+
+.skyDesk {
+  display: grid;
+  grid-template-columns: minmax(230px, 1fr) minmax(320px, 2fr) minmax(220px, 1fr);
+  gap: 16px;
+}
+
+.skyDesk .stack {
+  min-width: 0;
+  justify-content: flex-start;
+  align-self: stretch;
+  gap: 12px;
+}
+
+.skyDesk select,
+.skyDesk input,
+.skyDesk label {
+  min-width: 0;
+  width: 100%;
+  display: block;
+}
+
+.skyDesk select {
+  margin-top: 4px;
+}
+
+.skyDesk .eyebrow {
+  font-size: 11px;
+  color: var(--mint);
+  letter-spacing: 0.09em;
+}
+
+.skyDesk .row {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.skyDesk button {
+  font-size: 14px;
+  padding: 8px 12px;
+}
+
+.skyDesk summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.skyDesk .panel {
+  border-radius: var(--radius-lg);
+  padding: clamp(16px, 1.5vw, 22px);
+}
+
+.skyDesk .skyMonitor {
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--mint) 6%, var(--panel)),
+    var(--panel) 57%
+  );
+}
+
+.skyDesk .skyMonitor > .between {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.skyScreen {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: #b9dcd9;
+  background: #08141f;
+  box-shadow: 0 0 0 1px var(--line);
+  aspect-ratio: 16/9;
+  width: 100%;
+  align-self: center;
+}
+
+.skyScreen span {
+  position: absolute;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.skyScreen video,
+.skyScreen canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.skyScreen canvas {
+  pointer-events: none;
+}
+
+.skyScreen:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  background: #081c26;
+}
+
+.skyScreen:fullscreen canvas {
+  aspect-ratio: 16/9;
+}
+
+.skyScreen .cameraAlarm {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: #ffe0c9;
+  color: #652c17;
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 14px rgba(9, 23, 35, 0.28);
+  font-size: 0.95rem;
+}
+
+.skyScreen .cameraAlarm svg {
+  width: 18px;
+  height: 18px;
+}
+
+.skyDesk .scanResult {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--mint) 10%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--mint) 25%, transparent);
+  font-size: 0.95rem;
+}
+
+.scanResult strong {
+  color: var(--mint);
+}
+
+.skyDesk .scanResult.attention {
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  border-left: 4px solid var(--accent);
+}
+
+.scanResult.attention strong {
+  color: var(--accent);
+}
+
+.skyDesk .skyMonitor small {
+  line-height: 1.5;
+}
+
+.skyDesk .skyMonitor button {
+  min-height: 42px;
+  border-radius: var(--radius-sm);
+}
+
+.skyMonitor .between > strong {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.skyDesk .checkLine {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+  font-size: 13px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.skyDesk .checkLine small {
+  font-variant-numeric: tabular-nums;
+}
+
+.skyDesk .scanHistory > small {
+  line-height: 1.55;
+}
+
+.skyDesk small {
+  font-size: 0.875rem;
+}
+
+.skyCrop {
+  height: 110px;
+  width: 100%;
+  object-fit: contain;
+  background: #0d1d2c;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+}
+
+.skyPlots {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.skyPlots svg {
+  display: block;
+  width: 100%;
+  max-height: 45px;
+  color: var(--mint);
+}
+
+.skyPlots strong {
+  display: block;
+  font-size: 20px;
+}
+
+@media (max-width: 1010px) {
+  .skyDesk {
+    grid-template-columns: minmax(215px, 1fr) minmax(0, 2fr);
+  }
+  .skyDesk > .stack:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 840px) {
   .opGrid,
   .phoneGrid {
@@ -191,7 +468,7 @@
   }
   .opTabs button {
     font-size: 13px;
-    padding: 7px;
+    padding: 7px 10px;
     gap: 4px;
   }
   .opCharts {
@@ -212,16 +489,13 @@
     width: 100%;
     justify-content: space-between;
   }
-}
-
-@media (max-width: 840px) {
   main:has(.ops) .guide,
   .ops .opTabs {
     display: flex;
     flex-wrap: nowrap;
     overflow: auto;
     white-space: nowrap;
-    padding: 5px 10px;
+    padding: 6px 10px;
     gap: 4px;
   }
   main:has(.ops) .guide button,
@@ -232,7 +506,7 @@
     top: 8px;
     right: 8px;
     display: flex;
-    gap: 3px;
+    gap: 4px;
   }
   .ops .twin .tools button {
     min-height: 36px;
@@ -255,110 +529,19 @@
   }
 }
 
-.skyDesk {
-  display: grid;
-  grid-template-columns: minmax(230px, 1fr) minmax(320px, 2fr) minmax(
-      210px,
-      1fr
-    );
-  gap: 14px;
-}
-.skyDesk .stack {
-  min-width: 0;
-  justify-content: flex-start;
-  align-self: stretch;
-  gap: 12px;
-}
-.skyDesk select,
-.skyDesk input,
-.skyDesk label {
-  min-width: 0;
-  width: 100%;
-  display: block;
-}
-.skyDesk select {
-  margin-top: 4px;
-}
-.skyDesk .eyebrow {
-  font-size: 11px;
-  color: var(--mint);
-  letter-spacing: 0.09em;
-}
-.skyDesk .row {
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.skyDesk button {
-  font-size: 15px;
-  padding: 9px 11px;
-}
-.skyDesk summary {
-  cursor: pointer;
-  font-size: 13px;
-}
-.skyScreen {
-  position: relative;
-  border-radius: 12px;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  color: #b9dcd9;
-  background: radial-gradient(ellipse at center, #153647, #071924);
-}
-.skyScreen span {
-  position: absolute;
-  font-size: 14px;
-}
-.skyScreen canvas {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16/9;
-  object-fit: contain;
-}
-.skyCrop {
-  height: 100px;
-  width: 100%;
-  object-fit: contain;
-  background: #102634;
-  border-radius: 10px;
-}
-.skyPlots {
-  grid-column: 1/-1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-.skyPlots svg {
-  display: block;
-  width: 100%;
-  max-height: 45px;
-  color: var(--mint);
-}
-.skyPlots strong {
-  display: block;
-  font-size: 21px;
-}
-@media (max-width: 1010px) {
-  .skyDesk {
-    grid-template-columns: minmax(215px, 1fr) minmax(0, 2fr);
-  }
-  .skyDesk > .stack:nth-child(3) {
-    grid-column: 1/-1;
-  }
-}
 @media (max-width: 680px) {
   .skyDesk {
     grid-template-columns: minmax(0, 1fr);
   }
   .skyAlerts {
-    gap: 2px;
-    padding: 3px 6px;
+    gap: 4px;
+    padding: 4px 8px;
   }
   .skyAlerts button {
-    padding: 5px;
+    padding: 5px 8px;
   }
   .skyPlots {
-    gap: 6px;
+    gap: 8px;
   }
   .skyPlots small {
     font-size: 11px;
