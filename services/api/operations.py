@@ -375,7 +375,7 @@ def install(m):
 
     @api.get("/preview/transit")
     def public_transit():
-        return transit.board(None)
+        return transit.board(None, demo=True)
 
     @api.post("/transit/import")
     def feed(b: transit.Feed, x_feed_key: str = Header("")):
@@ -416,12 +416,13 @@ def install(m):
                 return [
                     json.loads(r["payload"])
                     for r in q(
-                        "select payload from transit_vehicle_positions where id=? and at<? order by at desc limit 100",
+                        "select payload from transit_vehicle_positions where id=? and at<? and (?=1 or origin='Authorized feed') order by at desc limit 100",
                         vehicle,
                         before or int(time.time()) + 1,
+                        int(m.local_data()),
                     )
                 ]
-            data = transit.board(q)
+            data = transit.board(q, demo=m.local_data())
             if view == "board":
                 if m.staff(u) and not u.get("scope") and m.local_data():
                     transit.record(q, data)
@@ -438,7 +439,7 @@ def install(m):
         ]
         if b.include_sky:
             camera.scenario(q, rows)
-        return transit.disruption(q, b, rows, save)
+        return transit.disruption(q, b, rows, save, demo=m.local_data())
 
     @api.post("/transit/disruptions")
     def disruptions(b: Scenario, u=User):

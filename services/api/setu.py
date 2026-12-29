@@ -113,7 +113,7 @@ def call(m, q, sid, owner, step, key, mode="Simulated"):
                 "No published notices.", "कोई सूचना नहीं।"
             )
     elif state == "bus" and key in ("1", "2"):
-        data = transit.board(q)
+        data = transit.board(q, demo=m.local_data())
         rid = sorted(data["routes"])[int(key) - 1 : int(key)]
         eta = [
             a["seconds"]

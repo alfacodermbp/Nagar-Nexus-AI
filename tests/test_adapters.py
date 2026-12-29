@@ -34,6 +34,10 @@ def test_real_feed_wire_format():
         len(f.trips) == 4 and f.buses[0].delay == 370 and f.buses[0].skipped == ["24"]
     )
     assert f.notices == ["Synthetic stop closure"]
+    u.trip.schedule_relationship = pb.TripDescriptor.CANCELED
+    f = transit.import_gtfs(buf.getvalue(), "20260112", msg.SerializeToString())
+    assert not f.buses
+    assert "04-1" not in {t.id for t in f.trips}
 
 
 def test_passive_mavlink():

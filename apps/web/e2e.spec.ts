@@ -427,7 +427,9 @@ test("PS04 keypad to inspection, buses, signals and alarms", async ({
   await shot("signal");
   await page.getByRole("button", { name: "Command Center", exact: true }).hover();
   await click("Alert Center");
+  await page.getByLabel("Sound settings").click();
   await click("Test sound");
+  await page.getByLabel("Sound settings").click();
   await click("Acknowledge");
   await page
     .getByText(/Acknowledged ·/)

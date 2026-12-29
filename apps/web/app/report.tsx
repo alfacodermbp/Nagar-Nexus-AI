@@ -10,6 +10,7 @@ type Speech = {
   onresult: (e: { results: { transcript: string }[][] }) => void;
 };
 type Props = {
+  transit?: boolean;
   capture?: import("./waste-capture").Draft;
   hi?: boolean;
   asset?: import("./civic").Asset;
@@ -54,6 +55,7 @@ export async function preparePhoto(file: File) {
   }
 }
 export default function Report({
+  transit,
   capture,
   api,
   done,
@@ -74,22 +76,24 @@ export default function Report({
             capture.issue,
             capture.material,
             capture.source,
-            new Date(capture.captured).toISOString(),
+            new Date(capture.captured / 1000).toISOString(),
           ].join(" · ")
         : "",
     ),
     [category, choose] = useState(
-      capture
-        ? capture.issue === "Overflowing bin"
-          ? "Overflowing bin"
-          : capture.issue === "Garbage pile"
-            ? "Illegal dumping"
-            : "Road litter"
-        : asset?.kind === "Drain"
-          ? "Blocked drain"
-          : asset?.kind === "Collection"
-            ? "Missed collection"
-            : categories[0],
+      transit
+        ? "Public transit"
+        : capture
+          ? capture.issue === "Overflowing bin"
+            ? "Overflowing bin"
+            : capture.issue === "Garbage pile"
+              ? "Illegal dumping"
+              : "Road litter"
+          : asset?.kind === "Drain"
+            ? "Blocked drain"
+            : asset?.kind === "Collection"
+              ? "Missed collection"
+              : categories[0],
     ),
     [consent, allow] = useState(false),
     [auto, toggle] = useState(false),

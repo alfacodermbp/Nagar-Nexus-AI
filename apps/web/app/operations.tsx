@@ -26,7 +26,8 @@ type Case = {
   channel?: string;
 };
 type Props = {
-  onReport?:(d:import("./waste-capture").Draft)=>void;
+  onTransitReport?: () => void;
+  onReport?: (d: import("./waste-capture").Draft) => void;
   api: <T>(path: string, body?: unknown) => Promise<T>;
   role: string;
   demo: boolean;
@@ -69,6 +70,7 @@ type Fleet = {
   }[];
 };
 type Board = {
+  importedAt?: number | null;
   at: number;
   origin: string;
   routes: Record<string, { name: string; shape: number[][]; stops: string[] }>;
@@ -272,6 +274,7 @@ export default function Operations(props: Props) {
     [device, D] = useState(""),
     [frame, seek] = useState(-1),
     [ground, G] = useState(false);
+  const [feedError, setFeedError] = useState(false);
   const [board, B] = useState<Board>(),
     [route, R] = useState(props.focus?.split("|")[0] || ""),
     [stop, S] = useState(props.focus?.split("|")[1] || ""),
@@ -300,8 +303,19 @@ export default function Operations(props: Props) {
     async (cancel: () => boolean = () => false) => {
       const get = latest.current;
       if (tab === 0) {
-        const b = await get<Board>("/transit/board");
-        if (!cancel()) B(b);
+        try {
+          const b = await get<Board>("/transit/board");
+          if (cancel()) return;
+          if (!demo && role !== "visitor" && b.origin === "Simulated")
+            throw Error("Sample data in live mode");
+          setFeedError(false);
+          B(b);
+        } catch {
+          if (!cancel()) {
+            B(undefined);
+            setFeedError(true);
+          }
+        }
       }
       if (tab === 1) {
         const f = await get<Fleet>(
@@ -338,7 +352,7 @@ export default function Operations(props: Props) {
         if (!cancel()) E(e);
       }
     },
-    [tab, device, days, filter, notify, lite, staff, ground],
+    [tab, device, days, filter, notify, lite, staff, ground, demo, role],
   );
   useEffect(() => {
     let dead = false;
@@ -349,10 +363,10 @@ export default function Operations(props: Props) {
       } catch (e) {
         if (!dead) error((e as Error).message);
       } finally {
-        if (!dead && !lite && tab !== 4)
+        if (!dead && (!lite || tab === 0) && tab !== 4)
           timer = setTimeout(
             cycle,
-            tab === 1 ? 3000 : tab === 0 ? 10000 : 15000,
+            tab === 1 ? 3000 : tab === 0 ? (lite ? 30000 : 10000) : 15000,
           );
       }
     }
@@ -401,6 +415,8 @@ export default function Operations(props: Props) {
     line = board?.routes[routeId];
   const stops = board?.stops || [],
     bus = board?.vehicles.filter((v) => v.route === routeId) || [];
+  const transitCases = cases.filter((row) => row.category === "Public transit");
+  const fresh = board?.vehicles.filter((v) => !v.stale && v.offset < 300) || [];
   const station =
     stops.find((s) => s.id === stop && s.routes.includes(routeId)) ||
     stops.find((s) => s.id === line?.stops.at(-1));
@@ -466,9 +482,14 @@ export default function Operations(props: Props) {
             {origin}
           </div>
           <h2>{labels[tab]}</h2>
-          <p className="opPurpose">{guidance[labels[tab]]}</p>
+          {tab !== 0 && <p className="opPurpose">{guidance[labels[tab]]}</p>}
         </div>
         <div className="row">
+          {tab === 0 && props.onTransitReport && (
+            <button className="primary" onClick={props.onTransitReport}>
+              Report transit issue
+            </button>
+          )}
           {tab !== 4 && (
             <>
               <label>
@@ -498,43 +519,75 @@ export default function Operations(props: Props) {
         </p>
       )}
       {notice && <p role="status">{notice}</p>}
+      {tab === 0 && !line && (
+        <section className="panel stack" role="status">
+          <h3>
+            {feedError
+              ? "Transit unavailable"
+              : board
+                ? board.notices[0] || "No timetable connected"
+                : "Checking service…"}
+          </h3>
+          {feedError && <small>Reload to check for updates.</small>}
+          {board?.origin === "No feed" && staff && (
+            <small>
+              Connect an authorized Kanpur GTFS feed to show routes and
+              arrivals.
+            </small>
+          )}
+        </section>
+      )}
+      {tab === 0 && !!transitCases.length && (
+        <details className="panel">
+          <summary>Transit reports · {transitCases.length}</summary>
+          <div className="stack">
+            {transitCases.map((row) => (
+              <button
+                key={row.id}
+                className="opItem"
+                onClick={() => open(row.id)}
+              >
+                {row.id} · {row.ward}
+                <small>{row.status}</small>
+              </button>
+            ))}
+          </div>
+        </details>
+      )}
       {tab === 0 && board && line && (
         <>
-          <Metrics
-            items={[
-              ["Vehicles", board.vehicles.length],
-              ["Stops served", stops.length],
-              [
-                "On time (±5 min)",
-                board.vehicles.filter(
-                  (v) => !v.stale && Math.abs(v.delay) < 300,
-                ).length,
-              ],
-              [
-                "Delayed",
-                board.vehicles.filter((v) => !v.stale && v.delay >= 300).length,
-              ],
-            ]}
-          />
+          {staff && (
+            <Metrics
+              items={[
+                ["Tracked buses", fresh.length],
+                ["Stops served", stops.length],
+                [
+                  "On time (±5 min)",
+                  fresh.filter((v) => Math.abs(v.delay) < 300).length,
+                ],
+                ["Delayed", fresh.filter((v) => v.delay >= 300).length],
+              ]}
+            />
+          )}
           <div className="opGrid opBus">
             <div className="stack">
               <section className="panel stack">
                 <div className="row">
-                  {Object.entries(board.routes)
-                    .slice(0, 15)
-                    .map(([r, v]) => (
-                      <button
-                        key={r}
-                        className={r === routeId ? "on" : "outline"}
-                        onClick={() => {
-                          R(r);
-                          S("");
-                          path([]);
-                        }}
-                      >
+                  <select
+                    aria-label="Bus route"
+                    value={routeId}
+                    onChange={(e) => {
+                      R(e.target.value);
+                      S("");
+                      path([]);
+                    }}
+                  >
+                    {Object.entries(board.routes).map(([r, v]) => (
+                      <option key={r} value={r}>
                         {r} · {v.name}
-                      </button>
+                      </option>
                     ))}
+                  </select>
                 </div>
                 {!lite && (
                   <Twin
@@ -546,11 +599,13 @@ export default function Operations(props: Props) {
                           : line.shape
                     }
                     pins={[
-                      ...bus.map((b) => ({
-                        ...b,
-                        category: b.id,
-                        priority: b.delay >= 300 ? "High" : "Normal",
-                      })),
+                      ...bus
+                        .filter((b) => !b.stale && !trail.length)
+                        .map((b) => ({
+                          ...b,
+                          category: b.id,
+                          priority: b.delay >= 300 ? "High" : "Normal",
+                        })),
                       ...stops
                         .filter((s) => s.routes.includes(routeId))
                         .map((s) => ({
@@ -579,34 +634,37 @@ export default function Operations(props: Props) {
                     : change?.line.length
                       ? "Modeled diversion"
                       : "Route " + routeId}{" "}
-                  · {clock(board.at * 1000000)} IST ·{" "}
-                  {board.notices.join(" · ")}
+                  · {clock(board.at * 1000000)} IST
+                  {board.importedAt && !fresh.length ? " · Schedule only" : ""}
+                  {board.notices.length > 0 &&
+                    " · " + board.notices.join(" · ")}
                 </small>
                 {trail.length > 0 && (
                   <button onClick={() => path([])}>Return to route</button>
                 )}
-                {bus.map((v) => (
-                  <div className="opItem" key={v.id}>
-                    <b>{v.id}</b>
-                    <span>
-                      {v.stale ? "Stale" : v.age + "s old"} ·{" "}
-                      {v.delay >= 300 ? "Delayed " : ""}
-                      {Math.round(v.delay / 60)} min ·{" "}
-                      {(v.metres / 1000).toFixed(1)} km along route
-                    </span>
-                    {staff && (
-                      <small>
-                        {v.offset} m off line ·{" "}
-                        {v.headway === null
-                          ? "No leader"
-                          : v.headway < 90
-                            ? "Close spacing · under 90 s"
-                            : minute(v.headway) + " min headway"}{" "}
-                        · {v.skipped.length} skipped stops
-                      </small>
-                    )}
-                  </div>
-                ))}
+                {staff &&
+                  bus.map((v) => (
+                    <div className="opItem" key={v.id}>
+                      <b>{v.id}</b>
+                      <span>
+                        {v.stale ? "Stale" : v.age + "s old"} ·{" "}
+                        {v.delay >= 300 ? "Delayed " : ""}
+                        {Math.round(v.delay / 60)} min ·{" "}
+                        {(v.metres / 1000).toFixed(1)} km along route
+                      </span>
+                      {staff && (
+                        <small>
+                          {v.offset} m off line ·{" "}
+                          {v.headway === null
+                            ? "No leader"
+                            : v.headway < 90
+                              ? "Close spacing · under 90 s"
+                              : minute(v.headway) + " min headway"}{" "}
+                          · {v.skipped.length} skipped stops
+                        </small>
+                      )}
+                    </div>
+                  ))}
               </section>
               {staff && !scoped && (
                 <section className="panel stack">
@@ -688,7 +746,7 @@ export default function Operations(props: Props) {
                         action(async () => {
                           await api("/transit/proposals", {
                             route: routeId,
-                            scenario: { rain },
+                            scenario: { rain, include_sky },
                           });
                           say("Proposal recorded. No service changed.");
                         })
@@ -704,7 +762,7 @@ export default function Operations(props: Props) {
               <section className="panel stack">
                 <small>ARRIVALS AT</small>
                 <h3>{station?.name}</h3>
-                {[...board.vehicles]
+                {[...fresh]
                   .sort(
                     (a, b) =>
                       (a.arrivals.find((r) => r.stop === station?.id)
@@ -717,14 +775,16 @@ export default function Operations(props: Props) {
                       .filter((a) => a.stop === station?.id)
                       .map((a) => (
                         <div key={v.id} className="between">
-                          <b>{v.id}</b>
+                          <b>
+                            {v.route} · {v.id}
+                          </b>
                           <span>
                             {minute(a.seconds)} min ± {minute(v.uncertainty)}
                           </span>
                         </div>
                       )),
                   )}
-                {!board.vehicles.some((v) =>
+                {!fresh.some((v) =>
                   v.arrivals.some((a) => a.stop === station?.id),
                 ) && (
                   <small>
@@ -795,6 +855,7 @@ export default function Operations(props: Props) {
                           key={i}
                           className="outline"
                           onClick={() => {
+                            path([]);
                             R(o.id);
                             S(depart);
                           }}
@@ -817,10 +878,13 @@ export default function Operations(props: Props) {
                 <button
                   className="outline"
                   onClick={() =>
-                    navigator.geolocation.getCurrentPosition(
-                      (r) => locate([r.coords.longitude, r.coords.latitude]),
-                      () => error("Location unavailable. Search by name."),
-                    )
+                    navigator.geolocation
+                      ? navigator.geolocation.getCurrentPosition(
+                          (r) =>
+                            locate([r.coords.longitude, r.coords.latitude]),
+                          () => error("Location unavailable. Search by name."),
+                        )
+                      : error("Location unavailable. Search by name.")
                   }
                 >
                   <MapPin />

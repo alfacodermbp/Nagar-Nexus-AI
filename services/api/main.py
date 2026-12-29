@@ -462,16 +462,28 @@ def staff(u):
     return u["role"] in ["officer", "admin"]
 
 
+def historical_fixture(c):
+    # The two pre-guide acceptance runs were explicitly retained for audit.
+    return (
+        c.get("id") in {"KN-7889DAA2", "KN-3314D174"}
+        and c.get("status") == "Resolved"
+        and "synthetic" in c.get("description", "").lower()
+    )
+
+
 def visible(u, c):
+    if historical_fixture(c):
+        return False
     if staff(u):
         return signals.permitted(u, c["ward"])
     return (c["worker"] if u["role"] == "worker" else c["owner"]) == u["id"]
 
 
 def cases(q):
-    return q(
+    rows = q(
         "select c.*,i.channel from complaints c left join case_intake i on c.id=i.id order by c.created desc"
     )
+    return [row for row in rows if not historical_fixture(row)]
 
 
 def scores(rows):
@@ -592,7 +604,7 @@ def dashboard(u=User):
             else [],
             scores=scores(rows) if staff(u) else [],
             trend=q("select * from cleanliness_scores order by at desc limit 100")
-            if staff(u) and not u.get("scope")
+            if staff(u) and not u.get("scope") and (rows or local_data())
             else [],
             audit=q("select * from audit_logs order by at desc limit 50")
             if u["role"] == "admin"
@@ -938,7 +950,7 @@ def futurelab(b: Scenario, u=User):
             now(),
         )
         if not u.get("scope"):
-            result["transit"] = operations.transit.disruption(q, b, rows, True)
+            result["transit"] = operations.transit.disruption(q, b, rows, True, demo=local_data())
         log(q, u["id"], "FutureLab comparison")
     return result
 

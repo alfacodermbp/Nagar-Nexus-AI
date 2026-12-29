@@ -124,7 +124,7 @@ def seed(m):
         for i in range(26):
             t = m.now() - (30 - i) * m.signals.SECOND
             sky.ingest(q, sky.simulation(i, t), "Simulated", t)
-        transit.record(q, transit.board(q))
+        transit.record(q, transit.board(q, demo=True))
 
 
 def digest(key):

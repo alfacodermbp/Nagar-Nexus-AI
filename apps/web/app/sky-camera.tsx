@@ -9,7 +9,8 @@ import {
   type Draft,
   type Reading,
 } from "./waste-capture";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { CaptureInbox, changedScene } from "./capture-inbox";
+import { useContext, useCallback, useEffect, useRef, useState } from "react";
 import { Bell, Maximize, ScanLine, Volume2 } from "lucide-react";
 type Api = <T>(path: string, body?: unknown) => Promise<T>;
 const hazards = new Set([
@@ -144,6 +145,8 @@ export function GlobalAlerts({ api, open }: { api: Api; open: () => void }) {
         {count} open
       </button>
       <button
+        aria-label={enabled ? "Mute alerts" : "Enable sound"}
+        aria-pressed={enabled}
         onClick={() => {
           explicitlyMuted.current = enabled;
           sound.current = enabled ? 0 : volume;
@@ -152,18 +155,23 @@ export function GlobalAlerts({ api, open }: { api: Api; open: () => void }) {
         }}
       >
         <Volume2 />
-        {enabled ? "Mute alerts" : "Enable sound"}
+        <span>{enabled ? "Mute alerts" : "Enable sound"}</span>
       </button>
-      <button onClick={() => beep(volume)}>Test sound</button>
-      <input
-        aria-label="Alarm volume"
-        type="range"
-        min="0"
-        max="1"
-        step=".05"
-        value={volume}
-        onChange={(e) => setVolume(+e.target.value)}
-      />
+      <details className="audioSettings">
+        <summary aria-label="Sound settings">•••</summary>
+        <div>
+          <button onClick={() => beep(volume)}>Test sound</button>
+          <input
+            aria-label="Alarm volume"
+            type="range"
+            min="0"
+            max="1"
+            step=".05"
+            value={volume}
+            onChange={(e) => setVolume(+e.target.value)}
+          />
+        </div>
+      </details>
       {audioError && <small role="status">{audioError}</small>}
       {volume === 0 && <small>Volume off</small>}
       {issue && <small>{issue}</small>}
@@ -287,7 +295,7 @@ export function Camera({
     [reading, setReading] = useState<Reading>(),
     [localVision, localSet] = useState(!demo || webcam),
     [downloads, auto] = useState(false),
-    [drafts, queue] = useState<Draft[]>([]),
+    [selectedTime, chooseTime] = useState(0),
     [notice, message] = useState(""),
     [checks, setChecks] = useState<{ issue: string; time: string }[]>([]),
     [scanning, setScanning] = useState(false),
@@ -299,6 +307,9 @@ export function Camera({
     [proof, view] = useState(""),
     [picked, pick] = useState(""),
     [waiting, wait] = useState(false);
+  const { drafts, update, notice: storageNote } = useContext(CaptureInbox)!;
+  const currentDraft =
+    drafts.find((d) => d.captured === selectedTime) ?? drafts[0];
   const scanNow = useRef<() => void>(() => {});
   const candidate = reading && hazards.has(reading.issue);
   const preview = useRef<HTMLVideoElement>(null),
@@ -486,7 +497,8 @@ export function Camera({
           lastAlarm = 0;
         let matches = 0,
           lastIssue = "",
-          lastCapture = 0;
+          lastCapture = 0,
+          lastPhoto: Uint8ClampedArray | undefined;
         let previous: Uint8ClampedArray | undefined,
           pending = false,
           count = 0;
@@ -531,23 +543,33 @@ export function Camera({
               () => ctx.clearRect(0, 0, screen.width, screen.height),
               1800,
             );
-            matches = result.issue === lastIssue ? matches + 1 : 1;
+            matches =
+              result.issue === lastIssue &&
+              prior &&
+              !changedScene(prior, pixels)
+                ? matches + 1
+                : 1;
             lastIssue = result.issue;
             const stable = !localVision || matches >= 2;
             if (
               stable &&
               wasteIssues.has(result.issue) &&
-              Date.now() - lastCapture > 30000
+              (!lastPhoto ||
+                (Date.now() - lastCapture > 1800 &&
+                  changedScene(pixels, lastPhoto)))
             ) {
               const d = snapshot(sample, result, source, captured);
               if (d) {
                 lastCapture = Date.now();
-                queue((old) => [...old.slice(-4), d]);
+                lastPhoto = pixels;
+                update(d);
                 message("");
                 if (downloads) save(d);
               }
             }
             if (result.issue === "Clear") lastHazard = "";
+            if (!wasteIssues.has(result.issue) && matches >= 2)
+              lastPhoto = undefined;
             if (
               stable &&
               hazards.has(result.issue) &&
@@ -1009,10 +1031,7 @@ export function Camera({
                   ? "Last sample only. Use Scan now for a fresh check. No automatic dispatch."
                   : "Starting enables sound unless muted and sends up to four scene samples to Gemini. Scan now sends one more frame. Use authorized footage only."}
             </small>
-            <small>
-              Keep up to five drafts in this view. Downloads remain on this
-              device. Only use authorized footage.
-            </small>
+            <small>{storageNote}</small>
           </>
         ) : (
           <small>
@@ -1050,23 +1069,37 @@ export function Camera({
             </button>
           )}
           {drafts.length > 0 && (
-            <small>{drafts.length} waste captures · review oldest first</small>
+            <label>
+              Captures · {drafts.length}
+              <select
+                aria-label="Saved captures"
+                value={currentDraft.captured}
+                onChange={(e) => chooseTime(Number(e.target.value))}
+              >
+                {drafts.map((d, i) => (
+                  <option key={d.captured} value={d.captured}>
+                    {i + 1} · {kind(d.material)} ·{" "}
+                    {new Date(d.captured / 1000).toLocaleTimeString()}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
-          {drafts.slice(0, 1).map((d) => (
+          {[currentDraft].filter(Boolean).map((d) => (
             <CaptureReview
               key={d.captured}
               draft={d}
               citizen={citizen}
               onReport={onReport}
               cases={cases}
-              discard={() => queue((old) => old.filter((item) => item !== d))}
+              discard={() => update(d.captured)}
               submit={async (id, material) => {
                 const sent = await api<{ id: string }>("/sky/candidate", {
                   ...d,
                   material,
                   cid: id,
                 });
-                queue((old) => old.filter((item) => item !== d));
+                update(d.captured);
                 message("Sent for review · " + id);
                 pick(sent.id);
                 if (!live && drafts.length === 1) {
@@ -1091,10 +1124,7 @@ export function Camera({
               photo, avoid glare.
             </small>
           )}
-          <small>
-            Choose New report to check the location and submit. Unsent drafts
-            disappear when you leave.
-          </small>
+          <small>Review the location before submitting.</small>
           {demo && !localVision && (
             <small>Demo limit · 10 shared AI requests per guide.</small>
           )}

@@ -178,3 +178,11 @@ def test_hosted_model_without_torch(users):
     assert result["local"] and result["issue"] == "Uncertain"
     assert any(row["label"] == "Suspected red can" for row in result["objects"])
     assert not send(a, "sky/status")["findings"]
+
+
+def test_old_fixture_is_excluded_without_hiding_real_cases():
+    archived = dict(id="KN-7889DAA2", status="Resolved", description="Synthetic integration test")
+    real = dict(archived, id="KN-AABBAABB")
+    assert main.cases(lambda *_: [archived, real]) == [real]
+    assert not main.visible({"role": "admin"}, archived)
+    assert not main.historical_fixture(dict(archived, description="Real complaint"))

@@ -113,6 +113,7 @@ with (
             y=26.475,
             category="Road litter",
             description="Test report",
+            channel="Camera",
             image=photo,
             images=[photo, photo, photo],
             request="test-postgres",
@@ -140,10 +141,10 @@ with (
             ),
         )
     assert call("officer", "grievances/analytics")["total"] == 1
-    assert call("officer", "transit/board")["origin"] == "Simulated"
+    assert call("officer", "transit/board")["origin"] == "No feed"
     assert call("officer", "drones")["devices"] == []
     call("officer", "transit/disruptions", {"rain": 60})
-    assert call("officer", "alerts")["items"]
+    assert not call("officer", "alerts")["items"], "No transit alarms without a feed"
     call("citizen", "alerts", expected=403)
     assert len(objects) == 5
     for kind in ["before", "before2", "before3", "before4", "after"]:
@@ -158,6 +159,7 @@ with (
         assert client.post("/api/v1/bins/reading",json=b).status_code==403
         ok=client.post("/api/v1/bins/reading",json=b,headers={"X-Bin-Key":key})
         assert ok.status_code==200
+        assert call("officer", "alerts")["items"], "Registered bin should raise a real alert"
         assert call("officer","bins")[0]["job"]["id"]==ok.json()["case"]
         assert client.post("/api/v1/bins/reading",json=b,headers={"X-Bin-Key":key}).status_code==409
 print("PostgreSQL and API workflow passed with simulated Auth and Storage HTTP")

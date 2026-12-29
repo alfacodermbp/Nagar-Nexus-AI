@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 export type Region = { label: string; box: number[]; score?: number };
 export type Reading = {
   issue: string;
@@ -131,6 +131,16 @@ export function CaptureReview({
   cases: { id: string; category: string }[];
   submit: (id: string, material: string) => Promise<void>;
 }) {
+  const [expired, expire] = useState(
+    () => Date.now() - draft.captured / 1000 > 1800000,
+  );
+  useEffect(() => {
+    const timer = setTimeout(
+      () => expire(true),
+      Math.max(0, draft.captured / 1000 + 1800000 - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [draft.captured]);
   const [material, correct] = useState(draft.material),
     [id, set] = useState(""),
     [busy, wait] = useState(false),
@@ -191,7 +201,12 @@ export function CaptureReview({
           New report
         </button>
       )}
-      {!citizen && (
+      {!citizen && expired && (
+        <small>
+          Older than 30 minutes. Use New report to keep the original time.
+        </small>
+      )}
+      {!citizen && !expired && (
         <>
           <label>
             Case for review

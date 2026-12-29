@@ -1,4 +1,5 @@
 "use client";
+import {CaptureInbox,useInbox} from "./capture-inbox";
 import Judge from "./judge";
 import Dispatch from "./dispatch";
 import { ToolGuide, guidance } from "./tool-guide";
@@ -656,6 +657,7 @@ export default function Page() {
     const session = sessionAuth.current,
       current = token.current;
     const next = await api<Data>("/complaints");
+    if (current!==token.current && !session) return;
     if (expectedRole && next.user.role !== expectedRole) {
       token.current = "";
       sessionAuth.current = null;
@@ -676,6 +678,7 @@ export default function Page() {
           ":" +
           next.user.id;
         const unsent = await outbox(owner.current);
+        if(session!==sessionAuth.current || (!session && current!==token.current))return;
         queued(unsent);
         if ("serviceWorker" in navigator)
           void navigator.serviceWorker
@@ -696,18 +699,22 @@ export default function Page() {
   const [useHosted, hosted] = useState(false);
   const local = judge || (health?.demo && !useHosted);
   function portalFor(r: string) {
-    hosted(false);
+    const real=!!health?.hosted && !!health?.supabase && !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    hosted(real);
     P(r);
-    N(health?.demo ? r : "");
-    W(health?.demo ? "Kanpur!2026" : "");
+    N(health?.demo && !real ? r : "");
+    W(health?.demo && !real ? "Kanpur!2026" : "");
     Reg(false);
     E("");
   }
+  const [transitReport,startTransit]=useState(false);
+  const inbox=useInbox(data?(local?"demo:":"live:")+data.user.role+":"+data.user.id:"");
   const [capture,setCapture]=useState<CameraDraft>();
   function newReport(d:CameraDraft){
     select(""); Q({}); setCapture(d); T("Report");
   }
   function select(s: string) {
+    startTransit(false);
     setCapture(undefined);
     paint({ line: [] });
     setBanner("");
@@ -735,8 +742,8 @@ export default function Page() {
   }>();
   const [switching, switchRole] = useState(false);
   function demoRole(r: string, target = "Cases") {
+    if (busy || switching) return;
     setCapture(undefined);
-    if (busy) return;
     switchRole(true);
     void act(async () => {
       const previous = token.current;
@@ -750,7 +757,7 @@ export default function Page() {
       guideRequests.current = new AbortController();
       token.current = "guide-" + r;
       try {
-        await refresh();
+        await refresh(r);
       } catch (err) {
         token.current = previous;
         if (!judge) {
@@ -781,7 +788,8 @@ export default function Page() {
     }).finally(() => switchRole(false));
   }
   function exit() {
-    if (busy) return;
+    if (busy || switching) return;
+    inbox.reset();
     setCapture(undefined);
     queued([]);
     owner.current = "";
@@ -901,7 +909,7 @@ export default function Page() {
     URL.revokeObjectURL(a.href);
   }
   return (
-    <main lang={hi ? "hi" : "en"} className={light ? "light citizenTheme" : ""}>
+    <CaptureInbox.Provider value={inbox}><main lang={hi ? "hi" : "en"} className={light ? "light citizenTheme" : ""}>
       <header className={data ? "dashHeader" : ""}>
         <div className="row headerLeft">
           {data && (
@@ -1006,21 +1014,30 @@ export default function Page() {
           </button>
           {data ? (
             <>
-              <span className="identity" title={data.user.id}>
-                {local ? "Demo" : "Live"} · {data.user.id}
-              </span>
-              {!health?.demo && <button className="outline" disabled={busy || switching} onClick={()=>{
-                  if(judge){exit();portalFor("citizen");}
-                  else if(window.confirm("Sign out and open sample data?")){exit();demoRole("citizen");}
-                }}>{judge?"Live sign-in":"Try demo"}</button>}
-              <button className="iconBtn" aria-label="Sign out" onClick={exit}>
+              <select className="dataMode" aria-label="Data source" disabled={busy||switching} value={local?"demo":"actual"} onChange={e=>{
+                if(!role)return;
+                if(e.target.value==="actual"){
+                  exit();portalFor(role);
+                  hosted(true);N("");W("");
+                }else if(window.confirm("Sign out and open demo data for this role?")){
+                  exit();demoRole(role);
+                }
+              }}>
+                <option value="actual" disabled={!health?.hosted || !health?.supabase}>Actual data</option>
+                <option value="demo">Demo data</option>
+              </select>
+              {!judge && <button className="iconBtn" aria-label="Sign out" onClick={exit}>
                 <LogOut />
-              </button>
+              </button>}
             </>
           ) : (
-            <button className="outline" onClick={() => portalFor("worker")}>
-              Sign in <ArrowUpRight />
-            </button>
+            <select className="dataMode" aria-label="Sign in by role" value="" disabled={busy} onChange={e=>portalFor(e.target.value)}>
+              <option value="" disabled>{hi?"साइन इन":"Sign in"}</option>
+              <option value="citizen">Citizen</option>
+              <option value="officer">Municipal Officer</option>
+              <option value="worker">Field Worker</option>
+              <option value="admin">Government Administrator</option>
+            </select>
           )}
         </div>
       </header>
@@ -1030,7 +1047,7 @@ export default function Page() {
             {roles.map((r) => (
               <button
                 key={r}
-                disabled={busy}
+                disabled={busy||switching}
                 aria-pressed={role === r}
                 onClick={() => demoRole(r)}
               >
@@ -1041,16 +1058,6 @@ export default function Page() {
             ))}
           </div>
           <div className="roleHint">
-            <small>
-              {
-                {
-                  citizen: "Review KN-203 or file a report",
-                  officer: "Assign KN-205 or review new reports",
-                  worker: "Start KN-201 or finish KN-202",
-                  admin: "Open Admin to manage vehicle 2 or worker2",
-                }[role || "citizen"]
-              }
-            </small>
             {role === "citizen" && (
               <button onClick={() => T("Phone Services")}>Try keypad</button>
             )}
@@ -1167,18 +1174,13 @@ export default function Page() {
                   <div className="demoEntry">
                     <button
                       type="button"
-                      className="primary"
+                      className="outline"
                       disabled={busy}
                       onClick={() => demoRole(portal)}
                     >
                       {hi ? "बिना लॉगिन डेमो देखें" : "Try demo without signing in"}{" "}
                       <ArrowRight />
                     </button>
-                    <small>
-                      {hi
-                        ? "केवल नमूना डेटा · 90 मिनट"
-                        : "Sample data only · 90 minutes"}
-                    </small>
                   </div>
                 )}
                 {error && <output role="alert">{error}</output>}
@@ -1191,7 +1193,7 @@ export default function Page() {
                       ? "साइन इन"
                       : "Sign in"}
                 </h2>
-                {health?.demo &&
+                {health?.demo && health.hosted &&
                   !judge &&
                   health.supabase &&
                   process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -1202,7 +1204,7 @@ export default function Page() {
                         className="outline"
                         disabled={busy}
                         onClick={() => {
-                          if (useHosted) portalFor(portal);
+                          if (useHosted) {hosted(false);N(portal);W("Kanpur!2026");}
                           else {
                             hosted(true);
                             N("");
@@ -1223,29 +1225,6 @@ export default function Page() {
                       )}
                     </div>
                   )}
-                {local && !register && (
-                  <label>
-                    Choose a seeded account · password Kanpur!2026
-                    <select
-                      aria-label="Seeded account"
-                      value={roles.includes(name) ? name : ""}
-                      onChange={(e) => {
-                        if (e.target.value) portalFor(e.target.value);
-                      }}
-                    >
-                      <option value="" disabled>
-                        Select account
-                      </option>
-                      {roles.map((r) => (
-                        <option key={r} value={r}>
-                          {r === "admin"
-                            ? "Administrator (admin)"
-                            : r[0].toUpperCase() + r.slice(1) + " (" + r + ")"}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
                 <label>
                   {local ? "Username" : hi ? "ईमेल" : "Email"}
                   <input
@@ -1537,7 +1516,7 @@ export default function Page() {
               "Phone Services",
             ].includes(tab) ? (
             <Operations
-              onReport={newReport} key={tab + role + target}
+              onTransitReport={role==="citizen"?()=>{select("");startTransit(true);T("Report")}:undefined} onReport={newReport} key={tab + role + target}
               focus={target}
               api={api}
               role={data.user.role}
@@ -1731,16 +1710,17 @@ export default function Page() {
                     </>
                   )}
                   {tab === "Report" && (role === "citizen" || (staff && capture)) && (
-                    <Report capture={capture}
+                    <Report transit={transitReport} capture={capture}
                       refresh={refresh}
                       hi={hi}
                       asset={linked}
                       api={api}
                       done={async (id) => {
+                        if(capture)inbox.update(capture.captured);
                         await refresh();
                         select(id);
                         setBanner(
-                          (hi ? "शिकायत दर्ज हुई · " : "Report received · ") + id,
+                          (hi ? "शिकायत दर्ज हुई · " : "Report received · ") + id + (hi?" · समीक्षा लंबित":" · Awaiting review"),
                         );
                       }}
                       pos={pos}
@@ -2088,18 +2068,7 @@ export default function Page() {
                                 ? "My tasks"
                                 : "My reports"}
                           </h2>
-                          <small className="seedBadge">
-                            {judge
-                              ? "GUIDED DEMO"
-                              : health?.demo
-                                ? useHosted
-                                  ? health.hosted
-                                    ? "SUPABASE · HOSTED"
-                                    : "SUPABASE · LOCAL DATA"
-                                  : "SEED"
-                                : "LIVE DB"}{" "}
-                            · {role} {busy ? "· Working…" : ""}
-                          </small>
+                          {busy && <small role="status">Updating…</small>}
                         </div>
                         <div className="metrics">
                           {[
@@ -2577,6 +2546,6 @@ export default function Page() {
           </div>
         </>
       )}
-    </main>
+    </main></CaptureInbox.Provider>
   );
 }

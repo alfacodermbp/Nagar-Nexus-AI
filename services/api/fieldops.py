@@ -310,7 +310,7 @@ def install(m):
                 s.workers, len(q("select id from profiles where role='worker'"))
             )
             vehicles = fleet(q)
-            impact = None if u.get("scope") else transit.disruption(q, s, active)
+            impact = None if u.get("scope") else transit.disruption(q, s, active, demo=m.local_data())
         ranking = sorted(
             [risk(a, rows, b.rain) for a in assets], key=lambda a: -a["score"]
         )

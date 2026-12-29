@@ -52,7 +52,7 @@ class Bus(BaseModel):
 
 
 class Feed(BaseModel):
-    trips: list[Trip] = Field(min_length=1, max_length=300)
+    trips: list[Trip] = Field(max_length=300)
     buses: list[Bus] = Field(max_length=300)
     notices: list[str] = Field(max_length=80)
 
@@ -60,7 +60,8 @@ class Feed(BaseModel):
     def validate_ids(self):
         ids = {t.id for t in self.trips}
         if (
-            len(ids) != len(self.trips)
+            (not ids and not self.notices)
+            or len(ids) != len(self.trips)
             or len({b.id for b in self.buses}) != len(self.buses)
             or any(b.trip not in ids for b in self.buses)
         ):
@@ -169,6 +170,16 @@ def import_gtfs(data, day, rt=None, *, city="Kanpur"):
                 notices.extend(
                     t.text[:300] for t in e.alert.header_text.translation[:1]
                 )
+        # A cancellation must remove the trip from the timetable and direct
+        # planner even if the same snapshot still contains a vehicle position.
+        cancelled = {
+            key
+            for key, update in updates.items()
+            if update.trip.schedule_relationship == pb.TripDescriptor.CANCELED
+        }
+        if trips and all(trip.id in cancelled for trip in trips):
+            notices = ["All scheduled trips cancelled.", *notices[:79]]
+        trips = [trip for trip in trips if trip.id not in cancelled]
         for e in msg.entity:
             if e.HasField("vehicle"):
                 v = e.vehicle
@@ -337,17 +348,29 @@ def detour(g, shape):
         return dict(line=[], extra=None)
 
 
-def board(q, t=None):
+def board(q, t=None, *, demo=False):
     t = t or int(time.time())
     stored = q("select * from transit_feeds where id='schedule'") if q else []
+    if not stored and not demo:
+        return dict(
+            routes={},
+            journeys=[],
+            vehicles=[],
+            stops=[],
+            notices=[],
+            origin="No feed",
+            at=t,
+            importedAt=None,
+        )
     feed = Feed.model_validate_json(stored[0]["payload"]) if stored else synthetic(t)
     trips = {r.id: r for r in feed.trips}
     vehicles = [match(trips[b.trip], b, t) for b in feed.buses]
     routes = {}
     stops = {}
+    running = {v["trip"]: v for v in vehicles if not v["stale"] and v["offset"] < 300}
     for r in feed.trips:
-        routes[r.route] = dict(
-            name=r.name, shape=r.shape, stops=[s[0] for s in r.stops]
+        routes.setdefault(
+            r.route, dict(name=r.name, shape=r.shape, stops=[s[0] for s in r.stops])
         )
         for i, n, x, y, at in r.stops:
             stop = stops.setdefault(
@@ -355,7 +378,7 @@ def board(q, t=None):
             )
             if r.route not in stop["routes"]:
                 stop["routes"].append(r.route)
-            if at >= t:
+            if at >= t and i not in running.get(r.id, {}).get("skipped", []):
                 stop["times"].append([r.route, at])
     for rid in routes:
         fleet = sorted(
@@ -367,7 +390,6 @@ def board(q, t=None):
     for stop in stops.values():
         stop["times"].sort(key=lambda entry: entry[1])
     # Use complete trips, not a merged line. Only the synthetic fleet repeats.
-    running = {v["trip"]: v for v in vehicles if not v["stale"]}
     journeys = []
     for r in feed.trips:
         vehicle = running.get(r.id, {})
@@ -389,6 +411,7 @@ def board(q, t=None):
         stops=list(stops.values()),
         notices=feed.notices,
         origin="Authorized feed" if stored else "Simulated",
+        importedAt=stored[0]["at"] // 1000000 if stored else None,
         at=t,
     )
 
@@ -414,10 +437,10 @@ def record(q, data):
     q("delete from transit_vehicle_positions where at<?", data["at"] - 86400)
 
 
-def disruption(q, scenario, rows, save=False):
+def disruption(q, scenario, rows, save=False, *, demo=False):
     g, state = model(scenario, rows, False)
     changes = {}
-    for rid, r in board(q)["routes"].items():
+    for rid, r in board(q, demo=demo)["routes"].items():
         change = detour(g, r["shape"])
         if change:
             changes[rid] = change

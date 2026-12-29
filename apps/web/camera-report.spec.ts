@@ -25,8 +25,15 @@ test("Citizen camera creates a new report with evidence", async ({ page }) => {
   await click("Start analysis");
   await click("New report");
   await expect(page.getByText(/Evidence · 1/)).toBeVisible();
+  await expect(page.getByLabel("Description")).toHaveValue(
+    new RegExp(String(new Date().getUTCFullYear()) + "-"),
+  );
   await click("Submit report");
   await expect(page.getByText(/Report received · KN-/)).toBeVisible();
+  await expect(page.locator(".roleTabs [aria-pressed=true]")).toHaveText(
+    "Citizen",
+  );
+  await expect(page.getByText(/Awaiting review/).first()).toBeVisible();
   const ended = page.waitForResponse((r) => r.url().endsWith("/guide/end"));
   await click("End guide");
   expect((await ended).ok()).toBeTruthy();
