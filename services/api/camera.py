@@ -115,6 +115,8 @@ Material = Literal[
     "Food Organics",
     "Vegetation",
     "Mixed",
+    "Dry waste",
+    "Wet waste",
     "Possible medical",
     "Uncertain",
 ]
@@ -204,7 +206,7 @@ def install(m):
 
     @api.post("/sky/scan")
     def scan(b: Scan, u=User):
-        require(m.staff(u))
+        require(m.staff(u) or (b.local and u["role"] == "citizen"))
         require(abs(now() - b.captured) < 30 * SECOND, "Check the camera clock", 422)
         im = decode(b.image)
         if b.local:

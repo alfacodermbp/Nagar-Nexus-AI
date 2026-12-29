@@ -246,6 +246,8 @@ function Plot({ name, values }: { name: string; values: number[] }) {
 }
 export function Camera({
   webcam = false,
+  citizen = false,
+  onReport,
   api,
   demo,
   cid,
@@ -261,6 +263,8 @@ export function Camera({
 }: {
   api: Api;
   webcam?: boolean;
+  citizen?: boolean;
+  onReport?: (d: Draft) => void;
   demo: boolean;
   cid: string;
   cases: { id: string; category: string }[];
@@ -316,12 +320,12 @@ export function Camera({
       }
       if (!dead) timer = setTimeout(poll, lite ? 25000 : 5500);
     }
-    void poll();
+    if (!citizen) void poll();
     return () => {
       dead = true;
       clearTimeout(timer);
     };
-  }, [lite]);
+  }, [lite, citizen]);
   useEffect(() => () => shutdown.current(), []);
   const finding =
     state?.findings.find((f) => f.id === picked) || state?.findings[0];
@@ -488,6 +492,7 @@ export function Camera({
           count = 0;
         async function inspect(force = false) {
           if (done || pending) return;
+          const started = performance.now();
           clearTimeout(timer);
           try {
             thumb.drawImage(video, 0, 0, 16, 12);
@@ -528,7 +533,7 @@ export function Camera({
             );
             matches = result.issue === lastIssue ? matches + 1 : 1;
             lastIssue = result.issue;
-            const stable = !localVision || matches >= 3;
+            const stable = !localVision || matches >= 2;
             if (
               stable &&
               wasteIssues.has(result.issue) &&
@@ -570,7 +575,9 @@ export function Camera({
             if ((localVision || count < 4) && result.issue !== "Unavailable")
               timer = setTimeout(
                 () => void inspect(),
-                localVision ? 850 : 8000,
+                localVision
+                  ? Math.max(100, 750 - (performance.now() - started))
+                  : 8000,
               );
           } catch (e) {
             if (!done) {
@@ -583,7 +590,7 @@ export function Camera({
           }
         }
         scanNow.current = () => void inspect(true);
-        timer = setTimeout(() => void inspect(), 950);
+        timer = setTimeout(() => void inspect(), localVision ? 180 : 950);
         return;
       }
       key = (
@@ -763,7 +770,9 @@ export function Camera({
               canvas.current?.getContext("2d")?.clearRect(0, 0, 640, 360);
             }}
           >
-            {demo && <option value="Replay">Demo replay · synthetic</option>}
+            {demo && !citizen && (
+              <option value="Replay">Demo replay · synthetic</option>
+            )}
             <option>Webcam</option>
             <option value="MP4">Local MP4</option>
             <option value="Bridge">Drone · virtual camera</option>
@@ -818,7 +827,7 @@ export function Camera({
             onChange={(e) => upload(e.target.files?.[0])}
           />
         )}
-        {
+        {!citizen && (
           <label>
             Analysis mode
             <select
@@ -837,7 +846,7 @@ export function Camera({
               <option value="can">Red can test</option>
             </select>
           </label>
-        }
+        )}
         {
           <label className="check captureOpt">
             <input
@@ -947,7 +956,7 @@ export function Camera({
             disabled={
               !live &&
               (localVision
-                ? !state?.localCamera
+                ? !citizen && !state?.localCamera
                 : !civic && (!cid || !state?.model))
             }
             onClick={() => (live ? shutdown.current() : void run())}
@@ -995,7 +1004,7 @@ export function Camera({
             )}
             <small>
               {localVision
-                ? "Starting sends sampled frames to Nagar’s Python server. Three consecutive matches create a draft for review. No Gemini calls."
+                ? "Starting sends sampled frames to Nagar’s Python server. Two consecutive matches create a draft for review. No Gemini calls."
                 : live
                   ? "Last sample only. Use Scan now for a fresh check. No automatic dispatch."
                   : "Starting enables sound unless muted and sends up to four scene samples to Gemini. Scan now sends one more frame. Use authorized footage only."}
@@ -1047,6 +1056,8 @@ export function Camera({
             <CaptureReview
               key={d.captured}
               draft={d}
+              citizen={citizen}
+              onReport={onReport}
               cases={cases}
               discard={() => queue((old) => old.filter((item) => item !== d))}
               submit={async (id, material) => {
@@ -1081,8 +1092,8 @@ export function Camera({
             </small>
           )}
           <small>
-            Waste drafts stay here until shared. Only approved photos enter a
-            case.
+            Choose New report to check the location and submit. Unsent drafts
+            disappear when you leave.
           </small>
           {demo && !localVision && (
             <small>Demo limit · 10 shared AI requests per guide.</small>

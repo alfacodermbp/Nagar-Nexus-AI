@@ -26,6 +26,7 @@ type Case = {
   channel?: string;
 };
 type Props = {
+  onReport?:(d:import("./waste-capture").Draft)=>void;
   api: <T>(path: string, body?: unknown) => Promise<T>;
   role: string;
   demo: boolean;
@@ -850,7 +851,7 @@ export default function Operations(props: Props) {
       )}
       {tab === 1 && fleet && (
         <>
-          <Camera
+          <Camera onReport={props.onReport}
             webcam={props.start === "Drone Intelligence"}
             api={api}
             demo={demo}

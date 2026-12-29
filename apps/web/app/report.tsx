@@ -10,6 +10,7 @@ type Speech = {
   onresult: (e: { results: { transcript: string }[][] }) => void;
 };
 type Props = {
+  capture?: import("./waste-capture").Draft;
   hi?: boolean;
   asset?: import("./civic").Asset;
   refresh: () => Promise<void>;
@@ -53,6 +54,7 @@ export async function preparePhoto(file: File) {
   }
 }
 export default function Report({
+  capture,
   api,
   done,
   pos,
@@ -66,18 +68,33 @@ export default function Report({
   type Match = { id: string; ward: string; status: string };
   const [share, setShare] = useState(false),
     [search, results] = useState<{ key: string; rows: Match[] }>();
-  const [text, edit] = useState(""),
+  const [text, edit] = useState(
+      capture
+        ? [
+            capture.issue,
+            capture.material,
+            capture.source,
+            new Date(capture.captured).toISOString(),
+          ].join(" · ")
+        : "",
+    ),
     [category, choose] = useState(
-      asset?.kind === "Drain"
-        ? "Blocked drain"
-        : asset?.kind === "Collection"
-          ? "Missed collection"
-          : categories[0],
+      capture
+        ? capture.issue === "Overflowing bin"
+          ? "Overflowing bin"
+          : capture.issue === "Garbage pile"
+            ? "Illegal dumping"
+            : "Road litter"
+        : asset?.kind === "Drain"
+          ? "Blocked drain"
+          : asset?.kind === "Collection"
+            ? "Missed collection"
+            : categories[0],
     ),
     [consent, allow] = useState(false),
     [auto, toggle] = useState(false),
     [confirmed, confirm] = useState(""),
-    [images, set] = useState<string[]>([]),
+    [images, set] = useState<string[]>(capture ? [capture.image] : []),
     [message, say] = useState(""),
     [stage, wait] = useState(""),
     [language, lang] = useState("en-IN");
@@ -121,7 +138,7 @@ export default function Report({
     wait("Submitting report…");
     request.current ||= crypto.randomUUID();
     const { id } = await api<{ id: string }>("/complaints", {
-      channel: voice.current ? "Voice" : "Web",
+      channel: capture ? "Camera" : voice.current ? "Voice" : "Web",
       language: language.startsWith("hi") ? "hi" : "en",
       x: pos[0],
       y: pos[1],

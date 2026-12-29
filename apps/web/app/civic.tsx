@@ -13,6 +13,7 @@ import {
   Bell,
   Phone,
   QrCode,
+  ScanLine,
   FilePlus2,
   Search,
 } from "lucide-react";
@@ -174,6 +175,13 @@ export function CitizenHome({
       "सूचना और अपडेट",
     ],
     [
+      "Drone camera",
+      "Drone & webcam",
+      "ड्रोन कैमरा",
+      "Scan waste and create a report",
+      "कचरा देखें और रिपोर्ट करें",
+    ],
+    [
       "Assets",
       "Scan infrastructure QR",
       "क्यूआर स्कैन करें",
@@ -197,6 +205,7 @@ export function CitizenHome({
             Bus,
             Phone,
             Bell,
+            ScanLine,
             QrCode,
           ][i];
           return (

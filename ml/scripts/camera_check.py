@@ -40,7 +40,7 @@ for name in [
                 materials[result["material"]] += 1
             else:
                 run = 0
-            drafts += int(run == 3)
+            drafts += int(run == 2)
             n += 1
         i += 1
     cap.release()

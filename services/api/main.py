@@ -635,7 +635,7 @@ def voice(b: VoiceRequest, u=User):
 class Report(BaseModel):
     asset: str = Field("", max_length=40)
     share: bool = False
-    channel: Literal["Web", "Voice", "Transit"] = "Web"
+    channel: Literal["Web", "Voice", "Transit", "Camera"] = "Web"
     language: Literal["en", "hi"] = "en"
     images: list[str] = Field(default_factory=list, max_length=4)
     x: float = Field(ge=80.26, le=80.40)
@@ -649,7 +649,20 @@ class Report(BaseModel):
 
 @api.post("/complaints")
 def submit(b: Report, u=User):
-    check(u["role"] == "citizen")
+    if b.channel == "Camera":
+        check(
+            u["role"] == "citizen"
+            or (staff(u) and signals.permitted(u, kanpur.ward(b.x, b.y)))
+        )
+        check(
+            b.images
+            and not b.asset
+            and b.category in ("Road litter", "Illegal dumping", "Overflowing bin"),
+            "Check waste category and photo",
+            422,
+        )
+    else:
+        check(u["role"] == "citizen")
     check(
         b.category in cats and len(b.description.strip()) >= 4, "Invalid complaint", 422
     )

@@ -169,7 +169,8 @@ def test_hosted_model_without_torch(users):
         + base64.b64encode(Path(__file__).with_name("sky.jpg").read_bytes()).decode()
     )
     b = dict(captured=main.now(), image=image, local=True, consent=True)
-    send(c, "sky/scan", b, 403)
+    assert send(c, "sky/scan", b)["local"]
+    send(c, "sky/scan", dict(b, local=False), 403)
     send(w, "sky/scan", b, 403)
     assert send(o, "sky/status")["localCamera"]
     with patch("vision.generate", side_effect=AssertionError("Cloud fallback")):

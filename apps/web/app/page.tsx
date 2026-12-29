@@ -15,7 +15,8 @@ import {
   type Civic,
   type Watch,
 } from "./civic";
-import { GlobalAlerts } from "./sky-camera";
+import type { Draft as CameraDraft } from "./waste-capture";
+import { Camera, GlobalAlerts } from "./sky-camera";
 import { useState, useEffect, useRef } from "react";
 import { Fleet, Street, Share, River, type Road } from "./field";
 import type { Position } from "./twin";
@@ -702,7 +703,12 @@ export default function Page() {
     Reg(false);
     E("");
   }
+  const [capture,setCapture]=useState<CameraDraft>();
+  function newReport(d:CameraDraft){
+    select(""); Q({}); setCapture(d); T("Report");
+  }
   function select(s: string) {
+    setCapture(undefined);
     paint({ line: [] });
     setBanner("");
     link(undefined);
@@ -729,6 +735,7 @@ export default function Page() {
   }>();
   const [switching, switchRole] = useState(false);
   function demoRole(r: string, target = "Cases") {
+    setCapture(undefined);
     if (busy) return;
     switchRole(true);
     void act(async () => {
@@ -775,6 +782,7 @@ export default function Page() {
   }
   function exit() {
     if (busy) return;
+    setCapture(undefined);
     queued([]);
     owner.current = "";
     if (sessionAuth.current) {
@@ -999,8 +1007,12 @@ export default function Page() {
           {data ? (
             <>
               <span className="identity" title={data.user.id}>
-                {data.user.id}
+                {local ? "Demo" : "Live"} · {data.user.id}
               </span>
+              {!health?.demo && <button className="outline" disabled={busy || switching} onClick={()=>{
+                  if(judge){exit();portalFor("citizen");}
+                  else if(window.confirm("Sign out and open sample data?")){exit();demoRole("citizen");}
+                }}>{judge?"Live sign-in":"Try demo"}</button>}
               <button className="iconBtn" aria-label="Sign out" onClick={exit}>
                 <LogOut />
               </button>
@@ -1045,7 +1057,7 @@ export default function Page() {
           </div>
           <div className="roleEnd" inert={switching}>
             <Judge go={demoRole} />
-            <button disabled={busy} onClick={exit}>
+            <button aria-label="End guide" disabled={busy} onClick={exit}>
               End guide
             </button>
           </div>
@@ -1514,6 +1526,8 @@ export default function Page() {
                 T(t === "Phone Services" && !local ? "Phone help" : t);
               }}
             />
+          ) : tab==="Drone camera" && role==="citizen" ? (
+            <Camera webcam citizen onReport={newReport} api={api} demo={!!local} cid="" cases={[]} select={select} open={select} device="Drone & webcam" refresh={refresh} lite={false} busy={busy} command={()=>{}} />
           ) : [
               "Alert Center",
               "Drone Intelligence",
@@ -1523,7 +1537,7 @@ export default function Page() {
               "Phone Services",
             ].includes(tab) ? (
             <Operations
-              key={tab + role + target}
+              onReport={newReport} key={tab + role + target}
               focus={target}
               api={api}
               role={data.user.role}
@@ -1716,8 +1730,8 @@ export default function Page() {
                         ))}
                     </>
                   )}
-                  {tab === "Report" && role === "citizen" && (
-                    <Report
+                  {tab === "Report" && (role === "citizen" || (staff && capture)) && (
+                    <Report capture={capture}
                       refresh={refresh}
                       hi={hi}
                       asset={linked}
@@ -1731,7 +1745,7 @@ export default function Page() {
                       }}
                       pos={pos}
                       pin={X}
-                      categories={health?.categories || []}
+                      categories={capture ? ["Road litter","Illegal dumping","Overflowing bin"] : health?.categories || []}
                       demo={!!local}
                     />
                   )}

@@ -19,7 +19,13 @@ bundle = Path(__file__).with_name("models")
 def enabled():
     return all(
         (bundle / f).is_file()
-        for f in ("context.onnx", "features.onnx", "materials.npz", "litter_gate.npz")
+        for f in (
+            "context.onnx",
+            "features.onnx",
+            "materials.npz",
+            "groups.npz",
+            "litter_gate.npz",
+        )
     )
 
 
@@ -59,12 +65,29 @@ def models():
     )
 
 
+@lru_cache(1)
+def groups():
+    with np.load(bundle / "groups.npz", allow_pickle=False) as data:
+        return dict(data)
+
+
 def material(head, vec):
     logits = head["w"] @ vec + head["b"]
     probs = np.exp(logits - logits.max())
     probs /= probs.sum()
     idx = probs.argmax()
-    return str(head["classes"][idx]) if probs[idx] >= 0.75 else "Uncertain"
+    label = str(head["classes"][idx])
+    if probs[idx] >= 0.75 and label != "Possible medical":
+        return label
+    coarse = groups()
+    z = coarse["w"] @ (vec / max(np.linalg.norm(vec), 1e-8)) + coarse["b"]
+    q = np.exp(z - z.max())
+    group = str(coarse["classes"][q.argmax()])
+    if probs[idx] >= 0.75:
+        return label if group == label else "Uncertain"
+    if group != "Possible medical" and q.max() >= 0.85 * q.sum():
+        return group
+    return "Uncertain"
 
 
 @lru_cache(1)
@@ -152,6 +175,7 @@ def infer(im):
             for y in (0, 0.4)
             for x in (0, 0.4)
         ]
+        windows.append((w // 4, h // 4, 3 * w // 4, 3 * h // 4))
         views = [im.crop(box) for box in windows]
         vec = run(mobile, [prep(v.resize((256, 256))) for v in views])[0]
         vec /= np.maximum(np.linalg.norm(vec, axis=1, keepdims=True), 1e-10)
@@ -176,6 +200,9 @@ def infer(im):
             idx = max(eligible, key=lambda i: scores[i])
             x, y, r, b = windows[idx]
             kind = material(head, run(mobile, [prep(views[idx])])[0][0])
+            # A close-up label cannot characterize a scene spanning several regions.
+            if len(eligible) >= 3 and kind != "Possible medical":
+                kind = "Uncertain"
             objects.append(
                 dict(
                     label="Waste", score=round(scores[idx], 3), box=[x, y, r - x, b - y]

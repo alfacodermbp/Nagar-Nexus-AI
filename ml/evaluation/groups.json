@@ -1,0 +1,83 @@
+{
+  "train": 9290,
+  "test": 2048,
+  "additional_train": 4790,
+  "previous": {
+    "Dry waste": {
+      "precision": 0.9514237855946399,
+      "recall": 0.4863013698630137,
+      "f1-score": 0.6436260623229462,
+      "support": 1168.0
+    },
+    "Possible medical": {
+      "precision": 0.9125,
+      "recall": 0.948051948051948,
+      "f1-score": 0.9299363057324841,
+      "support": 308.0
+    },
+    "Uncertain": {
+      "precision": 0.1017897091722595,
+      "recall": 0.978494623655914,
+      "f1-score": 0.18439716312056736,
+      "support": 93.0
+    },
+    "Wet waste": {
+      "precision": 0.9873417721518988,
+      "recall": 0.48851774530271397,
+      "f1-score": 0.6536312849162011,
+      "support": 479.0
+    },
+    "accuracy": 0.57861328125,
+    "macro avg": {
+      "precision": 0.7382638167296995,
+      "recall": 0.7253414217183974,
+      "f1-score": 0.6028977040230497,
+      "support": 2048.0
+    },
+    "weighted avg": {
+      "precision": 0.9153887370060152,
+      "recall": 0.57861328125,
+      "f1-score": 0.6681708713886129,
+      "support": 2048.0
+    }
+  },
+  "candidate": {
+    "Dry waste": {
+      "precision": 0.9493449781659389,
+      "recall": 0.9306506849315068,
+      "f1-score": 0.9399048854301773,
+      "support": 1168.0
+    },
+    "Possible medical": {
+      "precision": 0.9931972789115646,
+      "recall": 0.948051948051948,
+      "f1-score": 0.9700996677740864,
+      "support": 308.0
+    },
+    "Uncertain": {
+      "precision": 0.292817679558011,
+      "recall": 0.5698924731182796,
+      "f1-score": 0.38686131386861317,
+      "support": 93.0
+    },
+    "Wet waste": {
+      "precision": 0.969626168224299,
+      "recall": 0.8663883089770354,
+      "f1-score": 0.9151047409040793,
+      "support": 479.0
+    },
+    "accuracy": 0.90185546875,
+    "macro avg": {
+      "precision": 0.8012465262149533,
+      "recall": 0.8287458537696926,
+      "f1-score": 0.802992651994239,
+      "support": 2048.0
+    },
+    "weighted avg": {
+      "precision": 0.9308704468656801,
+      "recall": 0.90185546875,
+      "f1-score": 0.9135316781932133,
+      "support": 2048.0
+    }
+  }
+}

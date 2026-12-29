@@ -118,11 +118,15 @@ export function save(d: Draft) {
 }
 export function CaptureReview({
   draft,
+  citizen,
+  onReport,
   discard,
   cases,
   submit,
 }: {
   draft: Draft;
+  citizen?: boolean;
+  onReport?: (d: Draft) => void;
   discard: () => void;
   cases: { id: string; category: string }[];
   submit: (id: string, material: string) => Promise<void>;
@@ -156,6 +160,8 @@ export function CaptureReview({
             onChange={(e) => correct(e.target.value)}
           >
             {[
+              "Dry waste",
+              "Wet waste",
               "Uncertain",
               "Mixed",
               "Plastic",
@@ -176,39 +182,55 @@ export function CaptureReview({
           </select>
         </label>
       </details>
-      <label>
-        Case for review
-        <select
+      {onReport && (
+        <button
+          className="primary"
           disabled={busy}
-          value={id}
-          onChange={(e) => set(e.target.value)}
+          onClick={() => onReport({ ...draft, material })}
         >
-          <option value="">Choose a case</option>
-          {cases.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.id} · {c.category}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button
-        className="primary"
-        disabled={busy || !id}
-        onClick={async () => {
-          wait(true);
-          try {
-            await submit(id, material);
-          } catch (e) {
-            error((e as Error).message);
-          } finally {
-            wait(false);
-          }
-        }}
-      >
-        {busy ? "Sending…" : "Send for officer review"}
-      </button>
+          New report
+        </button>
+      )}
+      {!citizen && (
+        <>
+          <label>
+            Case for review
+            <select
+              disabled={busy}
+              value={id}
+              onChange={(e) => set(e.target.value)}
+            >
+              <option value="">Choose a case</option>
+              {cases.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.id} · {c.category}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            className="primary"
+            disabled={busy || !id}
+            onClick={async () => {
+              wait(true);
+              try {
+                await submit(id, material);
+              } catch (e) {
+                error((e as Error).message);
+              } finally {
+                wait(false);
+              }
+            }}
+          >
+            {busy ? "Sending…" : "Send for officer review"}
+          </button>
+        </>
+      )}
       <div className="between">
-        <button className="outline" onClick={() => save(draft)}>
+        <button
+          className="outline"
+          onClick={() => save({ ...draft, material })}
+        >
           Save JPEG
         </button>
         <button disabled={busy} onClick={discard}>
