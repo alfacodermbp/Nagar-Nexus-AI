@@ -86,7 +86,7 @@ export function useInbox(owner: string) {
     notice:
       failed === owner
         ? "Storage unavailable. Save photos before leaving."
-        : persist
+        : owner==="guest"?"Guest photos stay in this tab.":persist
           ? "Saved on this device until submitted or discarded."
           : "Demo photos clear when you sign out.",
   };

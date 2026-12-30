@@ -1,6 +1,7 @@
 """Authenticated sampled-frame inference. No URL inputs or flight commands."""
 
-import base64, io, json, time
+import base64, io, json, time, hashlib
+from fastapi import Request
 from PIL import Image
 from pydantic import BaseModel, Field
 from typing import Literal
@@ -204,27 +205,30 @@ def install(m):
     api = m.api
     User = m.User
 
+    def local_frame(b: Scan, key: str):
+        require(abs(now() - b.captured) < 30 * SECOND, "Check the camera clock", 422)
+        require(field_camera.enabled(), "Python detection unavailable. Try again later.", 503)
+        im = decode(b.image)
+        with m.db() as q:
+            limit(q, "local-frame-" + key, 90)
+        try:
+            return field_camera.infer(im)
+        except (RuntimeError, ImportError, OSError, ValueError):
+            require(False,"Python vision unavailable. Retry later.",503)
+
+    @api.post("/guest/scan")
+    def guest_scan(b: Scan, request: Request):
+        require(b.local, "Guest access supports Python inspection only.", 403)
+        peer = request.client.host if request.client else "unknown"
+        return local_frame(b, "guest-" + hashlib.sha256(peer.encode()).hexdigest())
+
     @api.post("/sky/scan")
     def scan(b: Scan, u=User):
         require(m.staff(u) or (b.local and u["role"] == "citizen"))
+        if b.local:
+            return local_frame(b, u["id"])
         require(abs(now() - b.captured) < 30 * SECOND, "Check the camera clock", 422)
         im = decode(b.image)
-        if b.local:
-            require(
-                field_camera.enabled(),
-                "Python detection unavailable. Try again later.",
-                503,
-            )
-            with m.db() as q:
-                limit(q, "local-frame-" + u["id"], 90)
-            try:
-                return field_camera.infer(im)
-            except (RuntimeError, ImportError, OSError, ValueError):
-                require(
-                    False,
-                    "Python vision unavailable. Retry or select another mode.",
-                    503,
-                )
         m.guide.budget(m)
         with m.db() as q:
             limit(q, "scene-" + u["id"], 8)
