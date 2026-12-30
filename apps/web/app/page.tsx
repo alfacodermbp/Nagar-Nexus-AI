@@ -70,12 +70,6 @@ const Lab = dynamic(() => import("./lab").then((m) => m.Lab));
 const Replay = dynamic(() => import("./lab").then((m) => m.Replay));
 const fixtures = process.env.NAGAR_FIXTURES==="yes";
 const loginKey="nagar-auth-v2";
-async function hostedAuth(){
- const {createClient}=await import("@supabase/supabase-js");
- return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,{
- auth:{persistSession:true,storage:window.sessionStorage,storageKey:loginKey,autoRefreshToken:true,detectSessionInUrl:false}
- }).auth;
-}
 function Landing({
   hi,
   go,
@@ -138,7 +132,7 @@ function Landing({
           <p>
             {hi
               ? "फ़ोटो या आवाज़ से शिकायत करें, सफ़ाई की प्रगति देखें और बस का समय जानें।"
-              : "Report a problem, follow the cleanup or check your next bus. Choose your role to sign in."}
+              : "Report a problem, follow the cleanup or check your next bus. Choose your role to enter."}
           </p>
           <button className="primary" disabled={busy} onClick={() => demo()}>
             {hi ? "डेमो देखें" : "Launch demo"} <ArrowRight />
@@ -565,9 +559,6 @@ export default function Page() {
       vision: boolean;
     }>(),
     [portal, P] = useState(""),
-    [name, N] = useState(""),
-    [password, W] = useState(""),
-    [register, Reg] = useState(false),
     [data, D] = useState<Data>(),
     [error, E] = useState(""),
     [busy, B] = useState(false),
@@ -714,16 +705,9 @@ export default function Page() {
       .then(config)
       .catch(() => E("Service unavailable. Please reload and try again."));
   }, []);
-  const [useHosted, hosted] = useState(false);
-  const local = fixtures && (judge || (health?.demo && !useHosted));
+  const local = judge || !!health?.demo;
   function portalFor(r: string) {
-    const real=!!health?.hosted && !!health?.supabase && !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    hosted(real);
-    P(r);
-    N(fixtures && health?.demo && !real ? r : "");
-    W(fixtures && health?.demo && !real ? "Kanpur!2026" : "");
-    Reg(false);
-    E("");
+    demoRole(r);
   }
   const [transitReport,startTransit]=useState(false);
   const inbox=useInbox(data?(local?"demo:":"live:")+data.user.role+":"+data.user.id:"");
@@ -760,7 +744,7 @@ export default function Page() {
   }>();
   const [switching, switchRole] = useState(false);
   function demoRole(r: string, target = "Cases") {
-    if (!fixtures || busy || switching) return;
+    if (!r || busy || switching) return;
     setCapture(undefined);
     switchRole(true);
     void act(async () => {
@@ -784,10 +768,7 @@ export default function Page() {
         }
         throw err;
       }
-      hosted(false);
       guide(true);
-      N("");
-      W("");
       openMenu(false);
       P("");
       Q({});
@@ -842,22 +823,6 @@ export default function Page() {
     E("");
     U("");
   }
-  const restored=useRef(false);
-  useEffect(()=>{
-    if(fixtures||!health?.hosted||restored.current)return;
-    restored.current=true;
-    const expected=sessionStorage.getItem(loginKey+":role");
-    if(!expected||!roles.includes(expected)||!sessionStorage.getItem(loginKey))return;
-    void act(async()=>{
-      const auth=await hostedAuth();
-      const {data:session}=await auth.getSession();
-      if(!session.session)return;
-      token.current=session.session.access_token;sessionAuth.current=auth;
-      await refresh(expected);select("");if(expected==="citizen")T("Home");
-    });
-    // Restore once after server capability discovery.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[health?.hosted]);
   const role = data?.user.role,
     staff = role === "officer" || role === "admin";
   useEffect(() => {
@@ -1053,25 +1018,13 @@ export default function Page() {
           </button>
           {data ? (
             <>
-              {fixtures && <select className="dataMode" aria-label="Data source" disabled={busy||switching} value={local?"demo":"actual"} onChange={e=>{
-                if(!role)return;
-                if(e.target.value==="actual"){
-                  exit();portalFor(role);
-                  hosted(true);N("");W("");
-                }else if(window.confirm("Sign out and open demo data for this role?")){
-                  exit();demoRole(role);
-                }
-              }}>
-                <option value="actual" disabled={!health?.hosted || !health?.supabase}>Actual data</option>
-                <option value="demo">Demo data</option>
-              </select>}
-              {!judge && <button className="iconBtn" aria-label="Sign out" onClick={exit}>
+              <button className="iconBtn" aria-label="Exit" onClick={exit}>
                 <LogOut />
-              </button>}
+              </button>
             </>
           ) : (
-            <select className="dataMode" aria-label="Sign in by role" value="" disabled={busy} onChange={e=>portalFor(e.target.value)}>
-              <option value="" disabled>{hi?"साइन इन":"Sign in"}</option>
+            <select className="dataMode" aria-label="Open portal by role" value="" disabled={busy || switching} onChange={e=>portalFor(e.target.value)}>
+              <option value="" disabled>{hi?"भूमिका चुनें":"Open portal"}</option>
               <option value="citizen">Citizen</option>
               <option value="officer">Municipal Officer</option>
               <option value="worker">Field Worker</option>
@@ -1080,7 +1033,7 @@ export default function Page() {
           )}
         </div>
       </header>
-      {fixtures && judge && (
+      {judge && (
         <div className="roleBar">
           <div className="roleTabs" role="group" aria-label="Demo roles">
             {roles.map((r) => (
@@ -1103,13 +1056,13 @@ export default function Page() {
           </div>
           <div className="roleEnd" inert={switching}>
             <Judge go={demoRole} />
-            <button aria-label="End guide" disabled={busy} onClick={exit}>
-              End guide
+            <button aria-label="Exit portal" disabled={busy} onClick={exit}>
+              Exit portal
             </button>
           </div>
         </div>
       )}
-      {error && (!portal || data) && (
+      {error && (
         <button role="alert" className="error" onClick={() => E("")}>
           {error} ×
         </button>
@@ -1128,188 +1081,6 @@ export default function Page() {
             busy={busy}
             demo={(r = "citizen", target) => demoRole(r, target)}
           />}
-          {portal && (
-            <div className="veil">
-              <form
-                className="panel login stack"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (busy || !health) return;
-                  act(async () => {
-                    sessionAuth.current = null;
-                    token.current = "";
-                    if (local)
-                      token.current = (
-                        await api<{ token: string }>(
-                          "/auth/" + (register ? "register" : "login"),
-                          { name, password },
-                        )
-                      ).token;
-                    else {
-                      const auth=await hostedAuth();
-                      const res = register
-                        ? await auth.signUp({
-                            email: name.trim(),
-                            password,
-                            options: {
-                              emailRedirectTo: window.location.origin + "/",
-                            },
-                          })
-                        : await auth.signInWithPassword({
-                            email: name.trim(),
-                            password,
-                          });
-                      if (res.error) throw res.error;
-                      if (!res.data.session)
-                        throw Error("Confirm your email then sign in");
-                      sessionAuth.current = auth;
-                      token.current = res.data.session.access_token;
-                    }
-                    await refresh(register ? "citizen" : portal);
-                    if(!local)sessionStorage.setItem(loginKey+":role",register?"citizen":portal);
-                    W("");N("");
-                    select("");
-                    if (qr) {
-                      setTarget(qr);
-                      T("Assets");
-                      setQR("");
-                    } else if (portal === "citizen" || register) T("Home");
-                  });
-                }}
-              >
-                <div className="between loginHead">
-                  <span className="eyebrow">
-                    {
-                      (
-                        {
-                          citizen: hi ? "नागरिक" : "Citizen",
-                          officer: hi ? "नगर अधिकारी" : "Municipal Officer",
-                          worker: hi ? "क्षेत्र कर्मचारी" : "Field Worker",
-                          admin: hi ? "प्रशासक" : "Government Administrator",
-                        } as Record<string, string>
-                      )[portal]
-                    }
-                  </span>
-                  <button
-                    type="button"
-                    className="closeBtn"
-                    aria-label="Close"
-                    disabled={busy}
-                    onClick={() => {
-                      P("");
-                      E("");
-                      N("");
-                      W("");
-                    }}
-                  >
-                    ×
-                  </button>
-                </div>
-                {fixtures && !register && (
-                  <div className="demoEntry">
-                    <button
-                      type="button"
-                      className="outline"
-                      disabled={busy}
-                      onClick={() => demoRole(portal)}
-                    >
-                      {hi ? "बिना लॉगिन डेमो देखें" : "Try demo without signing in"}{" "}
-                      <ArrowRight />
-                    </button>
-                  </div>
-                )}
-                {error && <output role="alert">{error}</output>}
-                <h2>
-                  {register
-                    ? hi
-                      ? "नागरिक पंजीकरण"
-                      : "Citizen registration"
-                    : hi
-                      ? "साइन इन"
-                      : "Sign in"}
-                </h2>
-                {fixtures && health?.demo && health.hosted &&
-                  !judge &&
-                  health.supabase &&
-                  process.env.NEXT_PUBLIC_SUPABASE_URL &&
-                  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY && (
-                    <div className="stack">
-                      <button
-                        type="button"
-                        className="outline"
-                        disabled={busy}
-                        onClick={() => {
-                          if (useHosted) {hosted(false);N(portal);W("Kanpur!2026");}
-                          else {
-                            hosted(true);
-                            N("");
-                            W("");
-                            Reg(false);
-                            E("");
-                          }
-                        }}
-                      >
-                        {useHosted ? "Return to demo" : "Use Supabase email"}
-                      </button>
-                      {useHosted && (
-                        <small>
-                          {health.hosted
-                            ? "Supabase · Hosted cases and private evidence. New accounts start as citizens."
-                            : "Citizen preview · Separate local data. Use test data only."}
-                        </small>
-                      )}
-                    </div>
-                  )}
-                <label>
-                  {local ? "Username" : hi ? "ईमेल" : "Email"}
-                  <input
-                    type={local ? "text" : "email"}
-                    required
-                    value={name}
-                    onChange={(e) => N(e.target.value)}
-                  />
-                </label>
-                <label>
-                  {hi ? "पासवर्ड" : "Password"}
-                  <input
-                    required
-                    minLength={8}
-                    type="password"
-                    value={password}
-                    onChange={(e) => W(e.target.value)}
-                  />
-                </label>
-                <button
-                  className={register ? "primary" : "outline"}
-                  disabled={busy || !health}
-                >
-                  {register
-                    ? hi
-                      ? "पंजीकरण"
-                      : "Register"
-                    : busy
-                      ? "…"
-                      : hi
-                        ? "आगे बढ़ें"
-                        : "Continue"}{" "}
-                  <ArrowRight />
-                </button>
-                {!judge && portal === "citizen" && (
-                  <button
-                    type="button"
-                    className="linkBtn"
-                    onClick={() => {
-                      Reg(!register);
-                      N("");
-                      W("");
-                    }}
-                  >
-                    {register ? "Back to login" : "Register as a citizen"}
-                  </button>
-                )}
-              </form>
-            </div>
-          )}
         </>
       ) : (
         <>

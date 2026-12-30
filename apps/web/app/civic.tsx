@@ -114,8 +114,8 @@ export function Gateway({ hi, go }: { hi: boolean; go: (r: string) => void }) {
       })}
       <small>
         {hi
-          ? "कर्मचारी के लिए अधिकृत खाता आवश्यक है।"
-          : "Staff access requires an assigned account."}
+          ? "बिना ईमेल या पासवर्ड के किसी भी भूमिका पर सीधे जाएँ।"
+          : "Click any role for instant access — no email or password needed."}
       </small>
     </div>
   );
