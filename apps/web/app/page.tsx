@@ -22,7 +22,6 @@ import { useState, useEffect, useRef } from "react";
 import { Fleet, Street, Share, River, type Road } from "./field";
 import type { Position } from "./twin";
 import FieldPack from "./pack";
-import {Guest,type Note} from "./guest";
 import Report from "./report";
 import Copilot, { type Reply } from "./assistant";
 import { outbox, type Pending } from "./outbox";
@@ -727,17 +726,13 @@ export default function Page() {
     E("");
   }
   const [transitReport,startTransit]=useState(false);
-  const [guest,visit]=useState(false),[guestNote,setNote]=useState<Note>();
-  function openGuest(){
-    P("");N("");W("");E("");Reg(false);visit(true);
-  }
-  const inbox=useInbox(guest?"guest":data?(local?"demo:":"live:")+data.user.role+":"+data.user.id:"");
+  const inbox=useInbox(data?(local?"demo:":"live:")+data.user.role+":"+data.user.id:"");
   const [capture,setCapture]=useState<CameraDraft>();
   function newReport(d:CameraDraft){
     select(""); Q({}); setCapture(d); T("Report");
   }
   function select(s: string) {
-    startTransit(false);setNote(undefined);
+    startTransit(false);
     setCapture(undefined);
     paint({ line: [] });
     setBanner("");
@@ -817,7 +812,7 @@ export default function Page() {
       if(token.current)void fetch(process.env.NEXT_PUBLIC_SUPABASE_URL+"/auth/v1/logout?scope=local",{method:"POST",keepalive:true,headers:{apikey:process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,Authorization:"Bearer "+token.current}}).catch(()=>{});
       sessionStorage.removeItem(loginKey);
     }
-    inbox.reset();setNote(undefined);visit(false);
+    inbox.reset();
     setCapture(undefined);
     queued([]);
     owner.current = "";
@@ -1075,7 +1070,7 @@ export default function Page() {
               </button>}
             </>
           ) : (
-            guest?<span className="rolePill">{hi?"अतिथि":"Guest"}</span>:<select className="dataMode" aria-label="Sign in by role" value="" disabled={busy} onChange={e=>portalFor(e.target.value)}>
+            <select className="dataMode" aria-label="Sign in by role" value="" disabled={busy} onChange={e=>portalFor(e.target.value)}>
               <option value="" disabled>{hi?"साइन इन":"Sign in"}</option>
               <option value="citizen">Citizen</option>
               <option value="officer">Municipal Officer</option>
@@ -1121,18 +1116,13 @@ export default function Page() {
       )}
       {!data ? (
         <>
-          {guest?<Guest hi={hi} categories={health?.categories||[]} initial={guestNote}
-          api={async <T,>(path:string,body?:unknown)=>{if(path!=="/sky/scan")throw Error("Sign in required");return api<T>("/guest/scan",body)}}
-          leave={()=>{if(confirm(hi?"मसौदा हटाएँ?":"Discard guest drafts and return to sign-in?")){visit(false);setNote(undefined);inbox.reset();}}}
-          signIn={v=>{setNote(v);portalFor("citizen")}}/>:!fixtures ? <section className="accessGate" aria-label="Nagar Nexus">
+          {!fixtures ? <section className="accessGate" aria-label="Nagar Nexus">
           <div className="accessLead">
           <div className="eyebrow"><MapPin size={16}/> {hi?"कानपुर · नगर सेवाएँ":"KANPUR · MUNICIPAL SERVICES"}</div>
           <h1>{hi?"अपने शहर की":"Your city,"}<br/><em>{hi?"देखभाल करें।":"in your hands."}</em></h1>
           <p>{hi?"समस्या की फ़ोटो भेजें, नक्शे पर स्थान चुनें और समाधान देखें।":"Report a problem, mark its location and follow the cleanup from your first photo to the final inspection."}</p>
           </div>
-          <div className="portalChoices"><Gateway hi={hi} go={portalFor}/>
-          <button className="guestEntry" disabled={busy} onClick={openGuest}>{hi?"अतिथि के रूप में जारी रखें":"Continue as guest"} <ArrowRight/></button>
-          <small>{hi?"बिना खाते के कैमरा इस्तेमाल करें और मसौदा बनाएँ।":"Use the camera and draft a report without an account."}</small></div></section> : <Landing
+          <Gateway hi={hi} go={portalFor}/></section> : <Landing
             hi={hi}
             go={portalFor}
             busy={busy}
@@ -1169,7 +1159,6 @@ export default function Page() {
                             email: name.trim(),
                             password,
                           });
-                      if(res.error?.code==="invalid_credentials"||res.error?.message==="Invalid login credentials")throw Error(portal==="citizen"?(hi?"ईमेल या पासवर्ड जाँचें। नया खाता बनाएँ या अतिथि के रूप में जारी रखें।":"Check your email and password. New here? Register below and confirm your email, or continue as a guest."):"Check your email and password. Staff accounts must be assigned by an administrator.");
                       if (res.error) throw res.error;
                       if (!res.data.session)
                         throw Error("Confirm your email then sign in");
@@ -1180,8 +1169,7 @@ export default function Page() {
                     if(!local)sessionStorage.setItem(loginKey+":role",register?"citizen":portal);
                     W("");N("");
                     select("");
-                    if(guest){visit(false);inbox.reset();if(guestNote){setNote(guestNote);T("Report")}else T("Home");}
-                    else if (qr) {
+                    if (qr) {
                       setTarget(qr);
                       T("Assets");
                       setQR("");
@@ -1306,13 +1294,12 @@ export default function Page() {
                         : "Continue"}{" "}
                   <ArrowRight />
                 </button>
-                {!fixtures&&!guest&&<button className="guestEntry" type="button" disabled={busy} onClick={openGuest}>{hi?"अतिथि के रूप में जारी रखें":"Continue as guest"} <ArrowRight/></button>}
                 {!judge && portal === "citizen" && (
                   <button
                     type="button"
                     className="linkBtn"
                     onClick={() => {
-                      E("");Reg(!register);
+                      Reg(!register);
                       N("");
                       W("");
                     }}
@@ -1758,7 +1745,7 @@ export default function Page() {
                     </>
                   )}
                   {tab === "Report" && (role === "citizen" || (staff && capture)) && (
-                    <Report initial={guestNote} cancelCapture={(discard)=>{
+                    <Report cancelCapture={(discard)=>{
                       if(discard && capture)inbox.update(capture.captured);
                       select("");T(role==="citizen"?"Drone camera":"Drone Intelligence");
                     }} transit={transitReport} capture={capture}

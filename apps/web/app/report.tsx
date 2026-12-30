@@ -10,7 +10,6 @@ type Speech = {
   onresult: (e: { results: { transcript: string }[][] }) => void;
 };
 type Props = {
-  initial?: import("./guest").Note;
   cancelCapture?: (discard: boolean) => void;
   transit?: boolean;
   capture?: import("./waste-capture").Draft;
@@ -57,7 +56,6 @@ export async function preparePhoto(file: File) {
   }
 }
 export default function Report({
-  initial,
   cancelCapture,
   transit,
   capture,
@@ -75,46 +73,42 @@ export default function Report({
   const [share, setShare] = useState(false),
     [search, results] = useState<{ key: string; rows: Match[] }>();
   const [text, edit] = useState(
-      initial?.text ??
-        (capture
-          ? [
-              capture.issue,
-              capture.material,
-              capture.source,
-              capture.model,
-              capture.score
-                ? "Scene score " +
-                  Math.round(capture.score * 100) +
-                  "% (unverified)"
-                : "Needs review",
-              "Extent unknown · Normal priority suggested",
-              new Date(capture.captured / 1000).toISOString(),
-            ].join(" · ")
-          : ""),
+      capture
+        ? [
+            capture.issue,
+            capture.material,
+            capture.source,
+            capture.model,
+            capture.score
+              ? "Scene score " +
+                Math.round(capture.score * 100) +
+                "% (unverified)"
+              : "Needs review",
+            "Extent unknown · Normal priority suggested",
+            new Date(capture.captured / 1000).toISOString(),
+          ].join(" · ")
+        : "",
     ),
     [category, choose] = useState(
-      initial?.category ??
-        (transit
-          ? "Public transit"
-          : capture
-            ? capture.issue === "Overflowing bin"
-              ? "Overflowing bin"
-              : capture.issue === "Garbage pile"
-                ? "Illegal dumping"
-                : "Road litter"
-            : asset?.kind === "Drain"
-              ? "Blocked drain"
-              : asset?.kind === "Collection"
-                ? "Missed collection"
-                : categories[0]),
+      transit
+        ? "Public transit"
+        : capture
+          ? capture.issue === "Overflowing bin"
+            ? "Overflowing bin"
+            : capture.issue === "Garbage pile"
+              ? "Illegal dumping"
+              : "Road litter"
+          : asset?.kind === "Drain"
+            ? "Blocked drain"
+            : asset?.kind === "Collection"
+              ? "Missed collection"
+              : categories[0],
     ),
     [consent, allow] = useState(false),
     [auto, toggle] = useState(false),
     [confirmed, confirm] = useState(""),
     [images, set] = useState<string[]>(
-      capture
-        ? [capture.image, ...(capture.extra || [])]
-        : initial?.images || [],
+      capture ? [capture.image, ...(capture.extra || [])] : [],
     ),
     [message, say] = useState(""),
     [stage, wait] = useState(""),
