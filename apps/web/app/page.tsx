@@ -70,6 +70,28 @@ const Lab = dynamic(() => import("./lab").then((m) => m.Lab));
 const Replay = dynamic(() => import("./lab").then((m) => m.Replay));
 const fixtures = process.env.NAGAR_FIXTURES==="yes";
 const loginKey="nagar-auth-v2";
+const FEATURE_INDEX = [
+  { label: "Report an issue", hi: "शिकायत दर्ज करें", role: "citizen", tab: "Report", desc: "Photo, voice or text grievance with pin", keywords: "grievance complaint waste photo voice citizen" },
+  { label: "AI Camera Inspection", hi: "एआई कैमरा निरीक्षण", role: "citizen", tab: "Drone camera", desc: "Live camera garbage detection & classification", keywords: "camera ai detection garbage waste scan" },
+  { label: "Track complaints", hi: "शिकायत ट्रैक करें", role: "citizen", tab: "Cases", desc: "Follow status, photos and verify fixes", keywords: "track status history citizen case" },
+  { label: "QR Asset Reporting", hi: "क्यूआर संपत्ति रिपोर्ट", role: "citizen", tab: "Assets", desc: "Report smart bins and drains via QR code", keywords: "qr dustbin bin drain asset identity" },
+  { label: "Phone & IVR Services", hi: "फ़ोन और आईवीआर सेवा", role: "citizen", tab: "Phone Services", desc: "Keypad phone & Hindi/English IVR workflow", keywords: "ivr keypad phone call toll free voice" },
+  { label: "Smart Transit", hi: "स्मार्ट ट्रांज़िट", role: "citizen", tab: "Smart Transit", desc: "Simulated bus routes and storm disruptions", keywords: "bus transit route delay diversion" },
+  { label: "Collection Schedule", hi: "कचरा संग्रह समय", role: "citizen", tab: "Schedule", desc: "Ward-wise garbage collection timings", keywords: "schedule pickup truck timing ward" },
+  { label: "GIS Command Center", hi: "जीआईएस कमांड सेंटर", role: "officer", tab: "Smart Transit", desc: "Live city map, transit & telemetry overview", keywords: "gis map command officer dashboard" },
+  { label: "Drone Intelligence", hi: "ड्रोन इंटेलिजेंस", role: "officer", tab: "Drone Intelligence", desc: "Aerial waste detection & telemetry review", keywords: "drone telemetry aerial ai camera officer" },
+  { label: "FutureLab Cleanup Planner", hi: "फ्यूचरलैब योजना", role: "officer", tab: "FutureLab", desc: "Compare crew plans, costs and road access", keywords: "futurelab plan cleanup routing crews simulation" },
+  { label: "Storm Desk", hi: "तूफ़ान नियंत्रण", role: "officer", tab: "Storm desk", desc: "Predictive storm intelligence & flood queue", keywords: "storm rain flood drain predictive officer" },
+  { label: "Infrastructure Rescue Planner", hi: "बुनियादी ढाँचा बचाव", role: "officer", tab: "Rescue", desc: "Prioritize critical road & hospital corridors", keywords: "rescue hospital corridor infrastructure planner" },
+  { label: "Citizen Grievances Telemetry", hi: "शिकायत टेलीमेट्री", role: "officer", tab: "Citizen Grievances", desc: "Monitor incoming civic complaint telemetry", keywords: "grievance telemetry intake queue officer" },
+  { label: "Alert Center", hi: "अलर्ट सेंटर", role: "officer", tab: "Alert Center", desc: "Severe weather, drainage & case alerts", keywords: "alert warning notification officer" },
+  { label: "CityGraph Network", hi: "सिटीग्राफ़ नेटवर्क", role: "officer", tab: "CityGraph", desc: "Urban ward graph & road dependencies", keywords: "citygraph network road graph officer" },
+  { label: "Worker Routes & Jobs", hi: "कर्मचारी कार्य और मार्ग", role: "worker", tab: "Route", desc: "Assigned cleanups, optimized route & proof", keywords: "worker route job cleanup proof offline" },
+  { label: "Field Street Routes", hi: "सड़क मार्ग", role: "worker", tab: "Street routes", desc: "Turn-by-turn street routing for crews", keywords: "street route truck worker navigation" },
+  { label: "Performance & SLA Analytics", hi: "प्रदर्शन और एसएलए", role: "admin", tab: "Performance", desc: "Citywide ward scores, SLA and resolution rate", keywords: "sla performance analytics ward score admin government" },
+  { label: "Insights & Audit", hi: "इनसाइट्स और ऑडिट", role: "admin", tab: "Insights", desc: "Ward trends, budgets & public audit logs", keywords: "insights audit budget analytics trend admin government" },
+  { label: "Administrator Console", hi: "प्रशासक कंसोल", role: "admin", tab: "Admin", desc: "System overview and isolated role demos", keywords: "admin console government access overview" },
+];
 function Landing({
   hi,
   go,
@@ -82,6 +104,7 @@ function Landing({
   demo: (role?: string, target?: string) => void;
 }) {
   const [explore, showTransit] = useState(false);
+  const [query, setQuery] = useState("");
   const [rain, set] = useState(65),
     [result, save] = useState<{ rain: number; before: Plan; after: Plan }>(),
     [cleared, switchMap] = useState(false),
@@ -89,6 +112,14 @@ function Landing({
     [retry, reload] = useState(0);
   const pair = result?.rain === rain ? result : undefined;
   const plan = pair?.[cleared ? "after" : "before"];
+  const q = query.trim().toLowerCase();
+  const matches = q
+    ? FEATURE_INDEX.filter((item) =>
+        `${item.label} ${item.hi} ${item.desc} ${item.keywords} ${item.role}`
+          .toLowerCase()
+          .includes(q),
+      ).slice(0, 6)
+    : [];
   useEffect(() => {
     const c = new AbortController();
     const timer = setTimeout(async () => {
@@ -119,10 +150,18 @@ function Landing({
   }, [rain, retry]);
   return (
     <>
-      <section className="entry">
+      <section className="entry" id="portals">
         <div className="entryIntro">
+          <div className="judgeBadge">
+            <Shield size={14} />{" "}
+            <span>
+              {hi
+                ? "पब्लिक जज मोड · बिना लॉगिन · इंटरैक्टिव डेमो"
+                : "PUBLIC JUDGE MODE · No login required · Interactive demonstration"}
+            </span>
+          </div>
           <div className="eyebrow">
-            {hi ? "कानपुर नगर सेवाएँ" : "KANPUR · CIVIC SERVICES"}
+            {hi ? "कानपुर · स्मार्ट सिटी कमांड" : "KANPUR · SMART CITY COMMAND"}
           </div>
           <h1>
             {hi ? "अपने शहर की" : "Your city,"}
@@ -131,17 +170,77 @@ function Landing({
           </h1>
           <p>
             {hi
-              ? "फ़ोटो या आवाज़ से शिकायत करें, सफ़ाई की प्रगति देखें और बस का समय जानें।"
-              : "Report a problem, follow the cleanup or check your next bus. Choose your role to enter."}
+              ? "फ़ोटो या आवाज़ से शिकायत करें, AI से जाँच करें और सफ़ाई की योजना बनाएँ। बिना किसी खाते या पासवर्ड के चारों पोर्टल खोलें।"
+              : "Report a problem, inspect with AI or plan a cleanup. Open any portal immediately with isolated sample data."}
           </p>
-          <button className="primary" disabled={busy} onClick={() => demo()}>
-            {hi ? "डेमो देखें" : "Launch demo"} <ArrowRight />
-          </button>
-          <small>
-            {hi
-              ? "बिना खाते के चारों भूमिकाएँ आज़माएँ।"
-              : "No sign-in · Four roles · Sample data only"}
-          </small>
+          <div className="heroActions">
+            <button
+              className="primary"
+              disabled={busy}
+              onClick={() => demo("citizen", "Report")}
+            >
+              {hi ? "शिकायत दर्ज करें" : "Report an issue"} <ArrowRight />
+            </button>
+            <button
+              className="outline"
+              disabled={busy}
+              onClick={() => demo("officer", "Drone Intelligence")}
+            >
+              {hi ? "AI से जाँचें" : "Inspect with AI"}
+            </button>
+            <button
+              className="outline"
+              disabled={busy}
+              onClick={() => demo("officer", "FutureLab")}
+            >
+              {hi ? "सफ़ाई योजना" : "Plan a cleanup"}
+            </button>
+          </div>
+          <div className="featureSearch">
+            <label htmlFor="global-feature-search" className="srOnly">
+              {hi ? "फ़ीचर खोजें" : "Search implemented features"}
+            </label>
+            <input
+              id="global-feature-search"
+              type="search"
+              placeholder={
+                hi
+                  ? "फ़ीचर खोजें: कैमरा, ड्रोन, ट्रांज़िट, IVR, SLA…"
+                  : "Search features: camera, drone, transit, IVR, SLA…"
+              }
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && matches[0]) {
+                  demo(matches[0].role, matches[0].tab);
+                }
+              }}
+            />
+            {q && (
+              <div className="searchResults" role="listbox" aria-label="Matching features">
+                {matches.length ? (
+                  matches.map((item) => (
+                    <button
+                      key={item.role + ":" + item.tab}
+                      type="button"
+                      disabled={busy}
+                      onClick={() => demo(item.role, item.tab)}
+                    >
+                      <span>
+                        <strong>{hi ? item.hi : item.label}</strong>
+                        <small>{item.desc}</small>
+                      </span>
+                      <span className="searchRole">{item.role}</span>
+                    </button>
+                  ))
+                ) : (
+                  <p className="searchEmpty">
+                    {hi ? "कोई फ़ीचर नहीं मिला।" : "No matching features found."}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
           <a href="#storm">
             {hi ? "बारिश का असर देखें" : "Explore the storm simulation"} ↓
           </a>
@@ -558,7 +657,6 @@ export default function Page() {
       categories: string[];
       vision: boolean;
     }>(),
-    [portal, P] = useState(""),
     [data, D] = useState<Data>(),
     [error, E] = useState(""),
     [busy, B] = useState(false),
@@ -770,7 +868,6 @@ export default function Page() {
       }
       guide(true);
       openMenu(false);
-      P("");
       Q({});
       select("");
       if (qr && r === "citizen" && target === "Cases") {
@@ -815,7 +912,6 @@ export default function Page() {
     token.current = "";
     setDirectory(undefined);
     D(undefined);
-    P("");
     select("");
     M(undefined);
     Q({});
@@ -934,7 +1030,6 @@ export default function Page() {
             className="brand"
             onClick={() => {
               if (!data) {
-                P("");
                 window.scrollTo(0, 0);
               } else {
                 select("");
@@ -947,10 +1042,12 @@ export default function Page() {
           </button>
           {data && <span className="rolePill">{role}</span>}
         </div>
-        {!data && fixtures && (
+        {!data && (
           <div className="overviewLinks">
-            <a href="#workflow">How it works</a>
-            <a href="#sources">Map data</a>
+            <a href="#portals">{hi ? "पोर्टल" : "Portals"}</a>
+            <a href="#storm">{hi ? "सिमुलेशन" : "Simulation"}</a>
+            <a href="#workflow">{hi ? "कैसे काम करता है" : "How it works"}</a>
+            <a href="#sources">{hi ? "मानचित्र डेटा" : "Map data"}</a>
           </div>
         )}
         <div className="row headerRight" inert={switching}>
@@ -1034,7 +1131,16 @@ export default function Page() {
         </div>
       </header>
       {judge && (
-        <div className="roleBar">
+        <div className="roleBar" aria-label="Public Judge Mode bar">
+          <div className="judgeBanner">
+            <Shield size={14} />
+            <strong>{hi ? "पब्लिक जज मोड" : "PUBLIC JUDGE MODE"}</strong>
+            <span>
+              {hi
+                ? "बिना लॉगिन · इंटरैक्टिव डेमो"
+                : "No login required · Interactive demonstration"}
+            </span>
+          </div>
           <div className="roleTabs" role="group" aria-label="Demo roles">
             {roles.map((r) => (
               <button
@@ -1056,8 +1162,8 @@ export default function Page() {
           </div>
           <div className="roleEnd" inert={switching}>
             <Judge go={demoRole} />
-            <button aria-label="Exit portal" disabled={busy} onClick={exit}>
-              Exit portal
+            <button aria-label="Back to home" disabled={busy} onClick={exit}>
+              {hi ? "होम पर वापस" : "Back to home"}
             </button>
           </div>
         </div>
@@ -1068,20 +1174,12 @@ export default function Page() {
         </button>
       )}
       {!data ? (
-        <>
-          {!fixtures ? <section className="accessGate" aria-label="Nagar Nexus">
-          <div className="accessLead">
-          <div className="eyebrow"><MapPin size={16}/> {hi?"कानपुर · नगर सेवाएँ":"KANPUR · MUNICIPAL SERVICES"}</div>
-          <h1>{hi?"अपने शहर की":"Your city,"}<br/><em>{hi?"देखभाल करें।":"in your hands."}</em></h1>
-          <p>{hi?"समस्या की फ़ोटो भेजें, नक्शे पर स्थान चुनें और समाधान देखें।":"Report a problem, mark its location and follow the cleanup from your first photo to the final inspection."}</p>
-          </div>
-          <Gateway hi={hi} go={portalFor}/></section> : <Landing
-            hi={hi}
-            go={portalFor}
-            busy={busy}
-            demo={(r = "citizen", target) => demoRole(r, target)}
-          />}
-        </>
+        <Landing
+          hi={hi}
+          go={portalFor}
+          busy={busy || switching}
+          demo={(r = "citizen", target) => demoRole(r, target)}
+        />
       ) : (
         <>
           {role === "worker" && (
