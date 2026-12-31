@@ -152,14 +152,6 @@ function Landing({
     <>
       <section className="entry" id="portals">
         <div className="entryIntro">
-          <div className="judgeBadge">
-            <Shield size={14} />{" "}
-            <span>
-              {hi
-                ? "पब्लिक जज मोड · बिना लॉगिन · इंटरैक्टिव डेमो"
-                : "PUBLIC JUDGE MODE · No login required · Interactive demonstration"}
-            </span>
-          </div>
           <div className="eyebrow">
             {hi ? "कानपुर · स्मार्ट सिटी कमांड" : "KANPUR · SMART CITY COMMAND"}
           </div>
@@ -1131,17 +1123,8 @@ export default function Page() {
         </div>
       </header>
       {judge && (
-        <div className="roleBar" aria-label="Public Judge Mode bar">
-          <div className="judgeBanner">
-            <Shield size={14} />
-            <strong>{hi ? "पब्लिक जज मोड" : "PUBLIC JUDGE MODE"}</strong>
-            <span>
-              {hi
-                ? "बिना लॉगिन · इंटरैक्टिव डेमो"
-                : "No login required · Interactive demonstration"}
-            </span>
-          </div>
-          <div className="roleTabs" role="group" aria-label="Demo roles">
+        <div className="roleBar" aria-label="Role switcher">
+          <div className="roleTabs" role="group" aria-label="Roles">
             {roles.map((r) => (
               <button
                 key={r}
@@ -2299,52 +2282,108 @@ export default function Page() {
                       </small>
                     </>
                   )}
-                  {tab === "Schedule" && (
-                    <>
-                      <h2>Collection schedule</h2>
-                      {local ? (
-                        <small>Sample times for training.</small>
-                      ) : (
-                        <small>
-                          {data.schedules.length
-                            ? "Imported service schedule"
-                            : "No verified collection schedule supplied."}
-                        </small>
-                      )}
-                      <section className="panel stack">
-                        {data.schedules
-                          .filter((s) => !target || s.ward === target)
-                          .map((s) => (
-                            <div key={s.ward} className="between">
-                              {s.ward}
-                              <b>{s.slot}</b>
-                              <small>
-                                {directory?.pickups.find((v) => v.ward === s.ward)
-                                  ?.service_day || "No pickup recorded"}
-                              </small>
-                              {staff && (
-                                <button
-                                  disabled={busy}
-                                  onClick={() =>
-                                    act(async () => {
-                                      await api("/pickup", s);
-                                      await refresh();
-                                    })
-                                  }
-                                >
-                                  Record pickup
-                                </button>
-                              )}
-                            </div>
-                          ))}
+                  {tab === "Schedule" && (() => {
+                    const visible = data.schedules.filter(
+                      (s) => !target || s.ward === target,
+                    );
+                    const recordedCount = visible.filter((s) =>
+                      directory?.pickups.some((v) => v.ward === s.ward),
+                    ).length;
+                    const availableVehicles = data.vehicles.filter(
+                      (v) => v.available,
+                    ).length;
+                    return (
+                      <section className="scheduleView">
+                        <div className="scheduleHead">
+                          <div>
+                            <h2>{hi ? "कचरा संग्रह समय" : "Collection schedule"}</h2>
+                            <small>
+                              {local
+                                ? hi
+                                  ? "प्रशिक्षण के लिए नमूना समय।"
+                                  : "Sample timings for demonstration."
+                                : data.schedules.length
+                                  ? "Imported service schedule"
+                                  : "No verified collection schedule supplied."}
+                            </small>
+                          </div>
+                          {target && (
+                            <button
+                              type="button"
+                              className="outline"
+                              onClick={() => setTarget("")}
+                            >
+                              {hi ? "सभी वार्ड दिखाएँ" : "Show all wards"}
+                            </button>
+                          )}
+                        </div>
+                        <div className="scheduleSummary">
+                          <div className="scheduleStat">
+                            <span>{hi ? "वार्ड" : "Wards"}</span>
+                            <strong>{visible.length}</strong>
+                          </div>
+                          <div className="scheduleStat">
+                            <span>{hi ? "दर्ज पिकअप" : "Recorded pickups"}</span>
+                            <strong>{recordedCount}</strong>
+                          </div>
+                          <div className="scheduleStat">
+                            <span>{hi ? "उपलब्ध वाहन" : "Vehicles available"}</span>
+                            <strong>{availableVehicles}</strong>
+                          </div>
+                        </div>
+                        <div className="scheduleGrid">
+                          {visible.map((s) => {
+                            const pickupDay = directory?.pickups.find(
+                              (v) => v.ward === s.ward,
+                            )?.service_day;
+                            return (
+                              <article key={s.ward} className="scheduleCard">
+                                <div className="scheduleCardTop">
+                                  <div className="scheduleWard">
+                                    <Calendar size={16} />
+                                    <h3>{s.ward}</h3>
+                                  </div>
+                                  <span className="scheduleSlot">
+                                    <Clock size={13} />
+                                    {s.slot}
+                                  </span>
+                                </div>
+                                <div className="scheduleCardBottom">
+                                  <span
+                                    className={
+                                      "scheduleStatus " +
+                                      (pickupDay ? "done" : "pending")
+                                    }
+                                  >
+                                    {pickupDay
+                                      ? `${hi ? "दर्ज" : "Recorded"}: ${pickupDay}`
+                                      : hi
+                                        ? "अभी कोई पिकअप दर्ज नहीं"
+                                        : "No pickup recorded"}
+                                  </span>
+                                  {staff && (
+                                    <button
+                                      type="button"
+                                      className="outline scheduleBtn"
+                                      disabled={busy}
+                                      onClick={() =>
+                                        act(async () => {
+                                          await api("/pickup", s);
+                                          await refresh();
+                                        })
+                                      }
+                                    >
+                                      {hi ? "पिकअप दर्ज करें" : "Record pickup"}
+                                    </button>
+                                  )}
+                                </div>
+                              </article>
+                            );
+                          })}
+                        </div>
                       </section>
-                      <small>
-                        Fleet ·{" "}
-                        {data.vehicles.filter((v) => v.available).length}{" "}
-                        vehicles available
-                      </small>
-                    </>
-                  )}
+                    );
+                  })()}
                   {tab === "Insights" && (
                     <>
                       <h2>Ward cleanliness</h2>

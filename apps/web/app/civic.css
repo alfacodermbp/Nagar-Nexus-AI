@@ -400,3 +400,119 @@ button:focus-visible {
     display: none;
   }
 }
+
+.scheduleView {
+  display: grid;
+  gap: 18px;
+}
+.scheduleHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.scheduleHead h2 {
+  margin: 0 0 4px;
+}
+.scheduleHead small {
+  color: var(--muted);
+}
+.scheduleSummary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.scheduleStat {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 4px;
+}
+.scheduleStat span {
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.scheduleStat strong {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+.scheduleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.scheduleCard {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+  transition: border-color 0.15s ease;
+}
+.scheduleCard:hover {
+  border-color: var(--mint, var(--accent));
+}
+.scheduleCardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.scheduleWard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mint, var(--accent));
+  min-width: 0;
+}
+.scheduleWard h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.scheduleSlot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--mint, var(--accent)) 35%, transparent);
+  background: color-mix(in srgb, var(--mint, var(--accent)) 10%, transparent);
+  color: var(--mint, var(--accent));
+  font-size: 0.78rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.scheduleCardBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.scheduleStatus {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.scheduleStatus.done {
+  color: var(--mint, var(--accent));
+  font-weight: 600;
+}
+.scheduleBtn {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+}
+@media (max-width: 640px) {
+  .scheduleSummary {
+    grid-template-columns: 1fr;
+  }
+}
