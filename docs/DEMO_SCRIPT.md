@@ -1,52 +1,40 @@
-# PS 04 judge route
+# Three minutes in Kanpur
 
-Open [Nagar Nexus AI](https://nagar-nexus-ai.vercel.app) and choose **Launch demo**. No login or setup is needed. Use sample data only. Keep this tab open for the 90-minute session. Switch roles using the guide bar.
+[Open Nagar Nexus AI](https://nagar-nexus-ai.vercel.app/) · [Screenshot gallery](screenshots/README.md) · [Recording checklist](FINAL_SUBMISSION.md)
 
-For a quick check, review KN-203 as citizen, assign KN-205 as officer, start KN-201 as worker, then toggle vehicle 2 as admin before assigning it.
+No login is required. Choose a portal to start a temporary workspace with sample data. Use the role buttons across the top to keep your case as you switch roles. Stay in the same tab. **Back to home** ends the session.
 
-1. Move the rainfall slider from dry to heavy rain. Choose **Try keypad**. Turn on Read aloud if the browser supports it.
-2. Start the simulated call. Press 2 for English or 1 for Hindi. Press 1 to report, 3 for a drain, 3 for Fazalganj and 1 for the market. Pick six private test digits. Press 1 to confirm. Save the eight-digit reference separately. This is a zone marker.
-3. Switch to officer. Open **Command Center → Drone Intelligence**. Run simulation. Enable sound. For the camera demo select the case under Review against, click Start analysis, wait for three matches and stop analysis. Acknowledge the hazard and link the crop only after checking the match. For a manual inspection, choose the new case and enter a note about the drain. Add a staged photograph if desired. Submit for review, approve the observation and inspect mission replay. Pause before switching.
-4. Open **Smart Transit**. Choose the market line, vary rainfall and check road access. Review the modeled diversion or disconnected result. Try **Use forecast** when online. Examine Alert Center, test sound, acknowledge an alert and assign it with a team name.
-5. In Cases, open the phone report. Verify the landmark manually. Select Under Review then Verified. Use CityGraph and FutureLab, compare the equity and cost plans, then return to Cases and assign a worker. Make sure to use the worker account available in the guide.
-6. Switch to worker, start the job and complete it with a different staged photo. The offline queue can be tested here. Return as officer, check the evidence and choose Citizen Verification.
-7. Switch to citizen and call again. Choose a language, then 2. Enter the saved reference and PIN. Press 1 to confirm or 2 to dispute. In the officer Command Center, check Citizen Grievances for IVR adoption, confirmation and response time. End guide. A fresh launch creates a different trial.
+## 0:00–0:30 · Show the problem
 
-## Short sanitation walkthrough
+On the homepage, choose **Explore the storm simulation** and then **Test an 85 mm storm**. Switch between **Before cleanup** and **After cleanup**. Point out how many roads close and whether the depot can still reach both hospitals.
 
+[![85 mm storm comparison](screenshots/storm85.png)](screenshots/storm85.png)
 
-1. Change rainfall from 0 to 65 mm. Show how the modeled access changes. Select Launch demo. Use only staged photos.
-2. Report a missed pickup. Note the case ID. Choose Officer. Review and verify it.
-3. Run CityGraph, trace the report to its drain and junction, then open FutureLab. Set rainfall and budget under Scenario inputs, compare plans and play through alternatives. Choose Equity and inspect deferred jobs. The solver only recommends work.
-4. Assign the verified report through Cases. Switch to worker to progress the task and upload a different cleanup photo. Return as officer to review both images. Switch to citizen to confirm resolution. Use Replay as officer to inspect the event trail.
-5. End guide. Launching again creates a new session with fresh data.
+The comparison changes the modeled blockage. No city sensors or hospital access checks are involved.
 
-## Pitch
+## 0:30–1:00 · Report a blocked drain
 
-A missed collection can obstruct drainage and interrupt access. Nagar Nexus lets an officer see that dependency, compare responses within a budget and follow the work back to citizen verification.
+Choose **Report an issue**. Select **Blocked drain**, add a description such as “Bags are blocking the market drain”, check the pin and submit. Use only staged photos. Keep the case ID. To explore without submitting, choose **Citizen** and open **Track complaint** instead.
 
-**Can the map predict a flood?** It demonstrates dependencies using synthetic thresholds. A field pilot needs surveyed roads, drainage, rainfall and validation against actual closures.
+## 1:00–1:45 · Decide which job to send
 
-**Why compare plans?** The shortest option can leave severe cases untouched. The table makes cost, travel and service tradeoffs inspectable.
+Choose **Officer**. Find the case in **Cases**, review the location and move it through **Under Review** and **Verified**. Open **FutureLab** and choose **Compare plans**. Compare cost, jobs covered and deferred stops. Plans can tie. Return to **Cases**, select the worker and an available vehicle, then choose **Assigned**.
 
-**Who approves the work?** The officer. A model recommendation or photo mismatch never changes a case automatically.
+[![Comparing six simulated dispatch strategies](screenshots/compare.png)](screenshots/compare.png)
 
-## Spoken pitch with live actions
+## 1:45–2:30 · Check the work
 
-**0:00–0:30** Move the rain slider. “Imagine you manage sanitation in Kanpur. Waste is collecting beside a market drain. Rain is forecast. Two crews are available. Which job should you send them to first? Watch the coral links as the rainfall changes. These are modelled closures on a demonstration network. The question is how to use limited time before access gets worse.”
+Choose **Worker**. Open **Route → Optimize route**, then open the assigned case in **Cases**. Select **In Progress**, attach a different staged cleanup photo and choose **Completed**. Switch to **Officer** to review the evidence and request **Citizen Verification**. Switch to **Citizen** to confirm or dispute the cleanup.
 
-**0:30–1:00** Open a staged report. “The resident marks the location and can add a photograph. With permission, Gemini offers an assessment. The resident can still submit when that service is unavailable. An officer checks the report. The same case now becomes an input to city planning.”
+## 2:30–3:00 · Review the result
 
-**1:00–1:30** Select the case in CityGraph. “Follow this link to a nearby drain and its road junction. A single closure can affect access to several destinations. We compute which junctions split the network if lost and which sites remain reachable. We would need municipal asset records to verify these links in the field.”
+Choose **Administrator → Insights** to compare wards. Explain how a pilot could measure time to assignment, verified closure and repeat reports. End with **Back to home**.
 
-**1:30–2:15** Run the benchmark settings in FutureLab. “Here are six options with identical starting conditions. First come, first served spends ₹2,716. Optimizing spends ₹2,532 and covers the same six jobs with the same residual waterlogging score. The nearest-first option costs slightly less but leaves a higher score. Which tradeoff is acceptable? The officer can set a minimum service level for each ward. If resources cannot meet it, the planner says so.”
+## Optional paths
 
-**2:15–2:45** Open a prepared case with two photos. “The officer approves work. The worker records completion. Reused files are flagged for inspection. The citizen can challenge the result. Replay lets the team examine when the case changed hands.”
+- **Camera replay** · From the homepage choose **Inspect with AI**. Select **Run simulation**, use **Demo replay** with **Red can test**, check **Review against** and select **Start analysis**. Wait for the candidate crop, then stop analysis and review it. Only link evidence if the case matches. This test uses synthetic footage.
+- **Public transport** · Choose **Citizen → Bus timings** to explore sample arrivals. As **Officer**, open **Command Center → Smart Transit** to inspect simulated service.
+- **Phone access** · Choose **Citizen → Try keypad**. Start a simulated call and select Hindi or English. Follow the prompts to report an issue. Save the reference and use a made-up PIN for follow-up.
+- **Quick checks** · Use **Citizen → Track complaint** for KN-203, **Worker → Cases** for KN-201 or search for `schedule` on the homepage to view the ward pickup times.
 
-**2:45–3:00** “Our next test is a ward pilot with verified drains, road closures and collection logs. We would compare response time, actual travel and unresolved reports across wards before recommending wider use.”
-
-**Why separate routing from selection?** Single-stop returns make each intervention cost independent. Joint routing might reduce travel, so these costs are conservative within the model.
-
-**What happens when the solver times out?** The interface distinguishes an available feasible solution from unknown status. The greedy baselines remain available.
-
-**Can a different photo prove cleanup?** No. Hashes detect exact file reuse only. An officer still checks the scene.
+[Technical assumptions](ALGORITHMS.md) · [Benchmark methodology](BENCHMARKS.md) · [Camera limitations](AUTH_CAMERA_RELEASE.md)

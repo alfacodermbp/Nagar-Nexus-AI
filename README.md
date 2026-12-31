@@ -1,88 +1,87 @@
 <div align="center">
-<img src="apps/web/public/mark.svg" width="64" alt="Nagar Nexus">
+  <img src="apps/web/public/mark.svg" width="56" alt="">
 
 # Nagar Nexus AI
 
-**Which drain should Kanpur clear before the next storm?**
+**From a blocked drain to a verified cleanup in Kanpur**
 
-Hack Uttar Pradesh · PS 04 · Sanitation and road access
+Hack Uttar Pradesh · PS 04 · Spatial Web & Smart Civic Infrastructure
 
-[Watch the captioned tour](https://nagar-nexus-ai.vercel.app/ps04-tour.mp4) · [Open live site](https://nagar-nexus-ai.vercel.app) · [Sign in](#sign-in-and-report) · [Run locally](#run-on-windows) · [Free API setup](docs/API_SETUP.md) · [Deployment](docs/DEPLOYMENT.md) · [Data sources](docs/DATA_PROVENANCE.md)
+[**Open the live demo**](https://nagar-nexus-ai.vercel.app/) · [Three-minute walkthrough](docs/DEMO_SCRIPT.md) · [Screenshot gallery](docs/screenshots/README.md) · [Run locally](#run-on-windows)
 </div>
 
-![Kanpur rainfall scenario and report entry points](docs/review/page-1440x900.png)
+[![Nagar Nexus AI home with three quick actions, feature search and four portals](docs/screenshots/home.png)](https://nagar-nexus-ai.vercel.app/)
 
-A missed pickup can leave waste in a drain. During heavy rain, a blocked drain can interrupt access to a hospital. Nagar Nexus connects the report, the crew assignment and the cleanup evidence so a city team can compare the consequences of acting now or waiting.
+A resident reports waste near a drain. An officer needs to know which roads might close when it rains, who can get there and whether the cleanup worked. Nagar Nexus connects those decisions through a single case ID, from the first photo to the resident’s review.
 
-## Field operations
+**Try it without signing in.** Choose a portal or search for a feature such as `drone`, `transit` or `schedule`. Switch roles in the same tab to follow the same case. **Back to home** ends the session. The public demo uses isolated sample records for up to 90 minutes. Use staged evidence only.
 
-[Officer dashboard](docs/field-storm.png) · [Device setup](docs/API_SETUP.md#field-devices)
+## Which drain should a crew clear first?
 
-Sign in as a municipal officer to access case filters and authorized actions.
+Open the [storm simulation](https://nagar-nexus-ai.vercel.app/#storm) and select **Test an 85 mm storm**. Compare the roads in coral before and after cleanup.
 
-* **Storm desk** → Assess risk. Open a drain to see the score. Follow the recommended case into inspection, review the affected bus routes and assign a crew. Follow up under Rain checks. Reports within 350 m, previous failures and rainfall drive this screening score. The road recovery comparison uses the scenario grid.
-* **Smart bins** → simulate 92%. Open the new report, review, verify and assign it. As Worker, complete it with a sample photo. As Officer, simulate 15% after completion. Reopen the case card and select Verify empty bin. An officer must confirm the new low reading before closure.
-* **Street routes** → select verified jobs, set a depot and plan. Each truck returns to the depot via directed OpenStreetMap roads. The first 12 eligible jobs are considered by priority unless selected manually. Capacity is measured in stops. Inspect off-road snap gaps, unserved jobs and the comparison against separate round trips. Select a stop to manually assign the suggested truck. Replan when availability changes.
+[![At 85 mm of rain the model shows 53 closures before cleanup and 22 after, with access to both sample hospitals restored](docs/screenshots/storm85.png)](https://nagar-nexus-ai.vercel.app/#storm)
 
-These are decision aids. The road snapshot lacks live closures, turn restrictions and truck clearance. Check before dispatch. Emissions estimates use editable example inputs. Fill time is a linear projection of recent sensor readings. Neither is a measured saving.
+In this scenario, reducing starting blockage from 55% to 15% leaves **31 fewer road segments closed**. Both sample hospitals become reachable from the depot. The map uses Kanpur geography and a simulated road grid. These results describe the model only. [See assumptions and data sources](docs/DATA_PROVENANCE.md).
 
-## Role walkthrough
+## Follow a case across four portals
 
-Sign in with an assigned account. Use an isolated development instance for sample data.
-
-1. **Citizen** → **Scan infrastructure QR** → enter `DEMO-001`. Review the drain history, download its QR or report an issue. Use **Check nearby reports** before submitting. Sharing is optional.
-2. **Officer** → **Rescue**. Compare no action, the oldest feasible drain and a recommended single visit. Review the case and assign a worker. A suspected duplicate needs a reason before separate dispatch.
-3. **Worker** → open the assignment and submit cleanup proof. **Officer** → **Rain checks** → simulate 35 mm. Return as the worker with a different inspection photo. The officer can request another photo, confirm clearance or reopen at high priority. Citizens confirm resolution.
-4. **Administrator** → **Performance** for ward comparisons, recurring failures, audit history and recorded pickups. Service categories stand in for departments until an official roster is supplied.
-
-**All tools** searches permitted cases, services, schedules, assets, notices and transit. Use arrow keys and Enter. The rescue model estimates access on a simulation grid. Its risk reduction is the share of 84 grid links restored. It does not predict flood depth.
-
-## PS 04 coverage
-
-[API and architecture](docs/PS04.md) · [Benchmarks](docs/BENCHMARKS.md)
-
-| Challenge | Working path | Evidence and limits |
-| --- | --- | --- |
-| Spatial web | Kanpur map, CityGraph dependencies and rainfall controls | OSM geography with a modeled closure grid |
-| Waste routing | FutureLab, equity floors, officer assignment and offline cleanup | [Six-strategy comparison](docs/lab.png) |
-| Nexus Sky | Passive telemetry, mission playback, frame inference, case-linked evidence and staff alarms | [Camera review](docs/ps04/camera.png) |
-| Nexus Transit | Schedule and realtime import, stop search, arrivals, headways and detours | [Synthetic bus routes](docs/ps04/transit.png) |
-| Nexus Setu | Bilingual keypad, reference and PIN lookup, confirmation or dispute | [Local phone simulator](docs/ps04/setu.png). PSTN opt-in |
-| Nexus Signal | Ward and access channel counts, SLA, resolution percentiles and clusters | [Officer analytics](docs/ps04/signal.png) |
-| Nexus Alert | Review, assignment, escalation, resolution and delivery trail | [Internal inbox](docs/ps04/alert.png). External sends off by default |
-
-![Inspection fleet and linked officer review](docs/ps04/sky.png)
-
-## Sign in and report
-
-Choose Citizen, Municipal Officer, Field Worker or Government Administrator. Only citizens can register. The API authenticates Supabase sessions and checks database roles. A portal selection cannot grant access. Hosted deployments reject test sessions. The public site stays on its previous version until promotion.
-
-Citizens can open **Drone & webcam**. Staff use **Command Center → Drone Intelligence**. Give consent before sharing sampled frames with the Python server. Use an authorized camera, virtual drone feed, JPEG, PNG, WebP or MP4. Two consistent video samples can start a local draft. Inspect the photos, material and pin before submitting. The detector flags scenes for human review. Only actual object detections receive boxes.
-
-See [release checks and limits](docs/AUTH_CAMERA_RELEASE.md) and [measured results](ml/evaluation/region_trial.json). Earlier screenshots and recordings illustrate internal fixtures.
-
-## What makes it different
-
-| Compare interventions | Follow the work |
+| Portal | What to try |
 | --- | --- |
-| ![FutureLab plan comparison](docs/lab.png) | ![Officer command center](docs/command.png) |
-| Compare six strategies under crew, budget and shift limits. | Inspect a case, assign responsibility and check the outcome. |
+| [Citizen](docs/screenshots/citizen.png) | Choose **Report an issue**. Mark a location, describe the issue by voice or text, add photos and save the case ID. |
+| [Municipal Officer](docs/screenshots/desk.png) | Find the ID in **Cases**, review the evidence, verify the report and assign a worker and vehicle. |
+| [Field Worker](docs/screenshots/worker.png) | Open the assignment, check **Route**, start the job and attach a different cleanup photo. |
+| [Government Administrator](docs/screenshots/insights.png) | Open **Insights** to compare ward scores. Check vehicle availability under **Admin**. |
 
-In the [seeded benchmark](docs/BENCHMARKS.md), both plans covered six jobs. Oldest-first cost ₹2,716 and traveled 48.52 km. The optimized plan cost ₹2,532 and traveled 41.20 km. These are simulation results. The Kanpur map uses real geography, while closures, service impacts and demo cases are modeled. This project does not dispatch municipal crews.
+Return to **Officer** to review the proof and request **Citizen Verification**. As **Citizen**, open **Track complaint** and confirm the fix or dispute it. To skip data entry, open sample case **KN-203** at the verification step.
 
-### Speak a report
+| Citizen · Report an issue | Officer · Review the queue |
+| --- | --- |
+| [![Voice, text and photo reporting with a map pin](docs/screenshots/report.png)](docs/screenshots/report.png) | [![Case filters, assignments and mapped reports](docs/screenshots/desk.png)](docs/screenshots/desk.png) |
 
-With [Gemini configured](docs/API_SETUP.md), allow AI analysis, confirm the issue pin and enable **Auto-submit** if desired. Speak in Hindi or English using a supported browser, or upload an MP3 or WAV up to 3 MB. An unclear recording stays in review. You can always type a report.
+## Inspect, plan and verify
 
-Browser dictation uses the browser's speech service. Uploaded audio goes to Gemini for classification and is omitted from the case record. With consent, Gemini assesses the attached photos together. Keep faces and personal details out of evidence.
+| Inspect with AI | Plan a cleanup |
+| --- | --- |
+| [![A simulated red can flagged for review in Drone Intelligence](docs/screenshots/detection.png)](docs/screenshots/detection.png) | [![FutureLab plan results and simulated routes](docs/screenshots/compare.png)](docs/screenshots/compare.png) |
+| **Drone Intelligence** lets an officer review a flagged frame before linking evidence. This replay uses a synthetic red can. Its score does not measure accuracy on street footage. | **FutureLab** compares six strategies under the same constraints. Check coverage, cost, travel and deferred jobs before assigning a crew. |
 
-<p align="center">
-<img src="docs/voice.png" width="30%" alt="Citizen report with two sample attachments">
-<img src="docs/worker.png" width="30%" alt="Field worker view">
-<img src="docs/resolved.png" width="30%" alt="Cleanup review">
-</p>
+| Smart Transit | Collection schedule |
+| --- | --- |
+| [![Simulated buses, route map and arrivals in Kanpur](docs/screenshots/bus.png)](docs/screenshots/bus.png) | [![Ward pickup times and collection points](docs/screenshots/schedule.png)](docs/screenshots/schedule.png) |
+| Check a stop, plan a direct trip and explore a modeled disruption. Bus locations and arrivals are simulated. | Select a ward to see sample pickup times and recorded visits. Officers can also review bin readings and routes. |
 
-[Three-minute walkthrough](docs/DEMO_SCRIPT.md) · [Architecture](docs/ARCHITECTURE.md) · [Algorithms](docs/ALGORITHMS.md) · [Security](SECURITY.md) · [Implementation status](IMPLEMENTATION_STATUS.md)
+[See mobile views and all screenshots](docs/screenshots/README.md) · [Recording guide](docs/FINAL_SUBMISSION.md) · [Earlier captioned tour](https://nagar-nexus-ai.vercel.app/ps04-tour.mp4)
+
+<details>
+<summary><strong>More workflows, evidence and limits</strong></summary>
+
+### Field operations
+
+- **Storm desk** ranks drains using recent rainfall, nearby reports within 350 m and prior failures. Open a recommendation to check affected routes and assign an inspection. Use **Rain checks** to follow up.
+- **Smart bins** lets you simulate a 92% reading, verify the report and assign a worker. After cleanup, simulate 15% and select **Verify empty bin** on the case. An officer confirms the low reading before closure.
+- **Street routes** plans round trips from a depot on directed OpenStreetMap roads. Select verified jobs or start with the first 12 eligible jobs by priority. Check unscheduled stops, gaps to the nearest road and vehicle capacity in stops. Assign trucks manually. The snapshot lacks live closures, turn restrictions and truck clearance.
+- **Rescue** compares no action, the oldest feasible drain and a recommended visit. The score tracks restored links on an 84-link model grid. It cannot estimate flood depth or certify safe passage.
+- **CityGraph** traces dependencies between a report, drains and nearby services. **Citizen Grievances** shows backlog, response times and reporting channels. **Alert Center** records acknowledgement, assignment and resolution. External sends are off by default.
+- **Phone Services** simulates a bilingual keypad. A resident can report, check a reference and confirm or dispute a cleanup. Calling a real number requires a separate integration.
+
+[PS 04 field guide](docs/PS04.md) · [Device setup](docs/API_SETUP.md#field-devices) · [Benchmarks](docs/BENCHMARKS.md) · [Algorithms](docs/ALGORITHMS.md)
+
+### Camera and voice
+
+Citizens can open **Drone & webcam**. Officers can use **Command Center → Drone Intelligence**. Only use authorized footage. Sampled frames go to the Python server for analysis. Review the scene, material and location before filing. A scene flag needs human review. Object boxes appear only for detections with location information.
+
+With [Gemini configured](docs/API_SETUP.md), allow analysis, confirm the issue pin and enable **Auto-submit** if desired. Speak in Hindi or English using a supported browser, or upload an MP3 or WAV up to 3 MB. Unclear recordings stay in review. You can always type a report.
+
+Browser dictation uses the browser’s speech service. Uploaded audio goes to Gemini for classification and is omitted from the case record. With consent, Gemini assesses the attached photos together. Keep faces and personal details out of evidence.
+
+[Camera evaluation](ml/evaluation/region_trial.json) · [Evidence workflow and limits](docs/AUTH_CAMERA_RELEASE.md) · [Training provenance](ml/datasets/README.md)
+
+</details>
+
+## Developer guide
+
+[Architecture](docs/ARCHITECTURE.md) · [API setup](docs/API_SETUP.md) · [Deployment](docs/DEPLOYMENT.md) · [Security](SECURITY.md) · [Implementation status](IMPLEMENTATION_STATUS.md)
 
 ## Run on Windows
 
@@ -92,7 +91,8 @@ From the repository root, use Python 3.12 and Node 24 or 26. The tested environm
 python -m venv .venv
 .venv/Scripts/python -m pip install -r services/api/requirements.txt
 npm.cmd --prefix apps/web ci
-$env:NAGAR_E2E="1" # local automated tests only
+$env:APP_ENV="demo"
+$env:NEXT_PUBLIC_API_BASE_URL="http://127.0.0.1:8000"
 npm.cmd --prefix apps/web run build
 .venv/Scripts/python -m uvicorn main:app --app-dir services/api --port 8000
 ~~~
@@ -103,16 +103,20 @@ Start the UI from a second terminal at the same root.
 npm.cmd --prefix apps/web run start -- -H 127.0.0.1
 ~~~
 
-Open http://127.0.0.1:3000. Only the internal automated test build uses fixtures. Keep both local servers on loopback. For normal sign-in use an isolated Supabase project with APP_ENV=production and rebuild without NAGAR_E2E.
+Open [localhost](http://127.0.0.1:3000/) and choose a portal. Keep both servers on loopback. Use a separate Supabase project for testing private records.
+
+<details>
+<summary><strong>Architecture, configuration, testing and operational notes</strong></summary>
 
 ## Architecture
 
 ~~~mermaid
 flowchart LR
-  UI[Next.js / React / Tailwind] -->|Bearer REST| API[FastAPI / Pydantic]
+  UI[Next.js / React / Tailwind] -->|Session and role| API[FastAPI / Pydantic]
   UI --> SVG[Local SVG twin]
   UI -. optional .-> Mapbox
-  API --> Local[(SQLite demo)]
+  API --> Local[(Isolated SQLite session)]
+  Local --> Registry[(Local or hosted session store)]
   API -. staging .-> Auth[Supabase Auth]
   API -. staging .-> DB[(PostgreSQL / PostGIS)]
   API --> Engine[NetworkX and OR-Tools]
@@ -121,7 +125,7 @@ flowchart LR
 ~~~
 
 - **apps/web** houses role-aware portals, Motion, Recharts, Lucide, layer toggles, route playback and print layouts.
-- **services/api** owns identity, access control, image sanitization, duplicate suggestions, state transitions, scoring, simulation and routing. OpenAPI is at /openapi.json. Use /api/v1/auth/login for demo bearer tokens, /complaints for the role-filtered workspace, /complaints/{id}/status for transitions and /simulation/run for both solves. Routes share the /api/v1 prefix.
+- **services/api** owns identity, access control, image sanitization, duplicate suggestions, state transitions, scoring, simulation and routing. OpenAPI is at /openapi.json. Under /api/v1, the public workspace starts with POST /guide. Subsequent requests use a session handle and a demo role. The API filters cases by role and keeps changes in the temporary workspace. POST /guide/end ends the session. Private records use a separate authorization path.
 - **supabase** includes the staging migration, sample geography and policy assertions. **tests**, **scripts**, **docs**, **datasets** and **.github/workflows** hold verification and operational notes.
 
 ## What the simulation means
@@ -144,14 +148,14 @@ Use ignored root .env for the API and apps/web/.env.local for Next.js. Leave opt
 | NEXT_PUBLIC_API_BASE_URL | Backend origin without trailing slash or /api/v1 |
 | ALLOWED_ORIGINS | Comma-separated exact browser origins |
 | SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY | Server verification through Supabase Auth |
-| NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Browser sign-in for hosted mode |
+| NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Browser configuration for private authentication integrations |
 | DATABASE_URL | Restricted server PostgreSQL login with TLS |
 
 The running API uses the signed-in user token for private Storage. Leave SUPABASE_SECRET_KEY empty at runtime. Only the optional fresh-project bucket provisioning helper uses an administrative key.
 
 1. In an isolated Supabase project, apply every supabase/migrations SQL file in number order as owner, optionally supabase/seed/demo.sql, then supabase/policy_test.sql. Enable PostGIS in extensions. Create a private nagar-evidence bucket accepting only image/jpeg up to 4 MiB. Create a dedicated login through secure administration, grant nexus_api membership and database connection rights. Keep the nagar schema private. Set up email Auth and confirmation URLs. Sign in once to create a citizen profile. An authorized database owner must bootstrap the first admin by updating nagar.profiles.role for the verified account UUID.
-2. On Render use the services/api Dockerfile, production mode, the database connection and server configuration above. Restrict access to staging. Use /api/v1/ready as the readiness endpoint. Configure HTTPS and the web origin.
-3. On Vercel choose apps/web as the Next.js root. Configure only public variables. Rebuild, test all account scopes, uploads and denial cases. Complete the [security gates](SECURITY.md) before accepting resident data.
+2. For the live layout, use the repository root and [vercel.json](vercel.json). The API handles /api/* on the same domain. Next.js serves other requests and checks readiness with the service binding. See [deployment instructions](docs/DEPLOYMENT.md).
+3. Keep the public demo isolated. Before accepting resident data, provide a separate authenticated entry point, verify storage access and role enforcement, and complete the [security checks](SECURITY.md).
 
 ## Verification
 
@@ -161,17 +165,16 @@ $env:Path="$PWD\.venv\Scripts;$env:Path"
 Set-Location apps/web
 npm.cmd run lint
 npm.cmd run typecheck
+$env:NAGAR_E2E="1"
 npm.cmd run build
 npm.cmd test
 ~~~
 
-Chrome tests launch isolated servers on 3021 and 8021, disable Gemini, save a separate ignored database and regenerate screenshots using staged UI captures as test photos. Keep the default API base for this run. The voice scenario simulates speech recognition and model responses to exercise the consent and review controls. See [status](IMPLEMENTATION_STATUS.md) for unverified paths and remaining work.
-
-[Mobile](docs/mobile.png) · [Command](docs/command.png) · [Simulation](docs/scenario.png) · [Worker](docs/worker.png) · [Evidence](docs/resolved.png) · [Insights](docs/insights.png) · [Admin](docs/admin.png)
+Chrome tests launch isolated servers on ports 3021 and 8021. Test screenshots use staged fixtures and are separate from the [live gallery](docs/screenshots/README.md). Some older scenarios target earlier portal controls. See [implementation status](IMPLEMENTATION_STATUS.md) for outstanding validation.
 
 ## Sources and next steps
 
-Original fictional seed network and schedules. Optional [Open-Meteo](https://open-meteo.com/) daily precipitation in Kanpur local time, cached for 15 minutes, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mapbox attribution stays in its renderer. No official municipal data, affiliations or historical training labels are claimed. Next priorities are validating hosted role isolation, importing authorized street and ward geometry, collecting consented historical labels and validating the risk model against field observations.
+The [data inventory](docs/DATA_PROVENANCE.md) distinguishes Kanpur street geometry from the fictional case network and sample schedules. Optional [Open-Meteo](https://open-meteo.com/) daily precipitation uses Kanpur local time and a 15-minute cache under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mapbox attribution stays in its renderer. Field validation still requires operator data, surveyed drainage and observed closures.
 
 ## Integration checks
 
@@ -185,12 +188,9 @@ $env:NAGAR_LIVE_TESTS="1"
 npm.cmd --prefix apps/web test
 ~~~
 
-The first command scans tracked files, reachable Git diffs, top-level application logs and the built client. The second calls provider APIs, including one Gemini request with a generated blank image, and reports missing settings by name. It exits nonzero if any integration is blocked. The last command requires Chrome, a built client, valid Mapbox and Supabase public settings and network access. It checks Mapbox rendering, simulated route overlays, weather, the Supabase login switch, offline fallback and the citizen lifecycle.
+The first command scans tracked files, Git history, application logs and the built client. The second contacts configured services, including a Gemini request with a generated blank image. The last command enables optional browser tests that require Chrome, a compatible build, Mapbox, Supabase and network access. Earlier sign-in tests target a different gateway.
 
-Hosted builds require Supabase credentials. Use APP_ENV=production on Vercel. Never expose an internal test instance.
-
-See [Mapbox with simulated tours](docs/geography.png). Open-Meteo supplies current temperature, daily min/max from hourly temperatures and daily precipitation. The simulation rounds daily precipitation to whole millimetres. Local fallback geometry and routes are synthetic.
-
+Hosted builds use APP_ENV=production and require the scoped database connection for temporary sessions. Never expose the local test instance.
 
 ## Hosted database verification
 
@@ -216,8 +216,7 @@ Officers and workers can open a case and tap the map to choose a road origin or 
 
 Copilot answers questions about visible cases, ward counts, urgency and overdue work. Officers can set a budget and rainfall for a read-only dispatch comparison. Enable Gemini to classify the typed question. Case records stay on the server. Local rules handle missing credentials and provider failures. Follow-up questions inherit the ward until cleared.
 
-[Sample team pricing](http://127.0.0.1:3000/pricing.html) and [Orvo design picker](http://127.0.0.1:3000/orvo/style-explorer.html) are separate design studies. Gather and its prices are illustrative. No subscriptions are charged.
-
+</details>
 
 ## Credits and submission notes
 

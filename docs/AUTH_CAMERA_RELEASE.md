@@ -1,6 +1,6 @@
 # PS04 release candidate
 
-The public gateway offers four account types. Citizen registration uses Supabase. A privileged role requires an administrator assignment in PostgreSQL. Browser session storage is tab-scoped. The server validates the bearer and reads the current role for access checks. Hosted servers refuse guide scopes and demo sessions. No changes to production data or permissions are required.
+The [public website](https://nagar-nexus-ai.vercel.app/) opens an isolated sample workspace directly. The four role buttons switch views in that temporary session. The private API uses Supabase credentials and database roles separately. Selecting a demo role does not grant private access.
 
 ## Evidence workflow
 
@@ -31,4 +31,4 @@ No newly validated individual-litter classes. [TACO](https://github.com/pedropro
 
 ## Verification
 
-Use the local fixture build only for isolated browser regressions. The gateway suite requires a separate normal build without NAGAR_E2E, a loopback API and placeholder Supabase settings. Set NAGAR_GATE=1 and run Playwright on gateway.spec.ts. It intercepts identity calls with fixtures. The PostgreSQL adapter uses disposable PostGIS, real migrations and simulated Auth and Storage HTTP. Run node adapter.mjs and npm test from tests/postgres. Never run these tests against city records. Keep production promotion manual.
+The older gateway.spec.ts suite intercepts identity calls for the previous sign-in page. It does not verify the current public gateway. Check the [public role walkthrough](DEMO_SCRIPT.md) and [camera replay](screenshots/detection.png) separately. The PostgreSQL adapter uses disposable PostGIS, real migrations and simulated Auth and Storage HTTP. Run node adapter.mjs and npm test from tests/postgres. Never run these tests against city records.
