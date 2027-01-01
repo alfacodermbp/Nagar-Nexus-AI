@@ -164,7 +164,7 @@ if args.taco:
 print(report)
 (root / "evaluation").mkdir(exist_ok=True)
 (root / "evaluation/report.json").write_text(json.dumps(report, indent=2))
-file = root.parent / "apps/web/public/sky-demo.mp4"
+file = root.parent / "tests/fixtures/sky-demo.mp4"
 with subprocess.Popen(
     [
         "ffmpeg",

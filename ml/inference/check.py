@@ -22,7 +22,7 @@ with patch("bridge.cv2.VideoCapture") as capture,patch.object(stop,"wait",return
     except RuntimeError:pass
     else:raise AssertionError("Disconnected source accepted")
     assert capture.call_count==capture.return_value.release.call_count==4
-video=frames("file",stop,root/"apps/web/public/sky-demo.mp4")
+video=frames("file",stop,root/"tests/fixtures/sky-demo.mp4")
 hits=0
 for frame in video:
     hits+=bool(can_model.detect(Image.fromarray(frame[:,:,::-1])))

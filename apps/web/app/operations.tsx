@@ -477,8 +477,8 @@ export default function Operations(props: Props) {
       <div className="between opTitle">
         <div>
           <div className="eyebrow">
-            KANPUR / {["TRANSIT", "SKY", "SIGNAL", "ALERT", "SETU"][tab]} ·{" "}
-            {origin}
+            KANPUR / {["TRANSIT", "SKY", "SIGNAL", "ALERT", "SETU"][tab]}
+            {origin && origin !== "No data" && " · " + origin}
           </div>
           <h2>{labels[tab]}</h2>
           {tab !== 0 && <p className="opPurpose">{guidance[labels[tab]]}</p>}

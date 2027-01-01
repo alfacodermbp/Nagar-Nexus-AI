@@ -88,7 +88,7 @@ export function useInbox(owner: string) {
         ? "Storage unavailable. Save photos before leaving."
         : persist
           ? "Saved on this device until submitted or discarded."
-          : "Demo photos clear when you sign out.",
+          : "Leaving the session clears photos.",
   };
 }
 export const CaptureInbox = createContext<ReturnType<typeof useInbox> | null>(

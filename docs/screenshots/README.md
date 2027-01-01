@@ -2,7 +2,7 @@
 
 [Open the live demo](https://nagar-nexus-ai.vercel.app/) · [Follow one case](../DEMO_SCRIPT.md) · [Project overview](../../README.md)
 
-Captured from the live website using temporary sample records. Select any screenshot to see the full image. The storm grid, bus movements, inspection replay and assignments are simulated. [Map credits and data sources](../DATA_PROVENANCE.md)
+Captured from the live website using temporary sample records. Select any screenshot to see the full image. The storm grid, bus movements and assignments are simulated. The camera uses [licensed footage](../FINAL_SUBMISSION.md#footage-and-limits). [Map credits and data sources](../DATA_PROVENANCE.md)
 
 ## On a phone
 
@@ -24,9 +24,9 @@ Captured from the live website using temporary sample records. Select any screen
 | --- | --- |
 | [![Citizen services](citizen.png)](citizen.png) | [![Report by voice, text or photo](report.png)](report.png) |
 
-| Choose an authorized camera source | Review a synthetic red-can detection |
+| Choose an authorized camera source | Review a possible garbage pile |
 | --- | --- |
-| [![Choose an authorized camera source](scan.png)](scan.png) | [![Review a synthetic red-can detection](detection.png)](detection.png) |
+| [![Choose an authorized camera source](scan.png)](scan.png) | [![Review a possible garbage pile](detection.png)](detection.png) |
 
 | Triage cases on the officer map | Review simulated alerts |
 | --- | --- |

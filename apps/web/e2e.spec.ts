@@ -476,7 +476,7 @@ test("Sky camera, global sound, navigation and case review", async ({
   await expect(page.getByLabel("Authorized camera")).toBeVisible();
   await source.selectOption("MP4");
   await page.getByLabel("Analysis mode").selectOption("can");
-  await page.locator('.skyDesk input[accept="video/mp4"]').setInputFiles("public/sky-demo.mp4");
+  await page.locator('.skyDesk input[accept="video/mp4"]').setInputFiles("../../tests/fixtures/sky-demo.mp4");
   await click("Enable sound");
   await click("Start analysis");
   await page.getByRole("button", { name: "Link evidence" }).waitFor();

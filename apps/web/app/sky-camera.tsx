@@ -798,7 +798,7 @@ export function Camera({
         <h3>{device || "Field camera"}</h3>
         {citizen && <GlobalAlerts cameraOnly api={api} open={() => {}} />}
         {civic && (
-          <label className="check">
+          <label className="check captureOpt">
             <input
               type="checkbox"
               checked={consent}
@@ -1044,7 +1044,7 @@ export function Camera({
           )}
           {!live && !frame && (
             <span>
-              {source === "MP4" ? "Select a video to start" : "Camera preview"}
+              {source === "MP4" ? (file ? "Video ready" : "Select a video") : "Camera preview"}
             </span>
           )}
         </div>

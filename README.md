@@ -7,10 +7,12 @@
 
 Hack Uttar Pradesh · PS 04 · Spatial Web & Smart Civic Infrastructure
 
-[**Open the live demo**](https://nagar-nexus-ai.vercel.app/) · [Three-minute walkthrough](docs/DEMO_SCRIPT.md) · [Screenshot gallery](docs/screenshots/README.md) · [Run locally](#run-on-windows)
+[**Open the live demo**](https://nagar-nexus-ai.vercel.app/) · [**Watch the 3-minute film**](https://nagar-nexus-ai.vercel.app/ps04-tour.mp4) · [Screenshot gallery](docs/screenshots/README.md) · [Run locally](#run-on-windows)
 </div>
 
-[![Nagar Nexus AI home with three quick actions, feature search and four portals](docs/screenshots/home.png)](https://nagar-nexus-ai.vercel.app/)
+[![Watch the three-minute Nagar Nexus AI film. Which drain should we clear first?](docs/screenshots/tour-cover.jpg)](https://nagar-nexus-ai.vercel.app/ps04-tour.mp4)
+
+[Download MP4 · 1080p](https://raw.githubusercontent.com/alfacodermbp/Nagar-Nexus-AI/main/apps/web/public/ps04-tour.mp4) · [Chapters and credits](docs/FINAL_SUBMISSION.md) · [Try it step by step](docs/DEMO_SCRIPT.md)
 
 A resident reports waste near a drain. An officer needs to know which roads might close when it rains, who can get there and whether the cleanup worked. Nagar Nexus connects those decisions through a single case ID, from the first photo to the resident’s review.
 
@@ -43,15 +45,15 @@ Return to **Officer** to review the proof and request **Citizen Verification**. 
 
 | Inspect with AI | Plan a cleanup |
 | --- | --- |
-| [![A simulated red can flagged for review in Drone Intelligence](docs/screenshots/detection.png)](docs/screenshots/detection.png) | [![FutureLab plan results and simulated routes](docs/screenshots/compare.png)](docs/screenshots/compare.png) |
-| **Drone Intelligence** lets an officer review a flagged frame before linking evidence. This replay uses a synthetic red can. Its score does not measure accuracy on street footage. | **FutureLab** compares six strategies under the same constraints. Check coverage, cost, travel and deferred jobs before assigning a crew. |
+| [![Drone Intelligence flags a possible garbage pile in an uploaded video](docs/screenshots/detection.png)](docs/screenshots/detection.png) | [![FutureLab plan results and simulated routes](docs/screenshots/compare.png)](docs/screenshots/compare.png) |
+| **Drone Intelligence** lets an officer review a flagged frame before linking evidence. The [licensed clip](docs/FINAL_SUBMISSION.md#footage-and-limits) shows waste on the ground. The model flags the scene and leaves the material for human review. | **FutureLab** compares six strategies under the same constraints. Check coverage, cost, travel and deferred jobs before assigning a crew. |
 
 | Smart Transit | Collection schedule |
 | --- | --- |
 | [![Simulated buses, route map and arrivals in Kanpur](docs/screenshots/bus.png)](docs/screenshots/bus.png) | [![Ward pickup times and collection points](docs/screenshots/schedule.png)](docs/screenshots/schedule.png) |
 | Check a stop, plan a direct trip and explore a modeled disruption. Bus locations and arrivals are simulated. | Select a ward to see sample pickup times and recorded visits. Officers can also review bin readings and routes. |
 
-[See mobile views and all screenshots](docs/screenshots/README.md) · [Recording guide](docs/FINAL_SUBMISSION.md) · [Earlier captioned tour](https://nagar-nexus-ai.vercel.app/ps04-tour.mp4)
+[See mobile views and all screenshots](docs/screenshots/README.md) · [Chapter guide](docs/FINAL_SUBMISSION.md)
 
 <details>
 <summary><strong>More workflows, evidence and limits</strong></summary>

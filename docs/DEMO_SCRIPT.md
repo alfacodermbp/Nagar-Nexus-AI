@@ -1,6 +1,6 @@
 # Three minutes in Kanpur
 
-[Open Nagar Nexus AI](https://nagar-nexus-ai.vercel.app/) · [Screenshot gallery](screenshots/README.md) · [Recording checklist](FINAL_SUBMISSION.md)
+[Open Nagar Nexus AI](https://nagar-nexus-ai.vercel.app/) · [Screenshot gallery](screenshots/README.md) · [Watch the film](https://nagar-nexus-ai.vercel.app/ps04-tour.mp4)
 
 No login is required. Choose a portal to start a temporary workspace with sample data. Use the role buttons across the top to keep your case as you switch roles. Stay in the same tab. **Back to home** ends the session.
 
@@ -32,7 +32,7 @@ Choose **Administrator → Insights** to compare wards. Explain how a pilot coul
 
 ## Optional paths
 
-- **Camera replay** · From the homepage choose **Inspect with AI**. Select **Run simulation**, use **Demo replay** with **Red can test**, check **Review against** and select **Start analysis**. Wait for the candidate crop, then stop analysis and review it. Only link evidence if the case matches. This test uses synthetic footage.
+- **Camera inspection** · Choose **Inspect with AI**, allow frame analysis and select a webcam, local MP4 or virtual drone camera. Start analysis. After two matches, check the saved crop and choose **New report**. Confirm the pin and category before filing. For a single photo, use **Inspect a photo**.
 - **Public transport** · Choose **Citizen → Bus timings** to explore sample arrivals. As **Officer**, open **Command Center → Smart Transit** to inspect simulated service.
 - **Phone access** · Choose **Citizen → Try keypad**. Start a simulated call and select Hindi or English. Follow the prompts to report an issue. Save the reference and use a made-up PIN for follow-up.
 - **Quick checks** · Use **Citizen → Track complaint** for KN-203, **Worker → Cases** for KN-201 or search for `schedule` on the homepage to view the ward pickup times.

@@ -295,7 +295,7 @@ function Landing({
             target="_blank"
             rel="noreferrer"
           >
-            Watch the 2:24 walkthrough <ArrowUpRight size={15} />
+            Watch the 3-minute demo <ArrowUpRight size={15} />
           </a>
         </article>
         <div className="atlas">
