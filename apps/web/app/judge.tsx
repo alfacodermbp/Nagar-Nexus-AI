@@ -16,7 +16,7 @@ const tour = [
     "officer",
     "Drone Intelligence",
     "Check aerial evidence",
-    "Start replay and review a detection before linking it.",
+    "Scan a video or photo and review the evidence.",
   ],
   [
     "0:50",
@@ -128,7 +128,7 @@ export default function Judge({
               survey. No reliable independent video rate. No automatic dispatch.
             </p>
             <p>
-              Replay demonstrates a synthetic red-can detector. Bins, drains and
+              Bins, drains and
               flooding lack validated local detectors. Camera access requires
               permission.
             </p>

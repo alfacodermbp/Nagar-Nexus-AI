@@ -1393,7 +1393,7 @@ export default function Page() {
               }}
             />
           ) : tab==="Drone camera" && role==="citizen" ? (
-            <Camera webcam citizen onReport={newReport} api={api} demo={!!local} cid="" cases={[]} select={select} open={select} device="Drone & webcam" refresh={refresh} lite={false} busy={busy} command={()=>{}} />
+            <Camera webcam citizen onReport={newReport} api={api} demo={!!local} cid="" cases={[]} select={select} open={select} device="Drone & webcam" refresh={refresh} lite={false} />
           ) : [
               "Alert Center",
               "Drone Intelligence",

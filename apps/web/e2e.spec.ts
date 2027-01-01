@@ -375,7 +375,7 @@ test("PS04 keypad to inspection, buses, signals and alarms", async ({
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.name));
   await page.goto("/");
-  await click("Launch demo");
+  await page.locator(".gateway button").first().click();
   await click("Try keypad");
   await click("Start simulated call");
   await click("2");
@@ -406,8 +406,7 @@ test("PS04 keypad to inspection, buses, signals and alarms", async ({
   await shot("transit");
   await page.getByRole("button", { name: "Command Center", exact: true }).hover();
   await click("Drone Intelligence");
-  await click("Run simulation");
-  await page.getByLabel("Mission replay").waitFor();
+  await click("Field inspection");
   await page
     .getByLabel("Observation")
     .fill("Plastic bags beside a blocked drain");
@@ -418,9 +417,6 @@ test("PS04 keypad to inspection, buses, signals and alarms", async ({
     .first()
     .waitFor();
   await shot("sky");
-  await click("Pause simulation");
-  await page.getByLabel("Mission replay").fill("10");
-  await page.getByText(/SKY.*Replayed/).waitFor();
   await page.getByRole("button", { name: "Command Center", exact: true }).hover();
   await click("Citizen Grievances");
   await page.getByText("IVR", { exact: true }).waitFor();
@@ -464,20 +460,23 @@ test("Sky camera, global sound, navigation and case review", async ({
     page.getByRole("button", { name, exact: true }).first().click();
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto("/");
-  await click("Launch demo");
+  await page.locator(".gateway button").first().click();
   await click("Administrator");
   await click("Command Center");
   await page.getByRole("button", { name: "Command Center", exact: true }).hover();
   await click("Drone Intelligence");
-  await click("Run simulation");
-  await page.getByRole("button", { name: "Command Center", exact: true }).hover();
-  await click("Citizen Grievances");
-  await page.waitForTimeout(2400);
-  await page.getByRole("button", { name: "Command Center", exact: true }).hover();
-  await click("Drone Intelligence");
-  await page.getByText("Simulator · Running").waitFor();
-  expect(await page.locator("html").getAttribute("data-beeps")).toBeNull();
-  await page.getByLabel("Inspection source").selectOption("Replay");
+  const source = page.getByLabel("Inspection source");
+  await expect(source).toHaveValue("Webcam");
+  await expect(source.locator("option")).toHaveText([
+    "Webcam", "Local MP4", "Drone · virtual camera",
+  ]);
+  await expect(page.getByText(/Run simulation|SIM-01|Demo replay/)).toHaveCount(0);
+  await expect(page.getByLabel("Analysis mode")).toHaveValue("local");
+  await source.selectOption("Bridge");
+  await expect(page.getByLabel("Authorized camera")).toBeVisible();
+  await source.selectOption("MP4");
+  await page.getByLabel("Analysis mode").selectOption("can");
+  await page.locator('.skyDesk input[accept="video/mp4"]').setInputFiles("public/sky-demo.mp4");
   await click("Enable sound");
   await click("Start analysis");
   await page.getByRole("button", { name: "Link evidence" }).waitFor();
@@ -490,22 +489,17 @@ test("Sky camera, global sound, navigation and case review", async ({
   await page.locator(".skyToast").waitFor({ state: "hidden", timeout: 15000 });
   await page
     .locator(".skyDesk")
-    .screenshot({ path: "../../docs/ps04/camera.png" });
+    .screenshot({ path: "test-results/camera.png" });
   await click("Stop analysis");
   await click("Link evidence");
   await page.getByText(/matches · Approved/).waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
   await page
     .locator(".skyDesk")
-    .screenshot({ path: "../../docs/ps04/camera-mobile.png" });
+    .screenshot({ path: "test-results/camera-mobile.png" });
   expect(
     await page.evaluate(() => document.body.scrollWidth),
   ).toBeLessThanOrEqual(390);
-  await click("Pause simulation");
-  await click("Resume simulation");
-  await click("Stop simulation");
-  await click("Reset simulation");
-  await page.getByLabel("Inspection source").selectOption("MP4");
   await page.locator('.skyDesk input[accept="video/mp4"]').setInputFiles({
     name: "bad.mp4",
     mimeType: "video/mp4",
@@ -518,7 +512,7 @@ test("Sky camera, global sound, navigation and case review", async ({
     .first()
     .waitFor();
   const ended = page.waitForResponse((r) => r.url().endsWith("/guide/end"));
-  await click("End guide");
+  await click("Back to home");
   expect((await ended).ok()).toBeTruthy();
 });
 

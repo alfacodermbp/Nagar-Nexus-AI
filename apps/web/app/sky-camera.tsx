@@ -288,9 +288,6 @@ export function Camera({
   device,
   refresh,
   lite,
-  simulation,
-  busy,
-  command,
 }: {
   api: Api;
   webcam?: boolean;
@@ -304,19 +301,16 @@ export function Camera({
   device: string;
   refresh: () => Promise<void>;
   lite: boolean;
-  simulation?: string;
-  busy: boolean;
-  command: (s: string) => void;
 }) {
-  const [source, sourceSet] = useState(demo && !webcam ? "Replay" : "Webcam"),
+  const [source, sourceSet] = useState("Webcam"),
     [inputs, list] = useState<MediaDeviceInfo[]>([]),
     [camera, pickCamera] = useState(""),
     [state, set] = useState<Status>(),
     [file, upload] = useState<File>(),
     [live, start] = useState(false),
-    [civic, setCivic] = useState(!demo || webcam),
+    [civic, setCivic] = useState(true),
     [reading, setReading] = useState<Reading>(),
-    [localVision, localSet] = useState(!demo || webcam),
+    [localVision, localSet] = useState(true),
     [downloads, auto] = useState(false),
     [selectedTime, chooseTime] = useState(0),
     [notice, message] = useState(""),
@@ -481,8 +475,7 @@ export function Camera({
         url = URL.createObjectURL(file);
         video.src = url;
       } else {
-        video.src = "/sky-demo.mp4";
-        video.loop = true;
+        throw Error("Choose a camera or MP4.");
       }
       await video.play();
       clearTimeout(timeout);
@@ -676,7 +669,7 @@ export function Camera({
         await request<{ id: string }>("/sky/start", {
           source,
           cid,
-          device: source === "Replay" || source === "Bridge" ? device : "",
+          device: source === "Bridge" ? device : "",
           threshold: score,
           persistence: hold,
         })
@@ -751,7 +744,7 @@ export function Camera({
                   {
                     issue: "Discarded litter",
                     material: "Metal",
-                    visible: "Replay",
+                    visible: source,
                     objects: [{ label: "Waste", box: can.box }],
                   },
                   source,
@@ -802,7 +795,6 @@ export function Camera({
       }
     >
       <div className="panel stack">
-        <div className="eyebrow">Source</div>
         <h3>{device || "Field camera"}</h3>
         {citizen && <GlobalAlerts cameraOnly api={api} open={() => {}} />}
         {civic && (
@@ -813,7 +805,7 @@ export function Camera({
               disabled={live}
               onChange={(e) => allow(e.target.checked)}
             />
-            I authorize sampled analysis and local evidence capture.
+            Allow frame analysis and local capture.
           </label>
         )}
         {localVision && !live && (
@@ -864,34 +856,6 @@ export function Camera({
             />
           </label>
         )}
-        {simulation && (
-          <>
-            <small>Simulator · {simulation}</small>
-            <div className="row">
-              {(simulation === "Running"
-                ? ["pause", "stop", "reset"]
-                : simulation === "Paused"
-                  ? ["resume", "stop", "reset"]
-                  : ["start", "reset"]
-              ).map((cmd) => (
-                <button
-                  key={cmd}
-                  className={
-                    ["start", "resume", "pause"].includes(cmd)
-                      ? "primary"
-                      : "outline"
-                  }
-                  disabled={busy || lite}
-                  onClick={() => command(cmd)}
-                >
-                  {cmd === "start"
-                    ? "Run simulation"
-                    : cmd[0].toUpperCase() + cmd.slice(1) + " simulation"}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
         <label>
           Inspection source
           <select
@@ -900,8 +864,8 @@ export function Camera({
             onChange={(e) => {
               setChecks([]);
               sourceSet(e.target.value);
-              localSet(e.target.value !== "Replay");
-              setCivic(e.target.value !== "Replay");
+              setReading(undefined);
+              upload(undefined);
               error("");
               pickCamera("");
               list([]);
@@ -909,9 +873,6 @@ export function Camera({
               canvas.current?.getContext("2d")?.clearRect(0, 0, 640, 360);
             }}
           >
-            {demo && !citizen && (
-              <option value="Replay">Demo replay · synthetic</option>
-            )}
             <option>Webcam</option>
             <option value="MP4">Local MP4</option>
             <option value="Bridge">Drone · virtual camera</option>
@@ -982,7 +943,7 @@ export function Camera({
                 Python · Waste detection
               </option>
               <option value="scene">Civic issues · Gemini</option>
-              <option value="can">Red can test</option>
+              <option value="can">Red cans</option>
             </select>
           </label>
         )}
@@ -1083,9 +1044,7 @@ export function Camera({
           )}
           {!live && !frame && (
             <span>
-              {source === "Replay"
-                ? "Ready for inspection replay"
-                : "Waiting for authorized video"}
+              {source === "MP4" ? "Select a video to start" : "Camera preview"}
             </span>
           )}
         </div>
@@ -1149,17 +1108,16 @@ export function Camera({
             )}
             <small>
               {localVision
-                ? "Starting sends sampled frames to Nagar’s Python server. Two consecutive matches create a draft for review. No Gemini calls."
+                ? "Frames go to the Python server. Two matches save a draft."
                 : live
-                  ? "Last sample only. Use Scan now for a fresh check. No automatic dispatch."
-                  : "Starting enables sound unless muted and sends up to four scene samples to Gemini. Scan now sends one more frame. Use authorized footage only."}
+                  ? "Scan now sends one more frame."
+                  : "Gemini receives up to four frames. Scan now sends another."}
             </small>
             <small>{storageNote}</small>
           </>
         ) : (
           <small>
-            Red can test only. Sampled frames go to the API. Findings retain a
-            crop for review.
+            The server checks for red cans and saves crops for review.
           </small>
         )}
         {!civic && state?.model === null && (
@@ -1247,13 +1205,12 @@ export function Camera({
             ))
           ) : (
             <small>
-              Fill the frame with one scene and hold the camera steady. For a
-              photo, avoid glare.
+              Hold steady for two scans.
             </small>
           )}
-          <small>Review the location before submitting.</small>
+          {drafts.length > 0 && <small>Check the pin before submitting.</small>}
           {demo && !localVision && (
-            <small>Demo limit · 10 shared AI requests per guide.</small>
+            <small>10 AI requests per session.</small>
           )}
         </div>
       ) : (

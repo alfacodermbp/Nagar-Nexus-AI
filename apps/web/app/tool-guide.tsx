@@ -23,7 +23,7 @@ export const guidance: Record<string, string> = {
   "Command Center":
     "Check transport, inspections, service delays and alerts. Pick a service below.",
   "Drone Intelligence":
-    "Start a webcam or drone video scan for garbage, overflowing bins, blocked drains or flooding. Review suspected hazards before reporting them.",
+    "Scan footage and review findings before reporting.",
   "Smart Transit":
     "Choose a route or stop to see arrivals. Change rainfall to test access on the simulated network.",
   "Phone Services":

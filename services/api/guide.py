@@ -13,7 +13,6 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
 
-import sky
 import transit
 from fastapi import HTTPException
 from fastapi.concurrency import contextmanager_in_threadpool
@@ -121,9 +120,6 @@ def seed(m):
         q("update complaints set owner='neighbour' where id='KN-208'")
         q("insert into shared_cases values('KN-208')")
         q("insert into asset_cases values('KN-206','DEMO-001')")
-        for i in range(26):
-            t = m.now() - (30 - i) * m.signals.SECOND
-            sky.ingest(q, sky.simulation(i, t), "Simulated", t)
         transit.record(q, transit.board(q, demo=True))
 
 
@@ -200,7 +196,7 @@ async def dispatch(m, req, call, key):
     route = req.url.path.removeprefix("/api/v1/")
     if (
         req.headers.get("authorization") not in {"Bearer guide-" + r for r in m.roles}
-        or route.startswith(("auth/", "drones/telemetry", "transit/import", "ready"))
+        or route.startswith(("auth/", "drones/telemetry", "drones/control", "drones/simulate", "transit/import", "ready"))
         or (route.startswith("ivr/") and route != "ivr/simulator")
         or route == "guide"
     ):

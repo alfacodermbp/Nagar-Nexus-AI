@@ -56,7 +56,6 @@ type Frame = {
   flags: string[];
 };
 type Fleet = {
-  simulation?: { state: string };
   devices: Frame[];
   history: Frame[];
   inspections: {
@@ -927,17 +926,6 @@ export default function Operations(props: Props) {
             refresh={refresh}
             open={open}
             lite={lite}
-            simulation={demo && !scoped ? fleet.simulation?.state : undefined}
-            busy={busy}
-            command={(cmd) =>
-              action(async () => {
-                await api("/drones/control", { action: cmd });
-                seek(-1);
-                D("SIM-01");
-                G(false);
-                F(await api<Fleet>("/drones?device=SIM-01"));
-              })
-            }
           />
           <div className="opGrid">
             <div className="stack">
@@ -1059,10 +1047,7 @@ export default function Operations(props: Props) {
                   <small>
                     {ground
                       ? "Ground observation · choose a case to attach evidence."
-                      : "No packets yet. " +
-                        (demo
-                          ? "Start the simulator or select Field inspection."
-                          : "Waiting for an authorized device.")}
+                      : "Connect a drone or select Field inspection."}
                   </small>
                 )}
               </section>

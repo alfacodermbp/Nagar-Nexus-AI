@@ -9,6 +9,13 @@ def test_judge_isolation():
         def headers(role, session=a):
             return {"Authorization": "Bearer guide-" + role, "X-Nagar-Trial": session}
 
+        fleet = client.get("drones", headers=headers("officer"))
+        assert fleet.is_success and fleet.json()["devices"] == []
+        for action in ("control", "simulate"):
+            assert client.post(
+                "drones/" + action, headers=headers("officer"), json={}
+            ).status_code == 403
+
         for role in main.roles:
             data = client.get("complaints", headers=headers(role)).json()
             assert data["user"]["role"] == role and data["cases"]
